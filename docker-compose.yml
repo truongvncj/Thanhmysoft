@@ -9,7 +9,9 @@ services:
       POSTGRES_DB: SaleManagerDB
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    # Không mở cổng 5432 ra ngoài để bảo mật; backend kết nối nội bộ qua host "db"
+    # Chỉ mở cổng cho chính máy này (127.0.0.1), internet không truy cập được
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
 
