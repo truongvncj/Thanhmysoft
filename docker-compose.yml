@@ -9,8 +9,7 @@ services:
       POSTGRES_DB: SaleManagerDB
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
+    # Không mở cổng 5432 ra ngoài để bảo mật; backend kết nối nội bộ qua host "db"
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
 
