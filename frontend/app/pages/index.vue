@@ -8,7 +8,7 @@
 
     <div class="w-full max-w-sm flex flex-col items-center">
       <!-- Logo -->
-      <img src="/logo.svg" alt="Thanh My In.,JSC" class="w-full -mt-16 mb-10 object-contain" />
+      <img src="/logo-thanhmy.png" alt="Thanh My In.,JSC" class="w-full max-w-[340px] h-auto mb-10 object-contain" />
 
       <!-- Removed title text -->
       <!-- Màn hình chọn vai trò (hiển thị khi chưa chọn) -->
