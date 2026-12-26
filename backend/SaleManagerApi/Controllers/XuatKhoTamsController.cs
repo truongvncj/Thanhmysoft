@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SaleManagerApi.Data;
+using SaleManagerApi.Helpers;
 using SaleManagerApi.Models;
 
 namespace SaleManagerApi.Controllers;
@@ -57,27 +58,37 @@ public class XuatKhoTamsController : ControllerBase
             return BadRequest(new { message = "Không tìm thấy sản phẩm này trong tồn kho." });
         }
 
-        // Calculate other users' / other documents' reservations
-        var reservedChan = await _context.XuatKhoTams
+        var productInfo = await _context.Sanphams.FirstOrDefaultAsync(p =>
+            p.MaSanPham == request.MaSanPham && (!request.KhohangId.HasValue || p.KhohangId == request.KhohangId.Value))
+            ?? await _context.Sanphams.FirstOrDefaultAsync(p => p.MaSanPham == request.MaSanPham);
+
+        int dinhLuong = (productInfo?.DinhLuong > 0) ? productInfo.DinhLuong.Value : (tonKho.DinhLuong ?? 0);
+        int requestSoLuong = InventoryQuantityHelper.ComputeTotal(
+            request.SoLuong > 0 ? request.SoLuong : null,
+            request.SoLuongChan,
+            request.SoLuongLe,
+            dinhLuong);
+
+        if (requestSoLuong <= 0)
+        {
+            return BadRequest(new { message = "Số lượng xuất phải lớn hơn 0." });
+        }
+
+        // Calculate other users' / other documents' reservations in base unit
+        var otherReservations = await _context.XuatKhoTams
             .Where(x => x.MaSanPham == request.MaSanPham &&
                         x.ViTri == request.ViTri &&
                         x.NgaySanXuat == request.NgaySanXuat &&
                         x.HanSuDung == request.HanSuDung &&
                         x.KhohangId == request.KhohangId &&
                         !(x.MaNhanVien == request.MaNhanVien && x.SoChungTu == request.SoChungTu))
-            .SumAsync(x => x.SoLuongChan);
+            .ToListAsync();
 
-        var reservedLe = await _context.XuatKhoTams
-            .Where(x => x.MaSanPham == request.MaSanPham &&
-                        x.ViTri == request.ViTri &&
-                        x.NgaySanXuat == request.NgaySanXuat &&
-                        x.HanSuDung == request.HanSuDung &&
-                        x.KhohangId == request.KhohangId &&
-                        !(x.MaNhanVien == request.MaNhanVien && x.SoChungTu == request.SoChungTu))
-            .SumAsync(x => x.SoLuongLe);
+        int reservedTotal = otherReservations.Sum(x =>
+            InventoryQuantityHelper.ComputeTotal(x.SoLuong > 0 ? x.SoLuong : null, x.SoLuongChan, x.SoLuongLe, dinhLuong));
 
-        int availableChan = (tonKho.SoLuongPalletChan ?? 0) - reservedChan;
-        int availableLe = (tonKho.SoThungLe ?? 0) - reservedLe;
+        int tonKhoTotal = InventoryQuantityHelper.GetTonKhoTotal(tonKho, dinhLuong);
+        int availableTotal = tonKhoTotal - reservedTotal;
 
         // Find existing entry for this user and document
         var existing = await _context.XuatKhoTams.FirstOrDefaultAsync(x =>
@@ -89,27 +100,39 @@ public class XuatKhoTamsController : ControllerBase
             x.HanSuDung == request.HanSuDung &&
             x.KhohangId == request.KhohangId);
 
-        int newChan = (existing?.SoLuongChan ?? 0) + request.SoLuongChan;
-        int newLe = (existing?.SoLuongLe ?? 0) + request.SoLuongLe;
+        int existingTotal = existing == null
+            ? 0
+            : InventoryQuantityHelper.ComputeTotal(existing.SoLuong > 0 ? existing.SoLuong : null, existing.SoLuongChan, existing.SoLuongLe, dinhLuong);
 
-        if (newChan > availableChan || newLe > availableLe)
+        int newTotal = existingTotal + requestSoLuong;
+        string donViTinh = InventoryQuantityHelper.GetDonViTinh(productInfo?.LoaiSanPham, tonKho.LoaiHang, request.DonViTinh, productInfo?.DonViTinh);
+
+        if (newTotal > availableTotal)
         {
-            return BadRequest(new { message = $"Không đủ tồn kho khả dụng tại vị trí {request.ViTri}. Tồn khả dụng: {availableChan} chẵn, {availableLe} lẻ. Số lượng yêu cầu: {newChan} chẵn, {newLe} lẻ." });
+            return BadRequest(new { message = $"Không đủ tồn kho khả dụng tại vị trí {request.ViTri}. Tồn khả dụng: {availableTotal} {donViTinh}. Số lượng yêu cầu: {newTotal} {donViTinh}." });
         }
+
+        var (newChan, newLe) = InventoryQuantityHelper.SplitQuantity(newTotal, dinhLuong);
 
         if (existing != null)
         {
+            existing.SoLuong = newTotal;
+            existing.DonViTinh = donViTinh;
             existing.SoLuongChan = newChan;
             existing.SoLuongLe = newLe;
             _context.Entry(existing).State = EntityState.Modified;
         }
         else
         {
+            request.SoLuong = newTotal;
+            request.DonViTinh = donViTinh;
+            request.SoLuongChan = newChan;
+            request.SoLuongLe = newLe;
             _context.XuatKhoTams.Add(request);
         }
 
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Thêm vào phiếu Load thành công.", data = request });
+        return Ok(new { message = "Thêm vào phiếu Load thành công.", data = existing ?? request });
     }
 
     [HttpDelete("{id}")]

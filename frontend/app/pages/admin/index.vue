@@ -143,6 +143,18 @@
           </div>
         </NuxtLink>
 
+        <!-- DOD Rules Card -->
+        <NuxtLink to="/admin/dod-rules" class="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:border-lime-200 transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-24 h-24 bg-lime-50 rounded-full group-hover:scale-150 transition-transform duration-500 ease-out z-0"></div>
+          <div class="relative z-10">
+            <div class="w-14 h-14 bg-lime-100 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-inner">
+              <svg class="w-7 h-7 text-lime-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            </div>
+            <h2 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-lime-700 transition-colors">DOD Rules</h2>
+            <p class="text-slate-500 text-sm leading-relaxed">Thiết lập quy chuẩn tính date DOD (Normal, Focus, Clearance, Disposal).</p>
+          </div>
+        </NuxtLink>
+
         <!-- QR Code Card -->
         <NuxtLink to="/admin/qrcode" class="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:border-pink-200 transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
           <div class="absolute -right-6 -top-6 w-24 h-24 bg-pink-50 rounded-full group-hover:scale-150 transition-transform duration-500 ease-out z-0"></div>

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SaleManagerApi.Data;
+using SaleManagerApi.Helpers;
 using SaleManagerApi.Models;
+using SaleManagerApi.Services;
 
 namespace SaleManagerApi.Controllers;
 
@@ -10,11 +12,26 @@ namespace SaleManagerApi.Controllers;
 public class PhatSinhSanPhamsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly InventoryUpdateService _inventoryService;
 
-
-    public PhatSinhSanPhamsController(AppDbContext context)
+    public PhatSinhSanPhamsController(AppDbContext context, InventoryUpdateService inventoryService)
     {
         _context = context;
+        _inventoryService = inventoryService;
+    }
+
+    private async Task<Sanpham?> GetSanphamAsync(string? maSanPham, int? khohangId)
+    {
+        if (string.IsNullOrWhiteSpace(maSanPham)) return null;
+
+        if (khohangId.HasValue)
+        {
+            var inKho = await _context.Sanphams.FirstOrDefaultAsync(p =>
+                p.MaSanPham == maSanPham && p.KhohangId == khohangId.Value);
+            if (inKho != null) return inKho;
+        }
+
+        return await _context.Sanphams.FirstOrDefaultAsync(p => p.MaSanPham == maSanPham);
     }
 
     [HttpGet("ByDateAndKhohang")]
@@ -36,153 +53,157 @@ public class PhatSinhSanPhamsController : ControllerBase
         return Ok(data);
     }
 
-    [HttpGet("BySothe")]
-    public async Task<IActionResult> GetBySothe([FromQuery] string sothe, [FromQuery] string? loai)
+    private static bool IsVoLoai(string? loaiNhapXuat)
     {
-        var today = DateTime.UtcNow.AddHours(7).Date;
-        var tomorrow = today.AddDays(1);
-        
-        var query = _context.PhatSinhSanPhams
-            .Where(p => p.Sothe == sothe && p.ThoiGian >= today && p.ThoiGian < tomorrow);
-            
-        if (!string.IsNullOrEmpty(loai))
+        return !string.IsNullOrWhiteSpace(loaiNhapXuat)
+            && loaiNhapXuat.Contains("vỏ", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsTraVeLoai(string? loaiNhapXuat)
+    {
+        if (string.IsNullOrWhiteSpace(loaiNhapXuat)) return false;
+        return loaiNhapXuat.Contains("trả về", StringComparison.OrdinalIgnoreCase)
+            || loaiNhapXuat.Contains("đổi 1-1", StringComparison.OrdinalIgnoreCase)
+            || loaiNhapXuat.Contains("xuất nhầm", StringComparison.OrdinalIgnoreCase)
+            || loaiNhapXuat.Contains("hàng lỗi", StringComparison.OrdinalIgnoreCase);
+    }
+
+    [HttpGet("BySothe")]
+    public async Task<IActionResult> GetBySothe(
+        [FromQuery] string sothe,
+        [FromQuery] string? loai,
+        [FromQuery] Guid? xeId = null,
+        [FromQuery] string? ticketType = null)
+    {
+        IQueryable<PhatSinhSanPham> query;
+
+        if (xeId.HasValue)
         {
-            query = query.Where(p => p.LoaiPhatSinh == loai);
+            var dt = await _context.Danhsachxetrongkhos.FindAsync(xeId.Value);
+            if (dt != null)
+            {
+                var nextDt = await _context.Danhsachxetrongkhos
+                    .Where(d => d.Sothe == dt.Sothe && d.GioDangKy > dt.GioDangKy)
+                    .OrderBy(d => d.GioDangKy)
+                    .FirstOrDefaultAsync();
+
+                query = _context.PhatSinhSanPhams
+                    .Where(p => p.Sothe == dt.Sothe
+                             && p.ThoiGian >= dt.GioDangKy
+                             && (nextDt == null || p.ThoiGian < nextDt.GioDangKy)
+                             && (!dt.KhohangId.HasValue || p.KhohangId == dt.KhohangId.Value));
+            }
+            else
+            {
+                var todayFallback = DateTime.UtcNow.AddHours(7).Date;
+                var tomorrowFallback = todayFallback.AddDays(1);
+                query = _context.PhatSinhSanPhams
+                    .Where(p => p.Sothe == sothe && p.ThoiGian >= todayFallback && p.ThoiGian < tomorrowFallback);
+            }
         }
-        
-        var data = await query
+        else
+        {
+            var today = DateTime.UtcNow.AddHours(7).Date;
+            var tomorrow = today.AddDays(1);
+            query = _context.PhatSinhSanPhams
+                .Where(p => p.Sothe == sothe && p.ThoiGian >= today && p.ThoiGian < tomorrow);
+        }
+
+        var list = await query
             .OrderBy(p => p.MaSanPham).ThenBy(p => p.ViTri)
             .ToListAsync();
-            
-        return Ok(data);
+
+        if (!string.IsNullOrWhiteSpace(ticketType))
+        {
+            var normalized = ticketType.Trim().ToLowerInvariant();
+            list = normalized switch
+            {
+                "xuat" => list.Where(p => p.LoaiPhatSinh == "Xuất").ToList(),
+                "nhap" => list.Where(p => p.LoaiPhatSinh == "Nhập" && !IsVoLoai(p.LoaiNhapXuat) && !IsTraVeLoai(p.LoaiNhapXuat)).ToList(),
+                "vo" => list.Where(p => IsVoLoai(p.LoaiNhapXuat)).ToList(),
+                "trave" => list.Where(p => IsTraVeLoai(p.LoaiNhapXuat)).ToList(),
+                _ => list
+            };
+        }
+        else if (!string.IsNullOrEmpty(loai))
+        {
+            list = list.Where(p => p.LoaiPhatSinh == loai).ToList();
+        }
+
+        return Ok(list);
     }
 
     [HttpPost("XuatKho")]
     public async Task<IActionResult> XuatKho([FromBody] PhatSinhSanPham request)
     {
-        request.LoaiPhatSinh = "Xuất";
-        request.Status = "pending";
-        request.ThoiGian = DateTime.UtcNow.AddHours(7);
-        
-        // Find existing inventory in TonKhoHienTai
-        var tonKho = await _context.TonKhoHienTais.FirstOrDefaultAsync(t => 
-            t.MaHang == request.MaSanPham && 
-            t.ViTri == request.ViTri);
+        var result = await _inventoryService.ProcessNewPhatSinhAsync(
+            request,
+            "Xuất",
+            request.TenNhanVien ?? request.User,
+            rejectOnValidationFail: true);
 
-        if (tonKho == null)
+        if (!result.Success)
         {
-            return BadRequest(new { message = "Không tìm thấy sản phẩm tại vị trí này trong tồn kho hiện tại." });
+            return BadRequest(new { message = result.Message, data = result.PhatSinh });
         }
 
-        // Deduct quantities
-        int xuatChan = request.SoLuongChan ?? 0;
-        int xuatLe = request.SoLuongLe ?? 0;
-
-        if (tonKho.SoLuongPalletChan < xuatChan || tonKho.SoThungLe < xuatLe)
-        {
-            return BadRequest(new { message = "Số lượng xuất vượt quá tồn kho hiện tại." });
-        }
-
-        tonKho.SoLuongPalletChan -= xuatChan;
-        tonKho.SoThungLe -= xuatLe;
-        
-        // Ensure Tong is also updated if needed (Assuming DinhLuong is static or known)
-        if (tonKho.DinhLuong.HasValue)
-        {
-            tonKho.Tong = (tonKho.SoLuongPalletChan * tonKho.DinhLuong.Value) + tonKho.SoThungLe;
-        }
-
-        _context.Entry(tonKho).State = EntityState.Modified;
-
-        request.Status = "ok";
-        _context.PhatSinhSanPhams.Add(request);
-
-        await _context.SaveChangesAsync();
-
-        return Ok(new { message = "Xuất kho thành công.", data = request });
+        return Ok(new { message = "Xuất kho thành công.", data = result.PhatSinh });
     }
+
     [HttpPost("NhapKho")]
     public async Task<IActionResult> NhapKho([FromBody] PhatSinhSanPham request)
     {
-        request.LoaiPhatSinh = "Nhập";
-        request.Status = "ok";
-        request.ThoiGian = DateTime.UtcNow.AddHours(7);
-        
-        if (request.NgaySanXuat.HasValue)
+        var result = await _inventoryService.ProcessNewPhatSinhAsync(
+            request,
+            "Nhập",
+            request.TenNhanVien ?? request.User,
+            rejectOnValidationFail: true);
+
+        if (!result.Success)
         {
-            request.NgaySanXuat = DateTime.SpecifyKind(request.NgaySanXuat.Value, DateTimeKind.Utc);
-        }
-        if (request.HanSuDung.HasValue)
-        {
-            request.HanSuDung = DateTime.SpecifyKind(request.HanSuDung.Value, DateTimeKind.Utc);
+            return BadRequest(new { message = result.Message, data = result.PhatSinh });
         }
 
-        string targetLoaiHang = "Thành phẩm";
-        if (request.LoaiNhapXuat == "Vỏ")
-        {
-            targetLoaiHang = "Vỏ";
-        }
-        else if (request.LoaiNhapXuat == "Nhập hàng trả về")
-        {
-            if (request.LyDoTraVe == "Hàng đổi 1-1") targetLoaiHang = "Hàng đổi 1-1";
-            else if (request.LyDoTraVe == "Hàng xuất nhầm") targetLoaiHang = "Hàng xuất nhầm";
-            else targetLoaiHang = "Hàng trả về";
-        }
+        return Ok(new { message = "Nhập kho thành công.", data = result.PhatSinh });
+    }
 
-        // Find existing inventory in TonKhoHienTai
-        // Group by exact product, location, manufacturing date, expiration date, and loaiHang
-        var tonKho = await _context.TonKhoHienTais.FirstOrDefaultAsync(t => 
-            t.MaHang == request.MaSanPham && 
-            t.ViTri == request.ViTri &&
-            t.HanSuDung == request.HanSuDung &&
-            t.NgaySanXuat == request.NgaySanXuat &&
-            (t.LoaiHang == targetLoaiHang || (targetLoaiHang == "Thành phẩm" && t.LoaiHang == null)));
-
-        int nhapChan = request.SoLuongChan ?? 0;
-        int nhapLe = request.SoLuongLe ?? 0;
-
-        if (tonKho != null)
+    [HttpGet("UpdateReport")]
+    public async Task<IActionResult> GetUpdateReport(
+        [FromQuery] int khohangId,
+        [FromQuery] string fromDate,
+        [FromQuery] string toDate)
+    {
+        if (!DateTime.TryParse(fromDate, out var parsedFrom) || !DateTime.TryParse(toDate, out var parsedTo))
         {
-            tonKho.SoLuongPalletChan += nhapChan;
-            tonKho.SoThungLe += nhapLe;
-            
-            if (tonKho.DinhLuong.HasValue)
-            {
-                tonKho.Tong = (tonKho.SoLuongPalletChan * tonKho.DinhLuong.Value) + tonKho.SoThungLe;
-            }
-            // Ensure LoaiHang is explicitly set in case it was null before
-            tonKho.LoaiHang = targetLoaiHang;
-            _context.Entry(tonKho).State = EntityState.Modified;
-        }
-        else
-        {
-            // Lookup DinhLuong from Sanpham
-            var productInfo = await _context.Sanphams
-                .FirstOrDefaultAsync(p => p.MaSanPham == request.MaSanPham);
-            
-            int dinhLuong = productInfo?.DinhLuong ?? 0;
-            
-            tonKho = new TonKhoHienTai
-            {
-                ViTri = request.ViTri,
-                MaHang = request.MaSanPham,
-                TenSanPham = request.TenSanPham,
-                SoLuongPalletChan = nhapChan,
-                SoThungLe = nhapLe,
-                DinhLuong = dinhLuong,
-                Tong = (nhapChan * dinhLuong) + nhapLe,
-                KhohangId = request.KhohangId ?? 1,
-                HanSuDung = request.HanSuDung,
-                NgaySanXuat = request.NgaySanXuat,
-                LoaiHang = targetLoaiHang
-            };
-            _context.TonKhoHienTais.Add(tonKho);
+            return BadRequest(new { message = "Khoảng ngày không hợp lệ." });
         }
 
-        request.LoaiNhapXuat = targetLoaiHang; // Save the specific return type
-        _context.PhatSinhSanPhams.Add(request);
-        await _context.SaveChangesAsync();
+        var report = await _inventoryService.GetUpdateReportAsync(khohangId, parsedFrom, parsedTo);
+        return Ok(report);
+    }
 
-        return Ok(new { message = "Nhập kho thành công.", data = request });
+    [HttpGet("History/{id}")]
+    public async Task<IActionResult> GetUpdateHistoryByPhatSinh(int id)
+    {
+        var histories = await _context.TonKhoUpdateHistories
+            .AsNoTracking()
+            .Where(h => h.PhatSinhSanPhamId == id)
+            .OrderByDescending(h => h.ThoiGian)
+            .ThenByDescending(h => h.Id)
+            .ToListAsync();
+
+        return Ok(histories);
+    }
+
+    [HttpPost("Reupdate/{id}")]
+    public async Task<IActionResult> Reupdate(int id, [FromQuery] string? nguoiThucHien = null)
+    {
+        var result = await _inventoryService.ReupdatePhatSinhAsync(id, nguoiThucHien);
+        if (!result.Success)
+        {
+            return BadRequest(new { message = result.Message, data = result.PhatSinh, history = result.History });
+        }
+
+        return Ok(new { message = result.Message, data = result.PhatSinh, history = result.History });
     }
 }

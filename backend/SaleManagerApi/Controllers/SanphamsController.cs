@@ -20,6 +20,7 @@ public class SanphamsController : ControllerBase
     public async Task<ActionResult<IEnumerable<Sanpham>>> GetSanphamsByKhohang(int khohangId)
     {
         return await _context.Sanphams
+            .Include(s => s.DodRule)
             .Where(s => s.KhohangId == khohangId)
             .OrderByDescending(s => s.Id)
             .ToListAsync();
@@ -28,7 +29,9 @@ public class SanphamsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<Sanpham>> GetSanpham(int id)
     {
-        var sanpham = await _context.Sanphams.FindAsync(id);
+        var sanpham = await _context.Sanphams
+            .Include(s => s.DodRule)
+            .FirstOrDefaultAsync(s => s.Id == id);
 
         if (sanpham == null)
         {
@@ -47,6 +50,7 @@ public class SanphamsController : ControllerBase
             return BadRequest(new { message = "Mã sản phẩm đã tồn tại trong kho này." });
         }
 
+        sanpham.DodRule = null;
         _context.Sanphams.Add(sanpham);
         await _context.SaveChangesAsync();
 
@@ -67,6 +71,7 @@ public class SanphamsController : ControllerBase
             return BadRequest(new { message = "Mã sản phẩm đã tồn tại trong kho này." });
         }
 
+        sanpham.DodRule = null;
         _context.Entry(sanpham).State = EntityState.Modified;
 
         try

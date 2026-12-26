@@ -19,6 +19,11 @@ public class PhatSinhSanPham
 
     public DateTime? NgaySanXuat { get; set; }
 
+    public int? SoLuong { get; set; }
+
+    [MaxLength(50)]
+    public string? DonViTinh { get; set; } // Két/Thùng | Két/Cái/Pallet
+
     public int? SoLuongChan { get; set; }
 
     public int? SoLuongLe { get; set; }
@@ -53,6 +58,32 @@ public class PhatSinhSanPham
     public string? SoShipment { get; set; }
 
     public int? KhohangId { get; set; }
+
+    // --- Cơ chế kiểm soát & hậu kiểm cập nhật TonKhoHienTai (100% tính trên server) ---
+    [MaxLength(50)]
+    public string? StatusUpdateTonKho { get; set; } // Pending / Updated / Mismatch / Failed
+
+    [MaxLength(50)]
+    public string? CheckStatus { get; set; } // Unchecked / Matched / Mismatch / Failed
+
+    public bool IsVerifiedExact { get; set; } = false;
+
+    public int? TonKhoTruocUpdate { get; set; }
+
+    public int? SoLuongThayDoi { get; set; }
+
+    public int? TonKhoKyVong { get; set; }
+
+    public int? TonKhoSauUpdate { get; set; }
+
+    public int? ChenhLechUpdate { get; set; }
+
+    public int? TonKhoHienTaiId { get; set; }
+
+    public DateTime? LastUpdateTonKhoTime { get; set; }
+
+    [MaxLength(1000)]
+    public string? UpdateTonKhoNote { get; set; }
 
     [NotMapped]
     public string? LyDoTraVe { get; set; }

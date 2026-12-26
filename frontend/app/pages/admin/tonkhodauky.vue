@@ -126,7 +126,10 @@
                   <input v-model="form.ngaySanXuat" type="date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Hạn Sử Dụng <span class="text-red-500">*</span></label>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">
+                    Hạn Sử Dụng <span class="text-red-500">*</span>
+                    <span v-if="selectedSanPham?.shelfLife > 0" class="text-blue-600 font-normal ml-1">(+{{ selectedSanPham.shelfLife }} ngày)</span>
+                  </label>
                   <input v-model="form.hanSuDung" type="date" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
                 </div>
               </div>
@@ -145,7 +148,7 @@
                   <input v-model.number="form.soLuongPalletChan" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Thùng Lẻ</label>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">{{ selectedSanPham?.donViTinh ? `${selectedSanPham.donViTinh} Lẻ` : 'Thùng Lẻ' }}</label>
                   <input v-model.number="form.soThungLe" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
                 </div>
                 <div>
@@ -258,7 +261,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import * as XLSX from 'xlsx'
 
 definePageMeta({
@@ -360,6 +363,11 @@ const handleFileUpload = async (event) => {
           if (!isNaN(d)) hanSD = d.toISOString().split('T')[0]
         }
         
+        const sp = sanPhams.value.find(s => s.maSanPham.toLowerCase() === maHang.toLowerCase())
+        if (ngaySX && !hanSD && sp?.shelfLife > 0) {
+          hanSD = addDaysToDate(ngaySX, sp.shelfLife)
+        }
+
         if (!viTri || !maHang || !ngaySX || !hanSD) {
           continue 
         }
@@ -370,7 +378,6 @@ const handleFileUpload = async (event) => {
         const dod = String(row['Trạng Thái D.O.D'] || '')
         const ghiChu = String(row['Ghi Chú'] || '')
 
-        const sp = sanPhams.value.find(s => s.maSanPham.toLowerCase() === maHang.toLowerCase())
         const tenSanPham = sp ? sp.tenSanPham : ''
         const dinhLuong = sp ? sp.dinhLuong : 0
 
@@ -498,6 +505,16 @@ const saving = ref(false)
 
 const isEditing = ref(false)
 const editingId = ref(null)
+const isPopulatingEditForm = ref(false)
+
+const addDaysToDate = (dateStr, days) => {
+  if (!dateStr || !days || Number(days) <= 0) return ''
+  const parts = String(dateStr).split('T')[0].split('-').map(Number)
+  if (parts.length !== 3 || parts.some(isNaN)) return ''
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
+  date.setUTCDate(date.getUTCDate() + Number(days))
+  return date.toISOString().split('T')[0]
+}
 
 const defaultForm = {
   viTri: '',
@@ -539,6 +556,12 @@ watch(() => form.value.viTri, (newViTri) => {
   }
 })
 
+const selectedSanPham = computed(() => {
+  if (!form.value.maHang) return null
+  const q = String(form.value.maHang).trim().toLowerCase()
+  return sanPhams.value.find(s => s.maSanPham.toLowerCase() === q) || null
+})
+
 // Tự động lấy Tên Sản Phẩm và Định Lượng khi nhập Mã Hàng
 watch(() => form.value.maHang, (newMaHang) => {
   if (newMaHang) {
@@ -553,6 +576,14 @@ watch(() => form.value.maHang, (newMaHang) => {
   } else {
     form.value.tenSanPham = ''
     form.value.dinhLuong = null
+  }
+})
+
+// Tự động tính Hạn Sử Dụng = Ngày SX + Shelf Life (ngày)
+watch([() => form.value.ngaySanXuat, selectedSanPham], ([newNsx, sp]) => {
+  if (isPopulatingEditForm.value) return
+  if (newNsx && sp?.shelfLife > 0) {
+    form.value.hanSuDung = addDaysToDate(newNsx, sp.shelfLife)
   }
 })
 
@@ -623,6 +654,7 @@ const toInputDateTime = (dateStr) => {
 }
 
 const editItem = async (item) => {
+  isPopulatingEditForm.value = true
   isEditing.value = true
   editingId.value = item.id
   form.value = {
@@ -634,6 +666,8 @@ const editItem = async (item) => {
   if (item.thoiDiemGhiNhan) {
     globalThoiDiemGhiNhan.value = toInputDateTime(item.thoiDiemGhiNhan)
   }
+  await nextTick()
+  isPopulatingEditForm.value = false
 }
 
 const resetForm = async () => {

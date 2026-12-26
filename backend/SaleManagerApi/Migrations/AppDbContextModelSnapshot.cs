@@ -17,7 +17,7 @@ namespace SaleManagerApi.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.18")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -466,6 +466,246 @@ namespace SaleManagerApi.Migrations
                     b.ToTable("Danhsachxetrongkhos");
                 });
 
+            modelBuilder.Entity("SaleManagerApi.Models.DodAction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChecklistJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("DodLevel")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("HanSuDung")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsMarked")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("KhohangId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LoaiDeXuat")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("MaHang")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("MarkedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("MarkedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("NgayDuyet")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("NgaySanXuat")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("NguoiDuyet")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NguoiThucHien")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NhanDod")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NoiDungDeXuat")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("SoLuongTon")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SoPalletChan")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SoThungLe")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TenSanPham")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("TonKhoHienTaiId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TrangThaiDOD")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("TrangThaiXuLy")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("ViTri")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("dod_actions");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.DodRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClearanceDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("DisposalDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DurabilityDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FocusDays")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MaSanPham")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("NewFocusDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NormalDays")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("PackSize")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("PackType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("RuleName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("RuleScope")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("ShelfLifeDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("dod_rules");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.DodStatusConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionsViJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("BgColor")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("DefaultLabelText")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DefinitionEn")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("DefinitionVi")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("LevelCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ProposalOptionsJson")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("ShortLabel")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("TextColor")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("dod_status_configs");
+                });
+
             modelBuilder.Entity("SaleManagerApi.Models.Khohang", b =>
                 {
                     b.Property<int>("Id")
@@ -727,11 +967,28 @@ namespace SaleManagerApi.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CheckStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int?>("ChenhLechUpdate")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DonViTinh")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTime?>("HanSuDung")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<bool>("IsVerifiedExact")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("KhohangId")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LastUpdateTonKhoTime")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("LoaiNhapXuat")
                         .HasMaxLength(50)
@@ -748,10 +1005,16 @@ namespace SaleManagerApi.Migrations
                     b.Property<DateTime?>("NgaySanXuat")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<int?>("SoLuong")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("SoLuongChan")
                         .HasColumnType("integer");
 
                     b.Property<int?>("SoLuongLe")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SoLuongThayDoi")
                         .HasColumnType("integer");
 
                     b.Property<string>("SoSTO")
@@ -770,6 +1033,10 @@ namespace SaleManagerApi.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("StatusUpdateTonKho")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<string>("TenNhanVien")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
@@ -780,6 +1047,22 @@ namespace SaleManagerApi.Migrations
 
                     b.Property<DateTime?>("ThoiGian")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("TonKhoHienTaiId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TonKhoKyVong")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TonKhoSauUpdate")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TonKhoTruocUpdate")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UpdateTonKhoNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<string>("User")
                         .HasMaxLength(255)
@@ -936,8 +1219,28 @@ namespace SaleManagerApi.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal?>("BlockStacking")
+                        .HasColumnType("numeric(10,2)");
+
                     b.Property<int?>("DinhLuong")
                         .HasColumnType("integer");
+
+                    b.Property<int?>("DodRuleId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DonViTinh")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DonViTinhVo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("IsCanTet")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPetCore")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("KhohangId")
                         .HasColumnType("integer");
@@ -956,6 +1259,20 @@ namespace SaleManagerApi.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("PackSize")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PackType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("ShelfLife")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("ShelfLifeMonths")
+                        .HasColumnType("numeric(10,2)");
+
                     b.Property<string>("TenSanPham")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -966,6 +1283,8 @@ namespace SaleManagerApi.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DodRuleId");
 
                     b.HasIndex("KhohangId");
 
@@ -1172,6 +1491,96 @@ namespace SaleManagerApi.Migrations
                     b.ToTable("tonkhohientai");
                 });
 
+            modelBuilder.Entity("SaleManagerApi.Models.TonKhoUpdateHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("CheckStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("ChenhLech")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("IsVerifiedExact")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("KhohangId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LoaiNhapXuat")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("LoaiPhatSinh")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("MaSanPham")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("NguoiThucHien")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("PhatSinhSanPhamId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SoChungTu")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("SoLuongThayDoi")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StatusUpdateTonKho")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TenSanPham")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("ThoiGian")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("TonKhoHienTaiId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TonKhoKyVong")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TonKhoSauUpdate")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TonKhoTruocUpdate")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ViTri")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("tonkhoupdatehistory");
+                });
+
             modelBuilder.Entity("SaleManagerApi.Models.XuatKhoTam", b =>
                 {
                     b.Property<int>("Id")
@@ -1179,6 +1588,10 @@ namespace SaleManagerApi.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DonViTinh")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTime?>("HanSuDung")
                         .HasColumnType("timestamp without time zone");
@@ -1203,6 +1616,9 @@ namespace SaleManagerApi.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
+
+                    b.Property<int>("SoLuong")
+                        .HasColumnType("integer");
 
                     b.Property<int>("SoLuongChan")
                         .HasColumnType("integer");
@@ -1299,11 +1715,18 @@ namespace SaleManagerApi.Migrations
 
             modelBuilder.Entity("SaleManagerApi.Models.Sanpham", b =>
                 {
+                    b.HasOne("SaleManagerApi.Models.DodRule", "DodRule")
+                        .WithMany()
+                        .HasForeignKey("DodRuleId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SaleManagerApi.Models.Khohang", "Khohang")
                         .WithMany()
                         .HasForeignKey("KhohangId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("DodRule");
 
                     b.Navigation("Khohang");
                 });

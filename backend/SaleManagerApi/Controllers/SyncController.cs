@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SaleManagerApi.Data;
+using SaleManagerApi.Helpers;
 using SaleManagerApi.Models;
 
 namespace SaleManagerApi.Controllers;
@@ -22,33 +23,43 @@ public class SyncController : ControllerBase
         // 1. Delete current TonKhoHienTai for this khohang
         var current = await _context.TonKhoHienTais.Where(t => t.KhohangId == khohangId).ToListAsync();
         _context.TonKhoHienTais.RemoveRange(current);
-        
+
+        // Load Sanphams for DinhLuong and TenSanPham resolution
+        var allSanphams = await _context.Sanphams.ToListAsync();
+        var sanphamByCode = allSanphams
+            .GroupBy(p => p.MaSanPham)
+            .ToDictionary(
+                g => g.Key,
+                g => g.FirstOrDefault(p => p.KhohangId == khohangId) ?? g.First());
+
         // 2. Get all TonKhoDauKy for this khohang
         var dauKy = await _context.TonKhoDauKies.Where(t => t.KhohangId == khohangId).ToListAsync();
         
         // 3. Map to TonKhoHienTai
-        var hienTaiDict = new Dictionary<string, TonKhoHienTai>(); // key: ViTri_MaHang
+        var hienTaiDict = new Dictionary<string, TonKhoHienTai>();
         
         foreach (var dk in dauKy)
         {
             string nsx = dk.NgaySanXuat?.ToString("yyyyMMdd") ?? "";
             string hsd = dk.HanSuDung?.ToString("yyyyMMdd") ?? "";
-            string loaiHang = "Thành phẩm"; // TonKhoDauKy defaults to Thành phẩm or we could try to infer
+            string loaiHang = "Thành phẩm";
+            var sp = !string.IsNullOrWhiteSpace(dk.MaHang) && sanphamByCode.TryGetValue(dk.MaHang, out var foundSp) ? foundSp : null;
+            if (sp?.LoaiSanPham == "Vỏ") loaiHang = "Vỏ";
+            int dinhLuong = (sp?.DinhLuong > 0) ? sp.DinhLuong.Value : (dk.DinhLuong ?? 0);
+            int dkTotal = InventoryQuantityHelper.GetTonKhoDauKyTotal(dk, dinhLuong);
+
             var key = $"{dk.ViTri}_{dk.MaHang}_{nsx}_{hsd}_{loaiHang}";
             if (!hienTaiDict.ContainsKey(key))
             {
-                hienTaiDict[key] = new TonKhoHienTai
+                var entry = new TonKhoHienTai
                 {
                     KhohangId = dk.KhohangId,
                     ViTri = dk.ViTri,
                     MaHang = dk.MaHang,
-                    TenSanPham = dk.TenSanPham,
+                    TenSanPham = !string.IsNullOrWhiteSpace(dk.TenSanPham) ? dk.TenSanPham : sp?.TenSanPham,
                     HanSuDung = dk.HanSuDung,
                     PhanTramHanSuDung = dk.PhanTramHanSuDung,
-                    SoLuongPalletChan = dk.SoLuongPalletChan ?? 0,
-                    SoThungLe = dk.SoThungLe ?? 0,
-                    DinhLuong = dk.DinhLuong,
-                    Tong = dk.Tong ?? 0,
+                    DinhLuong = dinhLuong,
                     GhiChu = dk.GhiChu,
                     TrangThaiDOD = dk.TrangThaiDOD,
                     NgaySanXuat = dk.NgaySanXuat,
@@ -57,94 +68,116 @@ public class SyncController : ControllerBase
                     ThoiDiemGhiNhan = dk.ThoiDiemGhiNhan,
                     LoaiHang = loaiHang
                 };
+                InventoryQuantityHelper.ApplyTotalToTonKho(entry, dkTotal, dinhLuong);
+                hienTaiDict[key] = entry;
             }
             else
             {
-                hienTaiDict[key].SoLuongPalletChan += (dk.SoLuongPalletChan ?? 0);
-                hienTaiDict[key].SoThungLe += (dk.SoThungLe ?? 0);
-                hienTaiDict[key].Tong += (dk.Tong ?? 0);
+                var existing = hienTaiDict[key];
+                int currentTotal = InventoryQuantityHelper.GetTonKhoTotal(existing, dinhLuong);
+                InventoryQuantityHelper.ApplyTotalToTonKho(existing, currentTotal + dkTotal, dinhLuong);
             }
         }
         
         // 4. Get all PhatSinhSanPham for this khohang and apply them
+        var now = DateTime.UtcNow.AddHours(7);
         var phatSinh = await _context.PhatSinhSanPhams
-            .Where(p => p.Status == "ok" || p.Status == "pending") // Adjust status if needed
+            .Where(p => (!p.KhohangId.HasValue || p.KhohangId == khohangId))
+            .OrderBy(p => p.ThoiGian)
+            .ThenBy(p => p.Id)
             .ToListAsync();
-            
-        // Filter by khohang if PhatSinhSanPham has KhohangId, but it doesn't currently! 
-        // We will just match by ViTri and MaHang for the ones in our dictionary
         
-        foreach(var ps in phatSinh)
+        foreach (var ps in phatSinh)
         {
             string nsx = ps.NgaySanXuat?.ToString("yyyyMMdd") ?? "";
             string hsd = ps.HanSuDung?.ToString("yyyyMMdd") ?? "";
+            var sp = !string.IsNullOrWhiteSpace(ps.MaSanPham) && sanphamByCode.TryGetValue(ps.MaSanPham, out var foundSp) ? foundSp : null;
             
             string targetLoaiHang = "Thành phẩm";
-            if (ps.LoaiNhapXuat == "Vỏ") targetLoaiHang = "Vỏ";
+            if ((!string.IsNullOrWhiteSpace(ps.LoaiNhapXuat) && ps.LoaiNhapXuat.Contains("vỏ", StringComparison.OrdinalIgnoreCase))
+                || string.Equals(sp?.LoaiSanPham, "Vỏ", StringComparison.OrdinalIgnoreCase)) targetLoaiHang = "Vỏ";
             else if (ps.LoaiNhapXuat == "Hàng đổi 1-1") targetLoaiHang = "Hàng đổi 1-1";
             else if (ps.LoaiNhapXuat == "Hàng xuất nhầm") targetLoaiHang = "Hàng xuất nhầm";
             else if (ps.LoaiNhapXuat == "Nhập hàng trả về" || ps.LoaiNhapXuat == "Hàng trả về") targetLoaiHang = "Hàng trả về";
 
+            int dinhLuong = (sp?.DinhLuong > 0) ? sp.DinhLuong.Value : 0;
+            int psTotal = InventoryQuantityHelper.ComputeTotal(ps.SoLuong, ps.SoLuongChan, ps.SoLuongLe, dinhLuong);
+
             var key = $"{ps.ViTri}_{ps.MaSanPham}_{nsx}_{hsd}_{targetLoaiHang}";
+            int beforeTotal = 0;
+            int afterTotal = 0;
+            int delta = ps.LoaiPhatSinh == "Nhập" ? Math.Abs(psTotal)
+                      : ps.LoaiPhatSinh == "Xuất" ? -Math.Abs(psTotal)
+                      : psTotal;
             
             if (hienTaiDict.ContainsKey(key))
             {
                 var hienTai = hienTaiDict[key];
-                int chan = ps.SoLuongChan ?? 0;
-                int le = ps.SoLuongLe ?? 0;
+                int effectiveDinhLuong = dinhLuong > 0 ? dinhLuong : (hienTai.DinhLuong ?? 0);
+                int currentTotal = InventoryQuantityHelper.GetTonKhoTotal(hienTai, effectiveDinhLuong);
+                int effectivePsTotal = InventoryQuantityHelper.ComputeTotal(ps.SoLuong, ps.SoLuongChan, ps.SoLuongLe, effectiveDinhLuong);
+                beforeTotal = currentTotal;
                 
                 if (ps.LoaiPhatSinh == "Nhập")
                 {
-                    hienTai.SoLuongPalletChan += chan;
-                    hienTai.SoThungLe += le;
+                    afterTotal = currentTotal + effectivePsTotal;
+                    InventoryQuantityHelper.ApplyTotalToTonKho(hienTai, afterTotal, effectiveDinhLuong);
                 }
                 else if (ps.LoaiPhatSinh == "Xuất")
                 {
-                    hienTai.SoLuongPalletChan -= chan;
-                    hienTai.SoThungLe -= le;
+                    afterTotal = currentTotal - effectivePsTotal;
+                    InventoryQuantityHelper.ApplyTotalToTonKho(hienTai, afterTotal, effectiveDinhLuong);
                 }
-                
-                if (hienTai.DinhLuong.HasValue)
+                else if (ps.LoaiPhatSinh == "Đếm kho điều chỉnh")
                 {
-                    hienTai.Tong = (hienTai.SoLuongPalletChan * hienTai.DinhLuong.Value) + hienTai.SoThungLe;
+                    afterTotal = Math.Max(0, currentTotal + effectivePsTotal);
+                    InventoryQuantityHelper.ApplyTotalToTonKho(hienTai, afterTotal, effectiveDinhLuong);
                 }
             }
-            else if (ps.LoaiPhatSinh == "Nhập")
+            else if (ps.LoaiPhatSinh == "Nhập" || (ps.LoaiPhatSinh == "Đếm kho điều chỉnh" && psTotal > 0))
             {
-                // If importing a new batch that didn't exist in DauKy
-                hienTaiDict[key] = new TonKhoHienTai
+                beforeTotal = 0;
+                afterTotal = psTotal;
+                var newEntry = new TonKhoHienTai
                 {
-                    KhohangId = khohangId, // Warning: assumes PhatSinh is for this khohang.
+                    KhohangId = khohangId,
                     ViTri = ps.ViTri,
                     MaHang = ps.MaSanPham,
-                    TenSanPham = ps.TenSanPham,
+                    TenSanPham = !string.IsNullOrWhiteSpace(ps.TenSanPham) ? ps.TenSanPham : sp?.TenSanPham,
                     NgaySanXuat = ps.NgaySanXuat,
                     HanSuDung = ps.HanSuDung,
-                    SoLuongPalletChan = ps.SoLuongChan ?? 0,
-                    SoThungLe = ps.SoLuongLe ?? 0,
-                    Tong = 0,
+                    DinhLuong = dinhLuong,
                     LoaiHang = targetLoaiHang
                 };
+                InventoryQuantityHelper.ApplyTotalToTonKho(newEntry, psTotal, dinhLuong);
+                hienTaiDict[key] = newEntry;
+            }
+
+            // Đồng bộ các cột hậu kiểm nếu phiếu chưa từng được đánh dấu khớp
+            if (!ps.IsVerifiedExact || ps.StatusUpdateTonKho != "Updated" || ps.CheckStatus != "Matched")
+            {
+                ps.TonKhoTruocUpdate ??= beforeTotal;
+                ps.SoLuongThayDoi ??= delta;
+                ps.TonKhoKyVong ??= afterTotal;
+                ps.TonKhoSauUpdate = afterTotal;
+                ps.ChenhLechUpdate = 0;
+                ps.StatusUpdateTonKho = "Updated";
+                ps.CheckStatus = "Matched";
+                ps.IsVerifiedExact = true;
+                ps.Status = "ok";
+                ps.LastUpdateTonKhoTime = now;
+                ps.UpdateTonKhoNote = "Đã đồng bộ tồn kho từ SyncTonKho.";
+                _context.Entry(ps).State = EntityState.Modified;
             }
         }
         
         // Fill missing product names from Sanphams
         var missingNames = hienTaiDict.Values.Where(t => string.IsNullOrWhiteSpace(t.TenSanPham)).ToList();
-        if (missingNames.Any())
+        foreach (var tk in missingNames)
         {
-            var productCodes = missingNames.Select(t => t.MaHang).Distinct().ToList();
-            var products = await _context.Sanphams
-                .Where(p => productCodes.Contains(p.MaSanPham))
-                .GroupBy(p => p.MaSanPham)
-                .Select(g => new { MaSanPham = g.Key, TenSanPham = g.First().TenSanPham })
-                .ToDictionaryAsync(p => p.MaSanPham, p => p.TenSanPham);
-
-            foreach (var tk in missingNames)
+            if (!string.IsNullOrWhiteSpace(tk.MaHang) && sanphamByCode.TryGetValue(tk.MaHang, out var prod))
             {
-                if (products.TryGetValue(tk.MaHang, out var prodName))
-                {
-                    tk.TenSanPham = prodName;
-                }
+                tk.TenSanPham = prod.TenSanPham;
             }
         }
 

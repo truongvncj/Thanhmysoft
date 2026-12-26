@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SaleManagerApi.Data;
+using SaleManagerApi.Services;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
@@ -16,6 +17,9 @@ builder.Services.AddSwaggerGen();
 // Setup DbContext with PostgreSQL
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<InventoryUpdateService>();
+builder.Services.AddScoped<DodCalculationService>();
 
 // Setup CORS
 builder.Services.AddCors(options =>
@@ -36,6 +40,9 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     dbContext.Database.Migrate(); // Applies pending migrations on startup
+    var dodService = scope.ServiceProvider.GetRequiredService<DodCalculationService>();
+    await dodService.SeedDefaultRulesIfEmptyAsync(dbContext, forceUpsert: false);
+    await dodService.SeedDefaultStatusConfigsIfEmptyAsync(dbContext, forceUpsert: false);
 }
 
 // Configure the HTTP request pipeline.

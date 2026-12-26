@@ -54,4 +54,31 @@ public class TonKhoHienTai
 
     [MaxLength(50)]
     public string? LoaiHang { get; set; } // "Thành phẩm", "Vỏ", "Hàng đổi 1-1", "Hàng trả về", "Hàng xuất nhầm"
+
+    [NotMapped]
+    public int? ShelfLife { get; set; }
+
+    [NotMapped]
+    public string? DodLevel { get; set; }
+
+    [NotMapped]
+    public string? DodBgColor { get; set; }
+
+    [NotMapped]
+    public string? DodTextColor { get; set; }
+
+    [NotMapped]
+    public bool DodMarked { get; set; }
+
+    [NotMapped]
+    public string? DodNhan { get; set; }
+
+    [NotMapped]
+    public string? DodDeXuat { get; set; }
+
+    [NotMapped]
+    public string? DodTrangThaiXuLy { get; set; }
+
+    [NotMapped]
+    public int? DodActionId { get; set; }
 }

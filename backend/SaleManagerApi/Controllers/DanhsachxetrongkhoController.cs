@@ -16,6 +16,26 @@ public class DanhsachxetrongkhoController : ControllerBase
         _context = context;
     }
 
+    private static bool IsVoLoai(string? loaiNhapXuat)
+    {
+        return !string.IsNullOrWhiteSpace(loaiNhapXuat)
+            && loaiNhapXuat.Contains("vỏ", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsTraVeLoai(string? loaiNhapXuat)
+    {
+        if (string.IsNullOrWhiteSpace(loaiNhapXuat)) return false;
+        return loaiNhapXuat.Contains("trả về", StringComparison.OrdinalIgnoreCase)
+            || loaiNhapXuat.Contains("đổi 1-1", StringComparison.OrdinalIgnoreCase)
+            || loaiNhapXuat.Contains("xuất nhầm", StringComparison.OrdinalIgnoreCase)
+            || loaiNhapXuat.Contains("hàng lỗi", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsNhapHangLoai(string? loaiNhapXuat)
+    {
+        return !IsVoLoai(loaiNhapXuat) && !IsTraVeLoai(loaiNhapXuat);
+    }
+
     [HttpGet("dashboard")]
     public async Task<IActionResult> GetDashboard([FromQuery] int? khohangId)
     {
@@ -34,6 +54,9 @@ public class DanhsachxetrongkhoController : ControllerBase
 
         var list = await query.ToListAsync();
 
+        var earliestDate = list.Any() ? list.Min(d => d.GioDangKy) : sevenDaysAgo;
+        if (earliestDate > sevenDaysAgo) earliestDate = sevenDaysAgo;
+
         var sothesCheckedToday = await _context.Danhsachxetrongkhos
             .Where(x => x.BaoVeKiemTra_PreTrip_Time != null && x.BaoVeKiemTra_PreTrip_Time.Value.Date == today)
             .Select(x => x.Sothe)
@@ -41,12 +64,20 @@ public class DanhsachxetrongkhoController : ControllerBase
             .ToListAsync();
 
         var allChungTusToday = await _context.ChungTuVaoKhos
-            .Where(c => c.NgayDangKy >= sevenDaysAgo && c.NgayDangKy < tomorrow)
+            .Where(c => c.NgayDangKy >= earliestDate && c.NgayDangKy < tomorrow)
             .ToListAsync();
 
         var allDanhsachToday = await _context.Danhsachxetrongkhos
-            .Where(d => d.GioDangKy >= sevenDaysAgo && d.GioDangKy < tomorrow)
+            .Where(d => d.GioDangKy >= earliestDate && d.GioDangKy < tomorrow)
             .ToListAsync();
+
+        var phatSinhQuery = _context.PhatSinhSanPhams
+            .Where(p => p.ThoiGian >= earliestDate && p.ThoiGian < tomorrow);
+        if (khohangId.HasValue)
+        {
+            phatSinhQuery = phatSinhQuery.Where(p => p.KhohangId == khohangId.Value);
+        }
+        var allPhatSinhs = await phatSinhQuery.ToListAsync();
 
         var result = new List<object>();
         foreach (var dt in list)
@@ -60,6 +91,17 @@ public class DanhsachxetrongkhoController : ControllerBase
                             c.NgayDangKy >= dt.GioDangKy && 
                             (nextDt == null || c.NgayDangKy < nextDt.GioDangKy))
                 .ToList();
+
+            var phatSinhs = allPhatSinhs
+                .Where(p => p.Sothe == dt.Sothe &&
+                            p.ThoiGian >= dt.GioDangKy &&
+                            (nextDt == null || p.ThoiGian < nextDt.GioDangKy))
+                .ToList();
+
+            var hasPhieuXuatHang = phatSinhs.Any(p => p.LoaiPhatSinh == "Xuất");
+            var hasPhieuNhapHang = phatSinhs.Any(p => p.LoaiPhatSinh == "Nhập" && IsNhapHangLoai(p.LoaiNhapXuat));
+            var hasPhieuVo = phatSinhs.Any(p => IsVoLoai(p.LoaiNhapXuat));
+            var hasPhieuTraVe = phatSinhs.Any(p => IsTraVeLoai(p.LoaiNhapXuat));
 
             var chungTuList = chungTus.Select(c => 
             {
@@ -115,6 +157,10 @@ public class DanhsachxetrongkhoController : ControllerBase
                 STOs = stos,
                 Shipments = shipments,
                 TraVeDetails = traVeDetails,
+                HasPhieuXuatHang = hasPhieuXuatHang,
+                HasPhieuNhapHang = hasPhieuNhapHang,
+                HasPhieuVo = hasPhieuVo,
+                HasPhieuTraVe = hasPhieuTraVe,
                 ThoiGianTrongSan = GetThoiGianTrongSan(dt)
             });
         }

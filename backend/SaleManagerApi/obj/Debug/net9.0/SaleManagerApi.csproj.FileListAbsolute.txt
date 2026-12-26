@@ -131,3 +131,4 @@
 /Users/truongvncj/Desktop/ThanhMy/backend/SaleManagerApi/obj/Debug/net9.0/SaleManagerApi.genruntimeconfig.cache
 /Users/truongvncj/Desktop/ThanhMy/backend/SaleManagerApi/obj/Debug/net9.0/ref/SaleManagerApi.dll
 /Users/truongvncj/Desktop/ThanhMy/backend/SaleManagerApi/obj/Debug/net9.0/SaleManagerApi.sourcelink.json
+/Users/truongvncj/Desktop/ThanhMy/backend/SaleManagerApi/bin/Debug/net9.0/Data/dod_rules_seed.json

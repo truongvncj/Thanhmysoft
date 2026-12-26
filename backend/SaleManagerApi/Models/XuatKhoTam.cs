@@ -28,6 +28,11 @@ public class XuatKhoTam
     [MaxLength(255)]
     public string? ViTri { get; set; }
 
+    public int SoLuong { get; set; }
+
+    [MaxLength(50)]
+    public string? DonViTinh { get; set; } // Két/Thùng | Két/Cái/Pallet
+
     public int SoLuongChan { get; set; }
 
     public int SoLuongLe { get; set; }

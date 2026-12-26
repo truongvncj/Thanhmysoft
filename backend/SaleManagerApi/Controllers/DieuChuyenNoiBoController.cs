@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SaleManagerApi.Data;
+using SaleManagerApi.Helpers;
 using SaleManagerApi.Models;
+using SaleManagerApi.Services;
 
 namespace SaleManagerApi.Controllers;
 
@@ -10,10 +12,12 @@ namespace SaleManagerApi.Controllers;
 public class DieuChuyenNoiBoController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly InventoryUpdateService _inventoryService;
 
-    public DieuChuyenNoiBoController(AppDbContext context)
+    public DieuChuyenNoiBoController(AppDbContext context, InventoryUpdateService inventoryService)
     {
         _context = context;
+        _inventoryService = inventoryService;
     }
 
     // Lấy tồn kho theo Vị trí (dùng cho Điều chuyển)
@@ -96,37 +100,54 @@ public class DieuChuyenNoiBoController : ControllerBase
         if (lenh == null) return NotFound("Không tìm thấy lệnh.");
         if (lenh.TrangThai != "Pending") return BadRequest("Lệnh đã hoàn thành hoặc huỷ.");
 
+        using var tx = await _context.Database.BeginTransactionAsync();
+
         lenh.TrangThai = "Completed";
         lenh.ThoiGianHoanThanh = DateTime.UtcNow.AddHours(7);
         lenh.NguoiHoanThanh = nguoiHoanThanh;
+        await _context.SaveChangesAsync();
 
-        // Tạo PhatSinhSanPham cho Xuất và Nhập
+        // Tạo PhatSinhSanPham cho Xuất (vị trí đi) và Nhập (vị trí đến) + cập nhật TonKhoHienTai & hậu kiểm ở server
         foreach (var chiTiet in lenh.ChiTiets)
         {
-            // 1. Dòng Xuất (ở vị trí đi)
+            var sourceTonKho = await _context.TonKhoHienTais.AsNoTracking().FirstOrDefaultAsync(t =>
+                t.KhohangId == lenh.KhohangId &&
+                t.MaHang == chiTiet.MaSanPham &&
+                t.ViTri == chiTiet.ViTriDi &&
+                t.NgaySanXuat == chiTiet.NgaySanXuat &&
+                t.HanSuDung == chiTiet.HanSuDung);
+
+            string? sourceLoaiHang = sourceTonKho?.LoaiHang;
+
             var phatSinhXuat = new PhatSinhSanPham
             {
+                KhohangId = lenh.KhohangId,
                 MaSanPham = chiTiet.MaSanPham,
                 TenSanPham = chiTiet.TenSanPham,
-                LoaiPhatSinh = "Xuất",
+                LoaiNhapXuat = sourceLoaiHang,
                 SoLuongChan = chiTiet.SoLuongChan,
                 SoLuongLe = chiTiet.SoLuongLe,
                 ViTri = chiTiet.ViTriDi,
                 NgaySanXuat = chiTiet.NgaySanXuat,
                 HanSuDung = chiTiet.HanSuDung,
-                User = nguoiHoanThanh, // Hoặc NguoiTao tuỳ chọn
+                User = nguoiHoanThanh,
                 TenNhanVien = nguoiHoanThanh,
                 ThoiGian = lenh.ThoiGianHoanThanh.Value,
-                SoSTO = $"DCNB_{lenh.MaLenh}",
-                Status = "ok"
+                SoSTO = $"DCNB_{lenh.MaLenh}"
             };
-            
-            // 2. Dòng Nhập (ở vị trí đến)
+
+            await _inventoryService.ProcessNewPhatSinhAsync(
+                phatSinhXuat,
+                "Xuất",
+                nguoiHoanThanh,
+                rejectOnValidationFail: false);
+
             var phatSinhNhap = new PhatSinhSanPham
             {
+                KhohangId = lenh.KhohangId,
                 MaSanPham = chiTiet.MaSanPham,
                 TenSanPham = chiTiet.TenSanPham,
-                LoaiPhatSinh = "Nhập",
+                LoaiNhapXuat = sourceLoaiHang,
                 SoLuongChan = chiTiet.SoLuongChan,
                 SoLuongLe = chiTiet.SoLuongLe,
                 ViTri = chiTiet.ViTriDen,
@@ -135,15 +156,17 @@ public class DieuChuyenNoiBoController : ControllerBase
                 User = nguoiHoanThanh,
                 TenNhanVien = nguoiHoanThanh,
                 ThoiGian = lenh.ThoiGianHoanThanh.Value,
-                SoSTO = $"DCNB_{lenh.MaLenh}",
-                Status = "ok"
+                SoSTO = $"DCNB_{lenh.MaLenh}"
             };
 
-            _context.PhatSinhSanPhams.Add(phatSinhXuat);
-            _context.PhatSinhSanPhams.Add(phatSinhNhap);
+            await _inventoryService.ProcessNewPhatSinhAsync(
+                phatSinhNhap,
+                "Nhập",
+                nguoiHoanThanh,
+                rejectOnValidationFail: false);
         }
 
-        await _context.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return Ok(lenh);
     }

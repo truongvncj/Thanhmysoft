@@ -27,19 +27,47 @@
               </button>
             </li>
             <li v-if="isThuKho">
-              <button @click="activeMenu = 'nhapkho'" :class="[activeMenu === 'nhapkho' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
-                <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'nhapkho' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                </svg>
-                <span class="truncate">Nhập kho</span>
+              <button @click="activeMenu = 'nhaphang'" :class="[activeMenu === 'nhaphang' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center justify-between px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
+                <span class="flex items-center min-w-0">
+                  <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'nhaphang' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span class="truncate">Nhập hàng</span>
+                </span>
+                <span v-if="nhapHangVehicles.length > 0" class="ml-2 py-0.5 px-2 rounded-full text-xs font-bold" :class="activeMenu === 'nhaphang' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'">{{ nhapHangVehicles.length }}</span>
               </button>
             </li>
             <li v-if="isThuKho">
-              <button @click="activeMenu = 'xuatkho'" :class="[activeMenu === 'xuatkho' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
-                <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'xuatkho' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span class="truncate">Xuất kho</span>
+              <button @click="activeMenu = 'xuathang'" :class="[activeMenu === 'xuathang' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center justify-between px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
+                <span class="flex items-center min-w-0">
+                  <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'xuathang' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span class="truncate">Xuất hàng</span>
+                </span>
+                <span v-if="xuatHangVehicles.length > 0" class="ml-2 py-0.5 px-2 rounded-full text-xs font-bold" :class="activeMenu === 'xuathang' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'">{{ xuatHangVehicles.length }}</span>
+              </button>
+            </li>
+            <li v-if="isThuKho">
+              <button @click="activeMenu = 'nhapvo'" :class="[activeMenu === 'nhapvo' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center justify-between px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
+                <span class="flex items-center min-w-0">
+                  <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'nhapvo' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                  <span class="truncate">Nhập vỏ</span>
+                </span>
+                <span v-if="nhapVoVehicles.length > 0" class="ml-2 py-0.5 px-2 rounded-full text-xs font-bold" :class="activeMenu === 'nhapvo' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'">{{ nhapVoVehicles.length }}</span>
+              </button>
+            </li>
+            <li v-if="isThuKho">
+              <button @click="activeMenu = 'nhaptrave'" :class="[activeMenu === 'nhaptrave' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center justify-between px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
+                <span class="flex items-center min-w-0">
+                  <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'nhaptrave' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                  </svg>
+                  <span class="truncate">Nhập hàng trả về</span>
+                </span>
+                <span v-if="nhapTraVeVehicles.length > 0" class="ml-2 py-0.5 px-2 rounded-full text-xs font-bold" :class="activeMenu === 'nhaptrave' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'">{{ nhapTraVeVehicles.length }}</span>
               </button>
             </li>
             <li v-if="isThuKho">
@@ -84,8 +112,10 @@
         <!-- Mobile Navigation -->
         <div class="md:hidden flex items-center overflow-x-auto bg-white border-b border-slate-200 custom-scrollbar flex-shrink-0">
           <button @click="activeMenu = 'dashboard'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'dashboard' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">DS Xe trong sân</button>
-          <button v-if="isThuKho" @click="activeMenu = 'nhapkho'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'nhapkho' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Nhập kho</button>
-          <button v-if="isThuKho" @click="activeMenu = 'xuatkho'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'xuatkho' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Xuất kho</button>
+          <button v-if="isThuKho" @click="activeMenu = 'nhaphang'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'nhaphang' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Nhập hàng</button>
+          <button v-if="isThuKho" @click="activeMenu = 'xuathang'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'xuathang' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Xuất hàng</button>
+          <button v-if="isThuKho" @click="activeMenu = 'nhapvo'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'nhapvo' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Nhập vỏ</button>
+          <button v-if="isThuKho" @click="activeMenu = 'nhaptrave'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'nhaptrave' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Nhập hàng trả về</button>
           <button v-if="isThuKho" @click="activeMenu = 'demkho'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'demkho' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Đếm kho</button>
           <button v-if="isThuKho" @click="activeMenu = 'dieuchuyen'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'dieuchuyen' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Điều chuyển nội bộ</button>
           <button v-if="isThuKho" @click="activeMenu = 'baocao'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'baocao' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Báo cáo</button>
@@ -174,7 +204,7 @@
             </div>
             
             <!-- Actions -->
-            <div class="mt-auto border-t pt-4">
+            <div v-if="showDashboardActionColumn" class="mt-auto border-t pt-4">
               <template v-if="activeTab === 0 && isBaoVe">
                 <div class="flex gap-2">
                   <button @click="openRejectModal(xe)" class="flex-1 bg-red-50 hover:bg-red-100 text-red-600 font-bold py-2.5 rounded-xl border border-red-200 transition-colors">
@@ -203,9 +233,6 @@
                   Xác nhận ra sân
                 </button>
               </template>
-              <template v-else>
-                <div class="text-center text-sm text-slate-400 italic py-1">Không có quyền thao tác</div>
-              </template>
             </div>
           </div>
         </div>
@@ -221,7 +248,7 @@
                 <th class="p-4 font-semibold whitespace-nowrap">Nhà vận tải</th>
                 <th class="p-4 font-semibold whitespace-nowrap" v-if="activeTab > 0">TG trong sân</th>
                 <th class="p-4 font-semibold whitespace-nowrap">Trạng thái (Pre / VS)</th>
-                <th class="p-4 font-semibold text-right whitespace-nowrap">{{ activeTab === 0 ? 'Cho vào kho' : 'Thao tác' }}</th>
+                <th v-if="showDashboardActionColumn" class="p-4 font-semibold text-right whitespace-nowrap">{{ activeTab === 0 ? 'Cho vào kho' : 'Thao tác' }}</th>
               </tr>
             </thead>
             <tbody>
@@ -262,7 +289,7 @@
                     </button>
                   </div>
                 </td>
-                <td class="p-4 text-right">
+                <td v-if="showDashboardActionColumn" class="p-4 text-right">
                   <template v-if="activeTab === 0 && isBaoVe">
                     <div class="flex justify-end gap-2">
                       <button @click="openRejectModal(xe)" class="inline-block bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-sm font-bold px-4 py-2 rounded-lg transition-colors shadow-sm">
@@ -291,9 +318,6 @@
                       Xác nhận ra sân
                     </button>
                   </template>
-                  <template v-else>
-                    <span class="text-sm text-slate-400 italic">Không có quyền thao tác</span>
-                  </template>
                 </td>
               </tr>
             </tbody>
@@ -308,53 +332,66 @@
         </div> <!-- Close v-else -->
         </div> <!-- Close activeMenu === dashboard -->
 
-        <!-- Các menu khác -->
-        <div v-else-if="activeMenu === 'nhapkho'" class="bg-white rounded-xl shadow-sm border border-slate-200 h-full flex flex-col">
-          <div class="p-6 border-b border-slate-100 flex justify-between items-center">
-            <h2 class="text-xl font-bold text-slate-800">Nhập Kho</h2>
+        <!-- Các menu Nhập hàng / Xuất hàng / Nhập vỏ / Nhập hàng trả về -->
+        <div v-else-if="currentTicketMenu" class="bg-white rounded-xl shadow-sm border border-slate-200 h-full flex flex-col">
+          <div class="p-6 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+            <h2 class="text-xl font-bold text-slate-800">{{ currentTicketMenu.title }}</h2>
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+              <span :class="['px-3 py-1.5 rounded-full font-semibold border', currentTicketMenu.theme.headerBadge]">
+                Tổng phiếu tồn đọng: <span class="font-bold">{{ currentTicketMenu.vehicles.length }}</span>
+              </span>
+            </div>
           </div>
           
-          <!-- Menu tabs cho Nhập Kho -->
-          <div class="px-6 py-2 border-b border-slate-100 flex gap-6 bg-slate-50/50">
+          <!-- 2 tabs riêng cho đúng loại nghiệp vụ -->
+          <div class="px-6 pt-2 border-b border-slate-100 flex overflow-x-auto custom-scrollbar gap-6 bg-slate-50/50">
             <button 
-              v-for="(tab, index) in nhapKhoTabs" 
-              :key="index"
-              @click="activeNhapKhoTab = index"
-              class="pb-3 text-sm font-semibold transition-all relative border-b-2"
-              :class="activeNhapKhoTab === index ? 'text-emerald-600 border-emerald-600' : 'text-slate-500 border-transparent hover:text-slate-700'"
+              v-for="(tab, index) in currentTicketMenu.tabs" 
+              :key="tab.key"
+              @click="setTicketMenuTab(currentTicketMenu.menuKey, index)"
+              class="pb-3 pt-1 whitespace-nowrap text-sm font-semibold transition-all relative border-b-2 flex items-center"
+              :class="currentTicketMenu.activeTab === index ? currentTicketMenu.theme.tabActive : 'text-slate-500 border-transparent hover:text-slate-700'"
             >
-              {{ tab.name }}
+              <span>{{ tab.name }}</span>
+              <span class="ml-2 py-0.5 px-2 rounded-full text-xs font-bold" :class="currentTicketMenu.activeTab === index ? currentTicketMenu.theme.tabCountActive : 'bg-slate-200/80 text-slate-600'">
+                {{ tab.vehicles.length }}
+              </span>
             </button>
           </div>
           
           <div class="p-4 sm:p-6 overflow-auto flex-1 bg-slate-50">
-            <div v-if="filteredNhapKhoVehicles.length === 0" class="text-center py-12 text-slate-500 bg-white rounded-xl border border-slate-200">
+            <div v-if="currentTicketMenu.activeVehicles.length === 0" class="text-center py-12 text-slate-500 bg-white rounded-xl border border-slate-200">
               <svg class="w-16 h-16 mx-auto text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
               <p>Không có dữ liệu.</p>
             </div>
             
             <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div v-for="xe in filteredNhapKhoVehicles" :key="xe.id" @click="openNhapKhoModal(xe)" class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 hover:shadow-md transition-shadow relative overflow-hidden cursor-pointer">
-                <div class="absolute top-0 right-0 w-16 h-16 bg-emerald-50 rounded-bl-full -z-0"></div>
-                <div class="relative z-10">
+              <div
+                v-for="xe in currentTicketMenu.activeVehicles"
+                :key="xe.id"
+                @click="handleTicketMenuCardClick(xe, currentTicketMenu.menuKey)"
+                :class="['bg-white rounded-2xl shadow-sm border p-5 hover:shadow-md transition-shadow relative overflow-hidden cursor-pointer flex flex-col', currentTicketMenu.theme.cardBorder]"
+              >
+                <div :class="['absolute top-0 right-0 w-16 h-16 rounded-bl-full -z-0', currentTicketMenu.theme.cardCorner]"></div>
+                <div class="relative z-10 flex-1 flex flex-col">
                   <div class="flex justify-between items-start mb-4">
                     <div>
                       <h3 class="font-bold text-lg text-slate-800">{{ xe.bienSo || 'N/A' }}</h3>
                       <p class="text-sm text-slate-500 font-medium">{{ xe.tenLaiXe }}</p>
                     </div>
-                    <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg">{{ computeThoiGianTrongSan(xe) }}</span>
+                    <span :class="['px-2.5 py-1 text-xs font-bold rounded-lg', currentTicketMenu.theme.timeBadge]">{{ computeThoiGianTrongSan(xe) }}</span>
                   </div>
                   
-                  <div class="space-y-3 pt-3 border-t border-slate-100">
+                  <div class="space-y-3 pt-3 border-t border-slate-100 flex-1">
                     <div class="flex flex-col">
                       <span class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-2">Chứng từ</span>
                       <div class="text-sm font-semibold text-slate-800 break-words flex flex-col gap-3">
-                        <template v-if="xe.chungTus && xe.chungTus.length">
-                          <div v-for="(docs, type) in groupChungTus(xe.chungTus)" :key="type" class="space-y-1.5">
+                        <template v-if="Object.keys(getChungTusForMenu(xe.chungTus, currentTicketMenu.ticketType)).length">
+                          <div v-for="(docs, type) in getChungTusForMenu(xe.chungTus, currentTicketMenu.ticketType)" :key="type" class="space-y-1.5">
                             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-1">{{ type }}</span>
-                            <div v-for="(groupDocs, label) in groupDocsByLabel(xe, docs)" :key="label" class="flex items-center gap-2 p-1.5 bg-emerald-50/50 border border-emerald-100/70 rounded-md">
-                              <span v-if="label !== 'Khác'" class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200 leading-none flex-shrink-0">{{ label }}</span>
-                              <span class="text-emerald-900 font-semibold text-xs">{{ groupDocs.join('; ') }}</span>
+                            <div v-for="(groupDocs, label) in groupDocsByLabel(xe, docs)" :key="label" :class="['flex items-center gap-2 p-1.5 border rounded-md', currentTicketMenu.theme.docBox]">
+                              <span v-if="label !== 'Khác'" :class="['text-[9px] uppercase font-bold px-1.5 py-0.5 rounded border leading-none flex-shrink-0', currentTicketMenu.theme.docLabel]">{{ label }}</span>
+                              <span :class="['font-semibold text-xs', currentTicketMenu.theme.docText]">{{ groupDocs.join('; ') }}</span>
                             </div>
                           </div>
                         </template>
@@ -362,64 +399,10 @@
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <div v-else-if="activeMenu === 'xuatkho'" class="bg-white rounded-xl shadow-sm border border-slate-200 h-full flex flex-col">
-          <div class="p-6 border-b border-slate-100 flex justify-between items-center">
-            <h2 class="text-xl font-bold text-slate-800">Xuất Kho</h2>
-          </div>
-          
-          <!-- Menu tabs cho Xuất Kho -->
-          <div class="px-6 py-2 border-b border-slate-100 flex gap-6 bg-slate-50/50">
-            <button 
-              v-for="(tab, index) in xuatKhoTabs" 
-              :key="index"
-              @click="activeXuatKhoTab = index"
-              class="pb-3 text-sm font-semibold transition-all relative border-b-2"
-              :class="activeXuatKhoTab === index ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent hover:text-slate-700'"
-            >
-              {{ tab.name }}
-            </button>
-          </div>
-          
-          <div class="p-4 sm:p-6 overflow-auto flex-1 bg-slate-50">
-            <div v-if="filteredXuatKhoVehicles.length === 0" class="text-center py-12 text-slate-500 bg-white rounded-xl border border-slate-200">
-              <svg class="w-16 h-16 mx-auto text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
-              <p>Không có dữ liệu.</p>
-            </div>
-            
-            <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div v-for="xe in filteredXuatKhoVehicles" :key="xe.id" @click="openXuatKhoModal(xe)" class="bg-white rounded-2xl shadow-sm border border-blue-100 p-5 hover:shadow-md transition-shadow relative overflow-hidden cursor-pointer">
-                <div class="absolute top-0 right-0 w-16 h-16 bg-blue-50 rounded-bl-full -z-0"></div>
-                <div class="relative z-10">
-                  <div class="flex justify-between items-start mb-4">
-                    <div>
-                      <h3 class="font-bold text-lg text-slate-800">{{ xe.bienSo || 'N/A' }}</h3>
-                      <p class="text-sm text-slate-500 font-medium">{{ xe.tenLaiXe }}</p>
-                    </div>
-                    <span class="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-lg">{{ computeThoiGianTrongSan(xe) }}</span>
-                  </div>
-                  
-                  <div class="space-y-3 pt-3 border-t border-slate-100">
-                    <div class="flex flex-col">
-                      <span class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-2">Chứng từ</span>
-                      <div class="text-sm font-semibold text-slate-800 break-words flex flex-col gap-3">
-                        <template v-if="xe.chungTus && xe.chungTus.length">
-                          <div v-for="(docs, type) in groupChungTus(xe.chungTus)" :key="type" class="space-y-1.5">
-                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-1">{{ type }}</span>
-                            <div v-for="(groupDocs, label) in groupDocsByLabel(xe, docs)" :key="label" class="flex items-center gap-2 p-1.5 bg-blue-50/50 border border-blue-100/70 rounded-md">
-                              <span v-if="label !== 'Khác'" class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 border border-blue-200 leading-none flex-shrink-0">{{ label }}</span>
-                              <span class="text-blue-900 font-semibold text-xs">{{ groupDocs.join('; ') }}</span>
-                            </div>
-                          </div>
-                        </template>
-                        <span v-else class="text-slate-400 italic font-normal">-</span>
-                      </div>
-                    </div>
+                  <div v-if="currentTicketMenu.activeTab === 1" :class="['mt-4 pt-3 border-t border-slate-100 flex items-center justify-end gap-1.5 text-xs font-semibold', currentTicketMenu.theme.printHint]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Nhấn để xem &amp; in phiếu</span>
                   </div>
                 </div>
               </div>
@@ -846,6 +829,24 @@
                 <h3 class="font-bold text-lg text-slate-800 mb-2">Báo cáo điều chuyển</h3>
                 <p class="text-sm text-slate-500">Xem lịch sử các lệnh điều chuyển nội bộ giữa các vị trí.</p>
               </div>
+
+              <!-- Báo cáo cập nhật kho Card -->
+              <div @click="openReport('capnhatkho')" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-cyan-300 transition-all cursor-pointer group flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-cyan-50 text-cyan-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <h3 class="font-bold text-lg text-slate-800 mb-2">Báo cáo cập nhật kho</h3>
+                <p class="text-sm text-slate-500">Kiểm tra đối chiếu cập nhật tồn kho từ phiếu phát sinh, phát hiện lệch/lỗi và chạy Reupdate.</p>
+              </div>
+
+              <!-- Báo cáo DOD Card -->
+              <div @click="openReport('dod')" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-rose-300 transition-all cursor-pointer group flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                </div>
+                <h3 class="font-bold text-lg text-slate-800 mb-2">DOD</h3>
+                <p class="text-sm text-slate-500">Báo cáo hạn sử dụng theo DOD Rules, đánh dấu nhãn, đề xuất xử lý và xuất Excel DOD.</p>
+              </div>
             </div>
           </div>
 
@@ -864,17 +865,23 @@
                   </p>
                 </div>
               </div>
-              <button @click="exportBaocaoTonKhoExcel" :disabled="filteredBaocaoTonKhoData.length === 0" class="px-4 py-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-emerald-200 rounded-lg shadow-sm flex items-center gap-2 font-medium">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                Kết xuất Excel
-              </button>
+              <div class="flex items-center gap-2">
+                <button @click="openReport('dod')" class="px-4 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors border border-rose-200 rounded-lg shadow-sm flex items-center gap-2 font-semibold">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                  Báo cáo DOD
+                </button>
+                <button @click="exportBaocaoTonKhoExcel" :disabled="filteredBaocaoTonKhoData.length === 0" class="px-4 py-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-emerald-200 rounded-lg shadow-sm flex items-center gap-2 font-medium">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                  Kết xuất Excel
+                </button>
+              </div>
             </div>
 
             <!-- Tab bar Báo cáo tồn kho -->
             <div class="bg-white px-4 border-b border-slate-200 mt-4 rounded-xl shadow-sm">
               <div class="flex space-x-6">
                 <button @click="baocaoTonKhoActiveTab = 'Thành phẩm'" :class="baocaoTonKhoActiveTab === 'Thành phẩm' ? 'border-b-2 border-blue-600 text-blue-600 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'" class="py-3 px-2 flex items-center gap-2">
-                  Thành phẩm
+                  Nước
                   <span class="bg-blue-100 text-blue-700 text-xs py-0.5 px-2 rounded-full font-bold">{{ baocaoTonKhoThanhPhamCount }}</span>
                 </button>
                 <button @click="baocaoTonKhoActiveTab = 'Vỏ'" :class="baocaoTonKhoActiveTab === 'Vỏ' ? 'border-b-2 border-blue-600 text-blue-600 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'" class="py-3 px-2 flex items-center gap-2">
@@ -897,9 +904,175 @@
             </div>
             
             <div class="flex-1 overflow-auto custom-scrollbar p-0">
-              <table class="w-full text-left border-collapse text-sm whitespace-nowrap">
+              <div v-if="baocaoTonKhoActiveTab === 'Thành phẩm'" class="p-4 bg-white min-w-max">
+                <!-- Header giống biểu mẫu Nước (TM.WH.FO.04) -->
+                <div class="border border-black flex items-stretch bg-[#BDD7EE]">
+                  <div class="w-[320px] px-4 py-2 border-r border-black flex items-center justify-center shrink-0">
+                    <img src="/logo-thanhmy.png" alt="Thanh My In.,JSC" class="h-11 w-auto object-contain" />
+                  </div>
+                  <div class="flex-1 px-4 py-2 border-r border-black flex items-center">
+                    <span class="text-2xl font-bold text-black tracking-wide">BÁO CÁO TỒN KHO</span>
+                  </div>
+                  <div class="w-[100px] shrink-0"></div>
+                </div>
+                <div class="flex justify-end pr-[120px] py-1">
+                  <span class="text-xs font-bold text-black">TM.WH.FO.04</span>
+                </div>
+                <div class="border-t border-l border-r border-black flex items-stretch bg-white text-xs font-bold text-black h-7">
+                  <div class="flex-1 border-r border-black"></div>
+                  <div class="w-[90px] border-r border-black"></div>
+                  <div class="flex-1 border-r border-black"></div>
+                  <div class="w-[240px] px-3 flex items-center justify-start">
+                    <span>{{ baocaoTonKhoDateEn }}</span>
+                  </div>
+                </div>
+
+                <table class="w-full text-left border-collapse text-sm whitespace-nowrap border border-black">
+                  <thead>
+                    <tr class="bg-[#9BC2E6] text-black">
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">VỊ TRÍ</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">MÃ HÀNG</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">TÊN SẢN PHẨM</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">HẠN SỬ DỤNG</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">% HẠN SỬ DỤNG CÒN LẠI</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">SỐ LƯỢNG PALLET CHẴN</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">SỐ THÙNG LẺ</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">ĐỊNH LƯỢNG (CS/PL)</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">TỔNG</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">GHI CHÚ</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">TRẠNG THÁI D.O.D</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">NGÀY SẢN XUẤT</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">Shelf life (ngày)</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">DÃY HÀNG</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">STT DÃY HÀNG</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-if="baocaoTonKhoLoading" class="bg-white">
+                      <td colspan="15" class="py-8 text-center text-slate-500 border border-black">Đang tải dữ liệu...</td>
+                    </tr>
+                    <tr v-else-if="filteredBaocaoTonKhoData.length === 0" class="bg-white">
+                      <td colspan="15" class="py-8 text-center text-slate-500 border border-black">Không có dữ liệu tồn kho</td>
+                    </tr>
+                    <template v-else>
+                      <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" class="bg-white hover:bg-blue-50/40 transition-colors">
+                        <td class="py-1.5 px-3 border border-black font-bold text-black">{{ item.viTri }}</td>
+                        <td class="py-1.5 px-3 border border-black font-bold text-black text-right">{{ item.maHang }}</td>
+                        <td class="py-1.5 px-3 border border-black min-w-[220px] text-black" :title="item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''">{{ item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || '' }}</td>
+                        <td class="py-1.5 px-3 border border-black font-bold text-black text-right">{{ item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '' }}</td>
+                        <td class="py-1.5 px-3 border border-black font-bold text-black text-right">{{ getRemainingShelfLifePercentage(item.ngaySanXuat, item.hanSuDung) }}</td>
+                        <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.soLuongPalletChan !== null && item.soLuongPalletChan !== 0 ? item.soLuongPalletChan : '' }}</td>
+                        <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe.toLocaleString('vi-VN') : '' }}</td>
+                        <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '' }}</td>
+                        <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.tong !== null && item.tong !== 0 ? item.tong.toLocaleString('vi-VN') : '' }}</td>
+                        <td class="py-1.5 px-3 border border-black text-black min-w-[100px]">
+                          <div>{{ item.ghiChu || '' }}</div>
+                          <div v-if="item.dodMarked || item.dodDeXuat" class="text-[11px] text-blue-700 font-semibold mt-0.5">
+                            <span v-if="item.dodMarked">[Nhãn: {{ item.dodNhan || item.dodLevel }}] </span>
+                            <span v-if="item.dodDeXuat">{{ item.dodDeXuat }}</span>
+                          </div>
+                        </td>
+                        <td
+                          class="py-1.5 pr-3 border border-black font-bold text-left"
+                          :style="{ ...getDodCellStyle(item), paddingLeft: '2ch' }"
+                          :title="item.dodDeXuat ? `Đề xuất: ${item.dodDeXuat} (${item.dodTrangThaiXuLy || ''})` : ''"
+                        >
+                          {{ item.trangThaiDOD || 'Normal / Bình thường' }}
+                        </td>
+                        <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
+                        <td class="py-1.5 px-3 border border-black text-right text-black">{{ getProductShelfLife(item) }}</td>
+                        <td class="py-1.5 px-3 border border-black text-black">{{ parseViTri(item.viTri).day }}</td>
+                        <td class="py-1.5 px-3 border border-black text-black">{{ parseViTri(item.viTri).stt }}</td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+
+              <div v-else-if="baocaoTonKhoActiveTab === 'Vỏ'" class="p-4 bg-white min-w-max">
+                <!-- Header giống biểu mẫu TM.WH.FO.04 -->
+                <div class="border border-black flex items-stretch bg-white">
+                  <div class="w-[260px] px-3 py-2 border-r border-black flex items-center justify-center shrink-0">
+                    <img src="/logo-thanhmy.png" alt="Thanh My In.,JSC" class="h-12 w-auto object-contain" />
+                  </div>
+                  <div class="flex-1 px-4 py-2 flex items-center">
+                    <span class="text-xl font-bold text-black tracking-wide">BÁO CÁO TỒN KHO</span>
+                  </div>
+                </div>
+                <div class="flex justify-end mt-1">
+                  <span class="text-xs font-bold text-black">TM.WH.FO.04</span>
+                </div>
+                <div class="flex items-center gap-6 mb-3 text-sm font-bold text-black">
+                  <span>Ngày báo cáo:</span>
+                  <span>{{ baocaoTonKhoDateShort }}</span>
+                </div>
+
+                <!-- Bảng chính (trái) & BẢNG TỔNG (phải) -->
+                <div class="flex items-start gap-8">
+                  <div class="flex-1">
+                    <table class="w-full text-left border-collapse text-sm whitespace-nowrap border border-black">
+                      <thead>
+                        <tr class="bg-[#70AD47] text-black">
+                          <th class="py-2 px-3 font-bold border border-black text-center">Vị trí</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">Mã hàng</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">Tên hàng</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">Chẵn</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">Lẻ</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">Định lượng</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">Tổng</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">GHI CHÚ</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-if="baocaoTonKhoLoading" class="bg-white">
+                          <td colspan="8" class="py-8 text-center text-slate-500 border border-black">Đang tải dữ liệu...</td>
+                        </tr>
+                        <tr v-else-if="filteredBaocaoTonKhoData.length === 0" class="bg-white">
+                          <td colspan="8" class="py-8 text-center text-slate-500 border border-black">Không có dữ liệu tồn kho</td>
+                        </tr>
+                        <template v-else>
+                          <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" class="bg-white hover:bg-emerald-50/40 transition-colors">
+                            <td class="py-1.5 px-3 border border-black text-black">{{ item.viTri }}</td>
+                            <td class="py-1.5 px-3 border border-black font-bold text-black text-right">{{ item.maHang }}</td>
+                            <td class="py-1.5 px-3 border border-black min-w-[220px] text-black" :title="item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''">{{ item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || '' }}</td>
+                            <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.soLuongPalletChan !== null && item.soLuongPalletChan !== 0 ? item.soLuongPalletChan.toLocaleString('vi-VN') : '' }}</td>
+                            <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe.toLocaleString('vi-VN') : '' }}</td>
+                            <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong.toLocaleString('vi-VN') : '' }}</td>
+                            <td class="py-1.5 px-3 border border-black text-right font-medium text-black">{{ item.tong !== null && item.tong !== 0 ? item.tong.toLocaleString('vi-VN') : '-' }}</td>
+                            <td class="py-1.5 px-3 border border-black text-black min-w-[100px]">{{ item.ghiChu || '' }}</td>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <!-- BẢNG TỔNG bên phải -->
+                  <div class="w-[260px] shrink-0 -mt-7">
+                    <div class="font-bold text-base text-[#C00000] mb-1">BẢNG TỔNG</div>
+                    <table class="w-full border-collapse text-sm whitespace-nowrap border border-black">
+                      <thead>
+                        <tr class="bg-[#70AD47] text-black">
+                          <th class="py-2 px-3 font-bold border border-black text-center">Mã hàng</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">Số lượng</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-if="baocaoTonKhoVoSummary.length === 0" class="bg-white">
+                          <td colspan="2" class="py-4 text-center text-slate-500 border border-black">-</td>
+                        </tr>
+                        <tr v-else v-for="sumItem in baocaoTonKhoVoSummary" :key="sumItem.maHang" class="bg-white hover:bg-emerald-50/40">
+                          <td class="py-1.5 px-3 border border-black font-bold text-black text-right">{{ sumItem.maHang }}</td>
+                          <td class="py-1.5 px-3 border border-black font-bold text-black text-right">{{ sumItem.soLuong !== 0 ? sumItem.soLuong.toLocaleString('vi-VN') : '-' }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <table v-else class="w-full text-left border-collapse text-sm whitespace-nowrap">
                 <thead class="bg-slate-100 sticky top-0 z-10 shadow-sm">
-                  <tr v-if="baocaoTonKhoActiveTab !== 'Vỏ'">
+                  <tr>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">VỊ TRÍ</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">MÃ HÀNG</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">TÊN SẢN PHẨM</th>
@@ -912,55 +1085,35 @@
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">GHI CHÚ</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">TRẠNG THÁI D.O.D</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">NGÀY SẢN XUẤT</th>
+                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">Shelf life (ngày)</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">DÃY HÀNG</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-slate-200">STT DÃY HÀNG</th>
-                  </tr>
-                  <tr v-else>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">VỊ TRÍ</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">MÃ HÀNG</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">TÊN HÀNG</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">CHẴN</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">LẺ</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">ĐỊNH LƯỢNG</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">TỔNG</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-slate-200">GHI CHÚ</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-if="baocaoTonKhoLoading" class="bg-white">
-                    <td :colspan="baocaoTonKhoActiveTab !== 'Vỏ' ? 14 : 8" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
+                    <td colspan="15" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
                   </tr>
                   <tr v-else-if="filteredBaocaoTonKhoData.length === 0" class="bg-white">
-                    <td :colspan="baocaoTonKhoActiveTab !== 'Vỏ' ? 14 : 8" class="py-8 text-center text-slate-500">Không có dữ liệu tồn kho</td>
+                    <td colspan="15" class="py-8 text-center text-slate-500">Không có dữ liệu tồn kho</td>
                   </tr>
                   <template v-else>
                     <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" class="border-b border-slate-100 hover:bg-blue-50/50 transition-colors">
-                      <template v-if="baocaoTonKhoActiveTab !== 'Vỏ'">
-                        <td class="py-2 px-4 border-r border-slate-100">{{ item.viTri }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 font-semibold">{{ item.maHang }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 min-w-[200px] truncate max-w-xs" :title="item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''">{{ item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-slate-600">{{ item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-center font-medium text-slate-600">{{ getRemainingShelfLifePercentage(item.ngaySanXuat, item.hanSuDung) }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.soLuongPalletChan !== null && item.soLuongPalletChan !== 0 ? item.soLuongPalletChan : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe.toLocaleString('vi-VN') : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-right font-bold text-slate-900">{{ item.tong !== null && item.tong !== 0 ? item.tong.toLocaleString('vi-VN') : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100"></td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-slate-700">{{ item.trangThaiDOD || 'NORMAL-BÌNH THƯỜNG' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-slate-600">{{ item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-slate-600">{{ parseViTri(item.viTri).day }}</td>
-                        <td class="py-2 px-4 text-slate-600">{{ parseViTri(item.viTri).stt }}</td>
-                      </template>
-                      <template v-else>
-                        <td class="py-2 px-4 border-r border-slate-100 font-medium text-slate-800">{{ item.viTri }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 font-semibold text-slate-800">{{ item.maHang }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 min-w-[200px] truncate max-w-xs text-slate-800" :title="item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''">{{ item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.soLuongPalletChan !== null && item.soLuongPalletChan !== 0 ? item.soLuongPalletChan : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe.toLocaleString('vi-VN') : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '' }}</td>
-                        <td class="py-2 px-4 border-r border-slate-100 text-right font-bold text-slate-900">{{ item.tong !== null && item.tong !== 0 ? item.tong.toLocaleString('vi-VN') : '' }}</td>
-                        <td class="py-2 px-4"></td>
-                      </template>
+                      <td class="py-2 px-4 border-r border-slate-100">{{ item.viTri }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 font-semibold">{{ item.maHang }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 min-w-[200px] truncate max-w-xs" :title="item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''">{{ item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || '' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-slate-600">{{ item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-center font-medium text-slate-600">{{ getRemainingShelfLifePercentage(item.ngaySanXuat, item.hanSuDung) }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.soLuongPalletChan !== null && item.soLuongPalletChan !== 0 ? item.soLuongPalletChan : '' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe.toLocaleString('vi-VN') : '' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-right font-bold text-slate-900">{{ item.tong !== null && item.tong !== 0 ? item.tong.toLocaleString('vi-VN') : '' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100">{{ item.ghiChu || '' }}</td>
+                      <td class="py-2 pr-4 border-r border-slate-100 font-bold text-left" :style="{ ...getDodCellStyle(item), paddingLeft: '2ch' }">{{ item.trangThaiDOD || 'Normal / Bình thường' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-slate-600">{{ item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-right text-slate-600">{{ getProductShelfLife(item) }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-slate-600">{{ parseViTri(item.viTri).day }}</td>
+                      <td class="py-2 px-4 text-slate-600">{{ parseViTri(item.viTri).stt }}</td>
                     </tr>
                   </template>
                 </tbody>
@@ -1004,8 +1157,10 @@
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">NSX</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">HSD</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">VỊ TRÍ</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">SỐ LƯỢNG CHẴN</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">SỐ LƯỢNG LẺ</th>
+                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SỐ LƯỢNG</th>
+                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-center">ĐVT</th>
+                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SL CHẴN</th>
+                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SL LẺ</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">SỐ XE</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">CHỨNG TỪ</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-slate-200">NGƯỜI THAO TÁC</th>
@@ -1013,10 +1168,10 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                   <tr v-if="baocaoNhapXuatLoading" class="bg-white">
-                    <td colspan="12" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
+                    <td colspan="14" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
                   </tr>
                   <tr v-else-if="baocaoNhapXuatData.length === 0" class="bg-white">
-                    <td colspan="12" class="py-8 text-center text-slate-500">Không có dữ liệu phát sinh trong ngày này.</td>
+                    <td colspan="14" class="py-8 text-center text-slate-500">Không có dữ liệu phát sinh trong ngày này.</td>
                   </tr>
                   <tr v-for="item in baocaoNhapXuatData" :key="item.id" class="hover:bg-blue-50/50 transition-colors">
                     <td class="py-3 px-4 border-r border-slate-100">{{ formatDate(item.thoiGian, true) }}</td>
@@ -1026,8 +1181,10 @@
                     <td class="py-3 px-4 border-r border-slate-100 text-slate-600">{{ item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
                     <td class="py-3 px-4 border-r border-slate-100 text-slate-600">{{ item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '' }}</td>
                     <td class="py-3 px-4 border-r border-slate-100 font-medium">{{ item.viTri }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-right">{{ item.soLuongChan }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-right">{{ item.soLuongLe }}</td>
+                    <td class="py-3 px-4 border-r border-slate-100 text-right font-bold text-slate-800">{{ getPhatSinhSoLuong(item).toLocaleString('vi-VN') }}</td>
+                    <td class="py-3 px-4 border-r border-slate-100 text-center text-xs font-medium text-slate-600">{{ getPhatSinhDonViTinh(item) }}</td>
+                    <td class="py-3 px-4 border-r border-slate-100 text-right">{{ getPhatSinhChanLe(item).chan }}</td>
+                    <td class="py-3 px-4 border-r border-slate-100 text-right">{{ getPhatSinhChanLe(item).le }}</td>
                     <td class="py-3 px-4 border-r border-slate-100">{{ item.sothe }}</td>
                     <td class="py-3 px-4 border-r border-slate-100 text-xs">{{ item.soSTO || item.soShipment || '-' }}</td>
                     <td class="py-3 px-4">{{ item.tenNhanVien || item.user }}</td>
@@ -1225,8 +1382,306 @@
               </table>
             </div>
           </div>
+
+          <!-- Báo Cáo Cập Nhật Kho View -->
+          <div v-else-if="activeReport === 'capnhatkho'" class="flex flex-col h-full overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+              <div class="flex items-center gap-4">
+                <button @click="closeReport" class="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-200 rounded-full transition-colors" title="Quay lại danh mục báo cáo">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </button>
+                <div>
+                  <h2 class="text-xl font-bold text-slate-800">Báo cáo cập nhật kho</h2>
+                  <p class="text-sm text-slate-500 mt-1">
+                    Đối chiếu hậu kiểm tồn kho 100% từ server &amp; lịch sử cập nhật
+                    <span class="font-bold text-cyan-600 ml-2" v-if="khohangInfo">Mã Kho: {{ khohangInfo.name }}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3 bg-slate-100 p-1.5 rounded-lg border border-slate-200">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500">Từ ngày:</span>
+                    <input type="date" v-model="capNhatKhoFromDate" class="border border-slate-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-cyan-500 bg-white">
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500">Đến ngày:</span>
+                    <input type="date" v-model="capNhatKhoToDate" class="border border-slate-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-cyan-500 bg-white">
+                  </div>
+                  <select v-model="capNhatKhoStatusFilter" class="border border-slate-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-cyan-500 bg-white text-slate-700 font-medium">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="error">Chỉ phiếu lỗi / lệch</option>
+                    <option value="ok">Chỉ phiếu khớp 100%</option>
+                  </select>
+                  <button @click="fetchBaocaoCapNhatKho" class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded text-sm font-bold transition-colors shadow-sm">
+                    Thực hiện
+                  </button>
+                </div>
+                <button @click="exportBaocaoCapNhatKhoExcel" :disabled="filteredCapNhatKhoItems.length === 0" class="px-4 py-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-emerald-200 rounded-lg shadow-sm flex items-center gap-2 font-medium">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                  Kết xuất Excel
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI Summary + Sub-tabs -->
+            <div class="px-6 pt-3 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-4 shrink-0">
+              <div class="flex space-x-6">
+                <button @click="activeBaocaoCapNhatKhoTab = 'phieu'" :class="activeBaocaoCapNhatKhoTab === 'phieu' ? 'border-b-2 border-cyan-600 text-cyan-700 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'" class="pb-3 px-2 flex items-center gap-2 transition-colors text-sm">
+                  Danh sách phiếu cập nhật kho
+                  <span class="bg-slate-100 text-slate-700 text-xs py-0.5 px-2 rounded-full font-bold">{{ baocaoCapNhatKhoSummary.totalCount }}</span>
+                </button>
+                <button @click="activeBaocaoCapNhatKhoTab = 'lichsu'" :class="activeBaocaoCapNhatKhoTab === 'lichsu' ? 'border-b-2 border-cyan-600 text-cyan-700 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'" class="pb-3 px-2 flex items-center gap-2 transition-colors text-sm">
+                  Lịch sử cập nhật tồn kho
+                  <span class="bg-slate-100 text-slate-700 text-xs py-0.5 px-2 rounded-full font-bold">{{ baocaoCapNhatKhoHistories.length }}</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 pb-2 text-xs font-semibold">
+                <button @click="capNhatKhoStatusFilter = 'ok'; activeBaocaoCapNhatKhoTab = 'phieu'" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors">
+                  ✓ Khớp 100%: {{ baocaoCapNhatKhoSummary.verifiedCount }}
+                </button>
+                <button @click="capNhatKhoStatusFilter = 'error'; activeBaocaoCapNhatKhoTab = 'phieu'" class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition-colors">
+                  ⚠ Lỗi / Lệch: {{ baocaoCapNhatKhoSummary.errorOrMismatchCount }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab 1: Danh sách phiếu cập nhật kho -->
+            <div v-if="activeBaocaoCapNhatKhoTab === 'phieu'" class="flex-1 overflow-auto custom-scrollbar p-0">
+              <table class="w-full text-left border-collapse text-sm whitespace-nowrap">
+                <thead class="bg-slate-100 sticky top-0 z-10 shadow-sm">
+                  <tr>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">ID</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">THỜI GIAN</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">LOẠI PHIẾU</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">CHỨNG TỪ</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">MÃ SP / TÊN SP</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-center">VỊ TRÍ</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">TỒN TRƯỚC</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SL ĐỔI</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">KỲ VỌNG</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SAU UPDATE</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">LỆCH SO VỚI PHIẾU</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-center">STATUS UPDATE</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-center">CHECK STATUS</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">NGƯỜI THAO TÁC</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-slate-200 text-center">THAO TÁC</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr v-if="baocaoCapNhatKhoLoading" class="bg-white">
+                    <td colspan="15" class="py-8 text-center text-slate-500">Đang tải &amp; đối chiếu dữ liệu từ server...</td>
+                  </tr>
+                  <tr v-else-if="filteredCapNhatKhoItems.length === 0" class="bg-white">
+                    <td colspan="15" class="py-8 text-center text-slate-500">Không có phiếu cập nhật kho nào trong khoảng thời gian này.</td>
+                  </tr>
+                  <tr v-for="item in filteredCapNhatKhoItems" :key="item.id" :class="item.canReupdate ? 'bg-red-50/40 hover:bg-red-50/70' : 'hover:bg-slate-50'" class="transition-colors">
+                    <td class="py-2.5 px-3 border-r border-slate-100 font-bold text-slate-700">#{{ item.id }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-slate-600 text-xs">{{ formatDate(item.thoiGian, true) }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100">
+                      <div class="font-bold text-xs" :class="item.loaiPhatSinh === 'Nhập' ? 'text-emerald-700' : item.loaiPhatSinh === 'Xuất' ? 'text-blue-700' : 'text-amber-700'">{{ item.loaiPhatSinh }}</div>
+                      <div v-if="item.loaiNhapXuat" class="text-[11px] text-slate-500">{{ item.loaiNhapXuat }}</div>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-xs font-medium text-slate-700">{{ item.soChungTu || '-' }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100">
+                      <div class="font-bold text-slate-800">{{ item.maSanPham }}</div>
+                      <div class="text-xs text-slate-500 max-w-[180px] truncate" :title="item.tenSanPham">{{ item.tenSanPham }}</div>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-center font-bold text-slate-700">{{ item.viTri }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right text-slate-600">
+                      {{ item.tonKhoTruocUpdate !== null && item.tonKhoTruocUpdate !== undefined ? item.tonKhoTruocUpdate.toLocaleString('vi-VN') : '-' }}
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right font-bold" :class="item.soLuongThayDoi >= 0 ? 'text-emerald-600' : 'text-red-600'">
+                      {{ item.soLuongThayDoi > 0 ? `+${item.soLuongThayDoi.toLocaleString('vi-VN')}` : (item.soLuongThayDoi || 0).toLocaleString('vi-VN') }}
+                      <span class="text-[10px] font-normal text-slate-400 block">{{ item.donViTinh }}</span>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right text-slate-700 font-medium">
+                      {{ item.tonKhoKyVong !== null && item.tonKhoKyVong !== undefined ? item.tonKhoKyVong.toLocaleString('vi-VN') : '-' }}
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right font-bold text-slate-900">
+                      {{ item.tonKhoSauUpdate !== null && item.tonKhoSauUpdate !== undefined ? item.tonKhoSauUpdate.toLocaleString('vi-VN') : '-' }}
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right" :title="item.updateTonKhoNote || `Tồn hiện tại DB: ${item.tonKhoHienTaiThucTe} | Lý thuyết sổ cái: ${item.tonKhoLyThuyet}`">
+                      <span v-if="item.lechSoVoiPhieu === 0 && item.lechTonKhoHienTai === 0" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">0 (Khớp)</span>
+                      <div v-else class="flex flex-col items-end">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">
+                          {{ item.lechSoVoiPhieu > 0 ? `+${item.lechSoVoiPhieu.toLocaleString('vi-VN')}` : item.lechSoVoiPhieu.toLocaleString('vi-VN') }}
+                        </span>
+                        <span v-if="item.lechTonKhoHienTai !== 0" class="text-[10px] text-red-600 mt-0.5">
+                          DB: {{ item.tonKhoHienTaiThucTe }} / Chuẩn: {{ item.tonKhoLyThuyet }}
+                        </span>
+                      </div>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-center">
+                      <span :class="getUpdateStatusBadgeClass(item.statusUpdateTonKho)" class="px-2 py-0.5 rounded-full text-xs font-bold">
+                        {{ item.statusUpdateTonKho }}
+                      </span>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-center">
+                      <span :class="getCheckStatusBadgeClass(item.checkStatus)" class="px-2 py-0.5 rounded-full text-xs font-bold">
+                        {{ item.checkStatus === 'Matched' ? '✓ Matched' : item.checkStatus }}
+                      </span>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-xs text-slate-600">{{ item.tenNhanVien || item.user || '-' }}</td>
+                    <td class="py-2.5 px-3 text-center">
+                      <div class="flex items-center justify-center gap-1.5">
+                        <button @click="openCapNhatKhoHistory(item)" class="px-2.5 py-1 bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 rounded text-xs font-semibold transition-colors" :title="`Xem ${item.historyCount} bản ghi lịch sử`">
+                          Lịch sử<span v-if="item.historyCount > 0" class="ml-1 text-slate-500">({{ item.historyCount }})</span>
+                        </button>
+                        <button v-if="item.canReupdate" @click="reupdatePhatSinh(item)" :disabled="reupdatingPhatSinhId === item.id" class="px-3 py-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded text-xs font-bold shadow-sm transition-colors flex items-center gap-1">
+                          <svg v-if="reupdatingPhatSinhId === item.id" class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                          <span>{{ reupdatingPhatSinhId === item.id ? 'Đang chạy...' : 'Reupdate' }}</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tab 2: Lịch sử cập nhật tồn kho -->
+            <div v-else class="flex-1 overflow-auto custom-scrollbar p-0">
+              <table class="w-full text-left border-collapse text-sm whitespace-nowrap">
+                <thead class="bg-slate-100 sticky top-0 z-10 shadow-sm">
+                  <tr>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">THỜI GIAN</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">PHIẾU PS</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-center">HÀNH ĐỘNG</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">LOẠI / CHỨNG TỪ</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">MÃ SP / VỊ TRÍ</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">TRƯỚC</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SL ĐỔI</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">KỲ VỌNG</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SAU</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">LỆCH</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200 text-center">TRẠNG THÁI</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-r border-slate-200">NGƯỜI THỰC HIỆN</th>
+                    <th class="py-3 px-3 font-semibold text-slate-700 border-b border-slate-200">GHI CHÚ / LỖI</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr v-if="baocaoCapNhatKhoLoading">
+                    <td colspan="13" class="py-8 text-center text-slate-500">Đang tải lịch sử...</td>
+                  </tr>
+                  <tr v-else-if="baocaoCapNhatKhoHistories.length === 0">
+                    <td colspan="13" class="py-8 text-center text-slate-500">Chưa có lịch sử cập nhật tồn kho trong khoảng thời gian này.</td>
+                  </tr>
+                  <tr v-for="h in baocaoCapNhatKhoHistories" :key="h.id" class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-xs text-slate-600">{{ formatDate(h.thoiGian, true) }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 font-bold text-slate-700">#{{ h.phatSinhSanPhamId }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-center">
+                      <span :class="h.actionType === 'Reupdate' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'" class="px-2 py-0.5 rounded-full text-xs font-bold">{{ h.actionType }}</span>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-xs">
+                      <div class="font-bold text-slate-700">{{ h.loaiPhatSinh }}</div>
+                      <div class="text-slate-500">{{ h.soChungTu || '-' }}</div>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-xs">
+                      <span class="font-bold text-slate-800">{{ h.maSanPham }}</span>
+                      <span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 rounded font-bold text-slate-700">{{ h.viTri }}</span>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right text-slate-600">{{ h.tonKhoTruocUpdate.toLocaleString('vi-VN') }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right font-bold" :class="h.soLuongThayDoi >= 0 ? 'text-emerald-600' : 'text-red-600'">
+                      {{ h.soLuongThayDoi > 0 ? `+${h.soLuongThayDoi.toLocaleString('vi-VN')}` : h.soLuongThayDoi.toLocaleString('vi-VN') }}
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right text-slate-700">{{ h.tonKhoKyVong.toLocaleString('vi-VN') }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right font-bold text-slate-900">{{ h.tonKhoSauUpdate.toLocaleString('vi-VN') }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-right font-bold" :class="h.chenhLech === 0 ? 'text-emerald-600' : 'text-red-600'">{{ h.chenhLech }}</td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-center">
+                      <span :class="getCheckStatusBadgeClass(h.checkStatus)" class="px-2 py-0.5 rounded-full text-xs font-bold">
+                        {{ h.statusUpdateTonKho }} / {{ h.checkStatus }}
+                      </span>
+                    </td>
+                    <td class="py-2.5 px-3 border-r border-slate-100 text-xs text-slate-600">{{ h.nguoiThucHien || '-' }}</td>
+                    <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-normal max-w-[260px]">{{ h.errorMessage || 'Khớp 100%' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Báo Cáo DOD View -->
+          <DodReport
+            v-else-if="activeReport === 'dod'"
+            :khohang-id="khohangInfo?.id"
+            :khohang-name="khohangInfo?.name"
+            :operator-name="nhanvienInfo?.tnv"
+            @close="closeReport"
+          />
         </div>
         </main>
+      </div>
+    </div>
+
+    <!-- Modal Lịch sử cập nhật tồn kho của 1 phiếu phát sinh -->
+    <div v-if="showCapNhatKhoHistoryModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50 p-4">
+      <div class="bg-white rounded-xl w-full max-w-5xl shadow-xl flex flex-col max-h-[85vh] overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+          <div>
+            <h3 class="text-lg font-bold text-slate-800">Lịch sử cập nhật tồn kho - Phiếu #{{ selectedCapNhatKhoItem?.id }}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Mã SP: <strong class="text-slate-700">{{ selectedCapNhatKhoItem?.maSanPham }}</strong>
+              • Vị trí: <strong class="text-slate-700">{{ selectedCapNhatKhoItem?.viTri }}</strong>
+              • Chứng từ: <strong class="text-slate-700">{{ selectedCapNhatKhoItem?.soChungTu || '-' }}</strong>
+            </p>
+          </div>
+          <button @click="showCapNhatKhoHistoryModal = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-200 transition-colors">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div class="p-4 overflow-auto flex-1">
+          <div v-if="selectedCapNhatKhoItem?.updateTonKhoNote" class="mb-4 p-3 rounded-lg text-xs border" :class="selectedCapNhatKhoItem?.canReupdate ? 'bg-red-50 border-red-200 text-red-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'">
+            <strong>Ghi chú hậu kiểm server:</strong> {{ selectedCapNhatKhoItem.updateTonKhoNote }}
+          </div>
+          <table class="w-full text-left border-collapse text-sm whitespace-nowrap">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700">Thời gian</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700 text-center">Hành động</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700 text-right">Tồn trước</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700 text-right">SL đổi</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700 text-right">Kỳ vọng</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700 text-right">Sau update</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700 text-right">Lệch</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700 text-center">Trạng thái</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700">Người thực hiện</th>
+                <th class="py-2 px-3 border-b border-slate-200 font-semibold text-slate-700">Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr v-if="loadingSelectedHistory">
+                <td colspan="10" class="py-6 text-center text-slate-500">Đang tải lịch sử...</td>
+              </tr>
+              <tr v-else-if="selectedCapNhatKhoHistories.length === 0">
+                <td colspan="10" class="py-6 text-center text-slate-500">Phiếu này chưa có bản ghi lịch sử (có thể là phiếu cũ trước khi bật tính năng hậu kiểm).</td>
+              </tr>
+              <tr v-for="h in selectedCapNhatKhoHistories" :key="h.id">
+                <td class="py-2 px-3 text-xs text-slate-600">{{ formatDate(h.thoiGian, true) }}</td>
+                <td class="py-2 px-3 text-center">
+                  <span :class="h.actionType === 'Reupdate' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'" class="px-2 py-0.5 rounded-full text-xs font-bold">{{ h.actionType }}</span>
+                </td>
+                <td class="py-2 px-3 text-right text-slate-600">{{ h.tonKhoTruocUpdate }}</td>
+                <td class="py-2 px-3 text-right font-bold" :class="h.soLuongThayDoi >= 0 ? 'text-emerald-600' : 'text-red-600'">{{ h.soLuongThayDoi > 0 ? `+${h.soLuongThayDoi}` : h.soLuongThayDoi }}</td>
+                <td class="py-2 px-3 text-right">{{ h.tonKhoKyVong }}</td>
+                <td class="py-2 px-3 text-right font-bold">{{ h.tonKhoSauUpdate }}</td>
+                <td class="py-2 px-3 text-right font-bold" :class="h.chenhLech === 0 ? 'text-emerald-600' : 'text-red-600'">{{ h.chenhLech }}</td>
+                <td class="py-2 px-3 text-center">
+                  <span :class="getCheckStatusBadgeClass(h.checkStatus)" class="px-2 py-0.5 rounded-full text-xs font-bold">{{ h.statusUpdateTonKho }} / {{ h.checkStatus }}</span>
+                </td>
+                <td class="py-2 px-3 text-xs text-slate-600">{{ h.nguoiThucHien || '-' }}</td>
+                <td class="py-2 px-3 text-xs text-slate-600 whitespace-normal max-w-[240px]">{{ h.errorMessage || 'Khớp 100%' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-6 py-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+          <button v-if="selectedCapNhatKhoItem?.canReupdate" @click="reupdatePhatSinh(selectedCapNhatKhoItem)" :disabled="reupdatingPhatSinhId === selectedCapNhatKhoItem?.id" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-sm transition-colors">
+            Reupdate ngay
+          </button>
+          <button @click="showCapNhatKhoHistoryModal = false" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 font-medium rounded-lg hover:bg-slate-100 text-sm">Đóng</button>
+        </div>
       </div>
     </div>
 
@@ -1319,10 +1774,10 @@
                 Hủy yêu cầu
               </button>
             </div>
-            <div v-if="selectedXuatKhoXe?.chungTus?.length" class="space-y-6">
-              <div v-for="(docs, type) in groupChungTus(selectedXuatKhoXe.chungTus)" :key="type" class="space-y-2">
+            <div v-if="Object.keys(getChungTusForMenu(selectedXuatKhoXe?.chungTus, 'xuat')).length" class="space-y-6">
+              <div v-for="(docs, type) in getChungTusForMenu(selectedXuatKhoXe.chungTus, 'xuat')" :key="type" class="space-y-2">
                 <h5 class="text-sm font-semibold text-slate-500 uppercase tracking-wide">{{ type }}</h5>
-                <div v-for="ct in docs" :key="ct" class="flex flex-col gap-2">
+                <div v-for="ct in docs" :key="`${type}-${ct}`" class="flex flex-col gap-2">
                   <div @click="openXuatKhoShipmentModal(ct, type)" class="p-3 bg-blue-50 text-blue-800 rounded-lg font-medium border border-blue-100 cursor-pointer hover:bg-blue-100 transition-colors flex justify-between items-center group shadow-sm">
                     <div class="flex items-center gap-2">
                       <span v-if="getDocTypeLabel(selectedXuatKhoXe, ct)" class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-600 border border-blue-200 leading-none flex items-center">{{ getDocTypeLabel(selectedXuatKhoXe, ct) }}</span>
@@ -1338,13 +1793,13 @@
                     <div v-for="item in draftLoadTickets[ct]" :key="item.id" class="bg-slate-50 text-xs px-3 py-2 rounded border border-slate-200 text-slate-700">
                       <span class="font-bold text-blue-700">{{ item.maHang }}</span> - {{ item.tenSanPham }}
                       <span class="text-slate-500 ml-2">(Vị trí: <span class="font-bold text-slate-700">{{ item.viTri }}</span>)</span>
-                      <span class="ml-2 font-medium text-emerald-600">SL: {{ item.xuatChan }} chẵn / {{ item.xuatLe }} lẻ</span>
+                      <span class="ml-2 font-medium text-emerald-600">SL: {{ item.xuatSoLuong }} {{ item.donViTinh }} <span class="text-slate-500 font-normal">({{ item.xuatChan }} chẵn / {{ item.xuatLe }} lẻ)</span></span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-            <div v-else class="text-slate-500 italic text-sm">Không có chứng từ</div>
+            <div v-else class="text-slate-500 italic text-sm">Không có chứng từ xuất hàng</div>
           </div>
           
 
@@ -1354,7 +1809,7 @@
           <button @click="closeXuatKhoModal" class="px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium">Đóng</button>
           <button @click="submitFinalXuatKho" class="px-4 py-2 bg-blue-600 text-white border border-transparent rounded-lg hover:bg-blue-700 font-bold shadow-sm flex items-center gap-2">
              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-             {{ currentLoaiNhapXuat === 'Nhập vỏ' ? 'Hoàn tất Nhập vỏ' : 'Hoàn tất Xuất hàng' }}
+             Hoàn tất Xuất hàng
           </button>
         </div>
       </div>
@@ -1408,8 +1863,11 @@
               </div>
               
               <div class="w-full md:w-2/3 md:pt-7">
-                 <div class="flex items-center w-full min-h-[42px] border border-slate-200 rounded-lg px-4 bg-slate-50 text-slate-800 font-bold overflow-hidden">
-                   <span class="truncate">{{ productsList.find(p => p.maSanPham === selectedProductIdForXuatKho)?.tenSanPham || (currentLoaiNhapXuat === 'Nhập vỏ' ? 'Chưa chọn vỏ...' : 'Chưa chọn sản phẩm...') }}</span>
+                 <div class="flex items-center justify-between gap-2 w-full min-h-[42px] border border-slate-200 rounded-lg px-4 bg-slate-50 text-slate-800 font-bold overflow-hidden">
+                   <span class="truncate">{{ selectedProductForXuatKho?.tenSanPham || (currentLoaiNhapXuat === 'Nhập vỏ' ? 'Chưa chọn vỏ...' : 'Chưa chọn sản phẩm...') }}</span>
+                   <span v-if="selectedProductForXuatKho" class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded whitespace-nowrap shrink-0">
+                     ĐVT: {{ xuatKhoCurrentDonViTinh }} • Định lượng: {{ selectedProductForXuatKho.dinhLuong || 0 }}
+                   </span>
                  </div>
               </div>
             </div>
@@ -1417,7 +1875,7 @@
             <!-- Kết quả Tồn Kho -->
             <div v-if="selectedProductIdForXuatKho" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col z-0">
               <div class="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-                <h4 class="font-semibold text-slate-700">Chọn vị trí và nhập số lượng xuất</h4>
+                <h4 class="font-semibold text-slate-700">Chọn vị trí và nhập số lượng xuất ({{ xuatKhoCurrentDonViTinh }})</h4>
                 <button @click="fetchTonKhoLocations" class="text-sm text-blue-600 hover:text-blue-800 flex items-center font-medium">
                   <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                   Làm mới
@@ -1437,30 +1895,34 @@
                         HSD
                         <span v-if="sortTonKhoKey === 'hanSuDung'" class="ml-1">{{ sortTonKhoAsc ? '↑' : '↓' }}</span>
                       </th>
-                      <th scope="col" class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Tồn Chẵn</th>
-                      <th scope="col" class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Tồn Lẻ</th>
-                      <th scope="col" class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider w-32">Xuất Chẵn</th>
-                      <th scope="col" class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider w-32">Xuất Lẻ</th>
+                      <th scope="col" class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Tồn kho ({{ xuatKhoCurrentDonViTinh }})</th>
+                      <th scope="col" class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider w-44">SL Xuất ({{ xuatKhoCurrentDonViTinh }})</th>
+                      <th scope="col" class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Quy đổi (Chẵn / Lẻ)</th>
                     </tr>
                   </thead>
                   <tbody class="bg-white divide-y divide-slate-100">
                     <tr v-if="loadingTonKho" class="bg-slate-50/50">
-                      <td colspan="7" class="px-4 py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
+                      <td colspan="6" class="px-4 py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
                     </tr>
                     <tr v-else-if="!tonKhoList.length" class="bg-slate-50/50">
-                      <td colspan="7" class="px-4 py-8 text-center text-slate-500">Không có tồn kho khả dụng cho sản phẩm này</td>
+                      <td colspan="6" class="px-4 py-8 text-center text-slate-500">Không có tồn kho khả dụng cho sản phẩm này</td>
                     </tr>
                     <tr v-for="tk in tonKhoList" :key="tk.id" class="hover:bg-slate-50 transition-colors">
                       <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ tk.viTri }}</td>
                       <td class="px-4 py-3 text-sm text-slate-600">{{ tk.ngaySanXuat ? new Date(tk.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
                       <td class="px-4 py-3 text-sm text-slate-600">{{ tk.hanSuDung ? new Date(tk.hanSuDung).toLocaleDateString('vi-VN') : '' }}</td>
-                      <td class="px-4 py-3 text-sm text-center text-slate-600 font-medium">{{ tk.soLuongPalletChan }}</td>
-                      <td class="px-4 py-3 text-sm text-center text-slate-600 font-medium">{{ tk.soThungLe }}</td>
                       <td class="px-4 py-3 text-sm text-center">
-                        <input type="number" v-model.number="tk.xuatChan" min="0" :max="tk.soLuongPalletChan" class="w-full text-center border-slate-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5" />
+                        <div class="font-bold text-slate-800">{{ tk.tongKhaDung }}</div>
+                        <div class="text-[11px] text-slate-500">{{ tk.soLuongPalletChan || 0 }} chẵn / {{ tk.soThungLe || 0 }} lẻ</div>
                       </td>
                       <td class="px-4 py-3 text-sm text-center">
-                        <input type="number" v-model.number="tk.xuatLe" min="0" :max="tk.soThungLe" class="w-full text-center border-slate-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5" />
+                        <input type="number" v-model.number="tk.xuatSoLuong" min="0" :max="tk.tongKhaDung" class="w-full text-center border border-slate-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-1.5 font-bold" />
+                      </td>
+                      <td class="px-4 py-3 text-sm text-center text-slate-600">
+                        <span v-if="tk.xuatSoLuong > 0" class="inline-flex items-center px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold text-xs">
+                          {{ splitQuantityByDinhLuong(tk.xuatSoLuong, tk.dinhLuong || selectedProductForXuatKho?.dinhLuong).chan }} chẵn / {{ splitQuantityByDinhLuong(tk.xuatSoLuong, tk.dinhLuong || selectedProductForXuatKho?.dinhLuong).le }} lẻ
+                        </span>
+                        <span v-else class="text-slate-400">-</span>
                       </td>
                     </tr>
                   </tbody>
@@ -1490,21 +1952,23 @@
                         <th class="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">Mã SP</th>
                         <th class="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">Tên Sản Phẩm</th>
                         <th class="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">Vị trí</th>
-                        <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">SL Chẵn</th>
-                        <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">SL Lẻ</th>
+                        <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">Số lượng</th>
+                        <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">ĐVT</th>
+                        <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">Quy đổi (Chẵn / Lẻ)</th>
                         <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase w-16">Thao tác</th>
                       </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-slate-100">
                       <tr v-if="!draftLoadTickets[selectedXuatKhoDoc] || draftLoadTickets[selectedXuatKhoDoc].length === 0">
-                         <td colspan="6" class="px-4 py-6 text-center text-slate-500 italic">Chưa có mặt hàng nào được chọn</td>
+                         <td colspan="7" class="px-4 py-6 text-center text-slate-500 italic">Chưa có mặt hàng nào được chọn</td>
                       </tr>
                       <tr v-for="item in draftLoadTickets[selectedXuatKhoDoc]" :key="item.id" class="hover:bg-slate-50">
                          <td class="px-4 py-2 text-sm font-bold text-blue-700">{{ item.maHang }}</td>
                          <td class="px-4 py-2 text-sm text-slate-700 max-w-[200px] truncate">{{ item.tenSanPham }}</td>
                          <td class="px-4 py-2 text-sm font-medium text-slate-800">{{ item.viTri }}</td>
-                         <td class="px-4 py-2 text-sm text-center text-slate-700 font-bold">{{ item.xuatChan }}</td>
-                         <td class="px-4 py-2 text-sm text-center text-slate-700 font-bold">{{ item.xuatLe }}</td>
+                         <td class="px-4 py-2 text-sm text-center text-slate-900 font-bold">{{ item.xuatSoLuong }}</td>
+                         <td class="px-4 py-2 text-xs text-center text-slate-600 font-medium">{{ item.donViTinh }}</td>
+                         <td class="px-4 py-2 text-sm text-center text-slate-600">{{ item.xuatChan }} chẵn / {{ item.xuatLe }} lẻ</td>
                          <td class="px-4 py-2 text-sm text-center">
                            <button @click="removeDraftItem(selectedXuatKhoDoc, item.id)" class="text-red-500 hover:text-red-700 p-1" title="Xóa">
                              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -1528,42 +1992,40 @@
     <div v-if="showNhapKhoModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
       <div class="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
         <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-          <h3 class="text-lg font-bold text-slate-800">Chi tiết xe nhập: {{ selectedNhapKhoXe?.bienSo }}</h3>
+          <h3 class="text-lg font-bold text-slate-800">{{ nhapKhoModalMeta.modalTitle }}: {{ selectedNhapKhoXe?.bienSo }}</h3>
           <button @click="showNhapKhoModal = false" class="text-slate-400 hover:text-slate-600">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
         
         <div class="p-6 overflow-y-auto">
-
-          
           <div>
             <div class="flex justify-between items-center mb-3 border-b pb-2">
-              <h4 class="font-semibold text-slate-700">Chứng từ <span class="text-xs text-slate-400 font-normal">(Nhấn để chọn nhập kho)</span></h4>
-              <button @click="rejectNhapKho" class="px-3 py-1.5 bg-red-600 text-white border border-transparent rounded-lg hover:bg-red-700 font-bold shadow-sm flex items-center text-sm">
+              <h4 class="font-semibold text-slate-700">Chứng từ <span class="text-xs text-slate-400 font-normal">({{ nhapKhoModalMeta.docHint }})</span></h4>
+              <button v-if="nhapKhoModalMode === 'nhap'" @click="rejectNhapKho" class="px-3 py-1.5 bg-red-600 text-white border border-transparent rounded-lg hover:bg-red-700 font-bold shadow-sm flex items-center text-sm">
                 Hủy yêu cầu
               </button>
             </div>
-            <div v-if="selectedNhapKhoXe?.chungTus?.length" class="space-y-6">
-              <div v-for="(docs, type) in groupChungTus(selectedNhapKhoXe.chungTus)" :key="type" class="space-y-2">
+            <div v-if="Object.keys(getChungTusForMenu(selectedNhapKhoXe?.chungTus, nhapKhoModalMode)).length" class="space-y-6">
+              <div v-for="(docs, type) in getChungTusForMenu(selectedNhapKhoXe.chungTus, nhapKhoModalMode)" :key="type" class="space-y-2">
                 <h5 class="text-sm font-semibold text-slate-500 uppercase tracking-wide">{{ type }}</h5>
-                <div v-for="ct in docs" :key="ct" class="flex flex-col gap-2">
+                <div v-for="ct in docs" :key="`${type}-${ct}`" class="flex flex-col gap-2">
                   <div @click="openNhapKhoSTOModal(ct, type, false)" class="p-3 bg-emerald-50 text-emerald-800 rounded-lg font-medium border border-emerald-100 cursor-pointer hover:bg-emerald-100 transition-colors flex justify-between items-center group shadow-sm">
                     <div class="flex items-center gap-2">
                       <span v-if="getDocTypeLabel(selectedNhapKhoXe, ct)" class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-600 border border-emerald-200 leading-none flex items-center">{{ getDocTypeLabel(selectedNhapKhoXe, ct) }}</span>
                       <span>{{ ct }}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                      <span class="text-xs bg-white px-2 py-1 rounded text-emerald-600 border border-emerald-200 shadow-sm" v-if="draftNhapKhoTickets[ct]?.length">{{ draftNhapKhoTickets[ct].length }} mục đã chọn</span>
+                      <span class="text-xs bg-white px-2 py-1 rounded text-emerald-600 border border-emerald-200 shadow-sm" v-if="draftNhapKhoTickets[getNhapKhoDraftKey(selectedNhapKhoXe?.id, type, ct)]?.length">{{ draftNhapKhoTickets[getNhapKhoDraftKey(selectedNhapKhoXe?.id, type, ct)].length }} mục đã chọn</span>
                       <svg class="w-5 h-5 text-emerald-400 group-hover:text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     </div>
                   </div>
                   <!-- Draft items list -->
-                  <div v-if="draftNhapKhoTickets[ct]?.length" class="pl-4 border-l-2 border-emerald-200 space-y-1">
-                    <div v-for="item in draftNhapKhoTickets[ct]" :key="item.id" class="bg-slate-50 text-xs px-3 py-2 rounded border border-slate-200 text-slate-700">
+                  <div v-if="draftNhapKhoTickets[getNhapKhoDraftKey(selectedNhapKhoXe?.id, type, ct)]?.length" class="pl-4 border-l-2 border-emerald-200 space-y-1">
+                    <div v-for="item in draftNhapKhoTickets[getNhapKhoDraftKey(selectedNhapKhoXe?.id, type, ct)]" :key="item.id" class="bg-slate-50 text-xs px-3 py-2 rounded border border-slate-200 text-slate-700">
                       <span class="font-bold text-emerald-700">{{ item.maHang }}</span> - {{ item.tenSanPham }}
                       <span class="text-slate-500 ml-2">(Vị trí: <span class="font-bold text-slate-700">{{ item.viTri }}</span>)</span>
-                      <span class="ml-2 font-medium text-emerald-600">SL: {{ item.nhapChan }} chẵn / {{ item.nhapLe }} lẻ</span>
+                      <span class="ml-2 font-medium text-emerald-600">SL: {{ item.soLuong }} {{ item.donViTinh }} <span class="text-slate-500 font-normal">({{ item.nhapChan }} chẵn / {{ item.nhapLe }} lẻ)</span></span>
                     </div>
                   </div>
                 </div>
@@ -1577,7 +2039,7 @@
           <button @click="showNhapKhoModal = false" class="px-4 py-2 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium">Đóng</button>
           <button @click="submitFinalNhapKho" class="px-4 py-2 bg-emerald-600 text-white border border-transparent rounded-lg hover:bg-emerald-700 font-bold shadow-sm flex items-center gap-2">
              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-             Hoàn tất Nhập hàng
+             {{ nhapKhoModalMeta.submitLabel }}
           </button>
         </div>
       </div>
@@ -1587,17 +2049,17 @@
     <div v-if="showNhapKhoSTOModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50">
       <div class="bg-white rounded-xl w-full max-w-4xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
         <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-          <h3 class="text-lg font-bold text-slate-800">Nhập kho {{ selectedNhapKhoType }}: {{ selectedNhapKhoDoc }}</h3>
+          <h3 class="text-lg font-bold text-slate-800">{{ currentLoaiNhapKho }} ({{ selectedNhapKhoType }}): {{ selectedNhapKhoDoc }}</h3>
           <button @click="showNhapKhoSTOModal = false" class="text-slate-400 hover:text-slate-600">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
         <div class="px-6 pt-4 border-b border-slate-200 bg-white">
           <div class="flex space-x-6">
-            <button @click="nhapKhoActiveTab = 'nhapKho'" :class="nhapKhoActiveTab === 'nhapKho' ? 'border-b-2 border-blue-600 text-blue-600 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'" class="pb-3 px-2">Nhập kho</button>
+            <button @click="nhapKhoActiveTab = 'nhapKho'" :class="nhapKhoActiveTab === 'nhapKho' ? 'border-b-2 border-blue-600 text-blue-600 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'" class="pb-3 px-2">{{ currentLoaiNhapKho }}</button>
             <button @click="nhapKhoActiveTab = 'danhSach'" :class="nhapKhoActiveTab === 'danhSach' ? 'border-b-2 border-blue-600 text-blue-600 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'" class="pb-3 px-2 flex items-center gap-2">
               Danh sách hàng nhập
-              <span v-if="draftNhapKhoTickets[selectedNhapKhoDoc]?.length" class="bg-blue-100 text-blue-700 text-xs py-0.5 px-2 rounded-full font-bold">{{ draftNhapKhoTickets[selectedNhapKhoDoc].length }}</span>
+              <span v-if="draftNhapKhoTickets[currentNhapKhoDraftKey]?.length" class="bg-blue-100 text-blue-700 text-xs py-0.5 px-2 rounded-full font-bold">{{ draftNhapKhoTickets[currentNhapKhoDraftKey].length }}</span>
             </button>
           </div>
         </div>
@@ -1650,8 +2112,11 @@
             </div>
             
             <div class="w-full md:w-2/3 md:pt-7">
-               <div class="flex items-center w-full min-h-[42px] border border-slate-200 rounded-lg px-4 bg-slate-50 text-slate-800 font-bold overflow-hidden">
-                 <span class="truncate">{{ productsList.find(p => p.maSanPham === selectedProductIdForNhapKho)?.tenSanPham || 'Chưa chọn sản phẩm...' }}</span>
+               <div class="flex items-center justify-between gap-2 w-full min-h-[42px] border border-slate-200 rounded-lg px-4 bg-slate-50 text-slate-800 font-bold overflow-hidden">
+                 <span class="truncate">{{ selectedProductForNhapKho?.tenSanPham || 'Chưa chọn sản phẩm...' }}</span>
+                 <span v-if="selectedProductForNhapKho" class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded whitespace-nowrap shrink-0">
+                   ĐVT: {{ nhapKhoCurrentDonViTinh }} • Định lượng: {{ selectedProductForNhapKho.dinhLuong || 0 }}
+                 </span>
                </div>
                 </div>
               </div>
@@ -1699,18 +2164,25 @@
                   <input type="date" v-model="nhapKhoNgaySanXuat" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-bold focus:border-blue-500 focus:ring-blue-500 outline-none shadow-sm" />
                 </div>
                 <div class="w-full md:w-1/2">
-                  <label class="block text-sm font-semibold text-slate-700 mb-2">Hạn sử dụng <span class="text-red-500">*</span></label>
+                  <label class="block text-sm font-semibold text-slate-700 mb-2">
+                    Hạn sử dụng <span class="text-red-500">*</span>
+                    <span v-if="selectedProductForNhapKho?.shelfLife > 0" class="text-xs text-blue-600 font-normal ml-1">(Shelf life: {{ selectedProductForNhapKho.shelfLife }} ngày)</span>
+                  </label>
                   <input type="date" v-model="nhapKhoHanSuDung" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-bold focus:border-blue-500 focus:ring-blue-500 outline-none shadow-sm" />
                 </div>
               </div>
               <div class="flex flex-col md:flex-row gap-4 items-end mt-2 relative z-10">
                 <div class="w-full md:w-1/3">
-                  <label class="block text-sm font-semibold text-slate-700 mb-2">Nhập chẵn (Pallet)</label>
-                  <input ref="nhapKhoQuantityChanInput" type="number" min="0" v-model.number="nhapKhoQuantityChan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-bold focus:border-blue-500 focus:ring-blue-500 outline-none shadow-sm" />
+                  <label class="block text-sm font-semibold text-slate-700 mb-2">Số lượng ({{ nhapKhoCurrentDonViTinh }})</label>
+                  <input ref="nhapKhoQuantityInput" type="number" min="0" v-model.number="nhapKhoQuantity" @keydown.enter.prevent="addNhapKhoDraftTicketFromMain" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-bold focus:border-blue-500 focus:ring-blue-500 outline-none shadow-sm" />
                 </div>
                 <div class="w-full md:w-1/3">
-                  <label class="block text-sm font-semibold text-slate-700 mb-2">Nhập lẻ (Thùng)</label>
-                  <input type="number" min="0" v-model.number="nhapKhoQuantityLe" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 font-bold focus:border-blue-500 focus:ring-blue-500 outline-none shadow-sm" />
+                  <label class="block text-sm font-semibold text-slate-700 mb-2">Quy đổi (Định lượng: {{ selectedProductForNhapKho?.dinhLuong || 0 }})</label>
+                  <div class="flex items-center justify-between w-full h-[42px] border border-slate-200 rounded-lg px-3 bg-slate-50 text-sm">
+                    <span class="font-bold text-blue-700">{{ nhapKhoPreviewSplit.chan }} chẵn</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="font-bold text-emerald-700">{{ nhapKhoPreviewSplit.le }} lẻ</span>
+                  </div>
                 </div>
                 <div class="w-full md:w-1/3">
                   <button @click="addNhapKhoDraftTicketFromMain" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[42px]">
@@ -1728,7 +2200,7 @@
             <!-- Bảng Phiếu cẩu hàng Nháp -->
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex-1 flex flex-col z-0">
              <div class="p-4 border-b border-slate-100 bg-slate-50">
-               <h4 class="font-bold text-slate-700">Các mặt hàng đã thêm vào phiếu cẩu hàng</h4>
+               <h4 class="font-bold text-slate-700">Các mặt hàng đã thêm vào phiếu ({{ currentLoaiNhapKho }})</h4>
              </div>
              <div class="overflow-x-auto flex-1 p-0">
                 <table class="min-w-full divide-y divide-slate-200">
@@ -1739,25 +2211,27 @@
                       <th class="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">Vị trí</th>
                       <th class="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">NSX</th>
                       <th class="px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase">HSD</th>
-                      <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">SL Chẵn</th>
-                      <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">SL Lẻ</th>
+                      <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">Số lượng</th>
+                      <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">ĐVT</th>
+                      <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase">Quy đổi (Chẵn / Lẻ)</th>
                       <th class="px-4 py-2 text-center text-xs font-semibold text-slate-500 uppercase w-16">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody class="bg-white divide-y divide-slate-100">
-                    <tr v-if="!draftNhapKhoTickets[selectedNhapKhoDoc] || draftNhapKhoTickets[selectedNhapKhoDoc].length === 0">
-                       <td colspan="8" class="px-4 py-6 text-center text-slate-500 italic">Chưa có mặt hàng nào được chọn</td>
+                    <tr v-if="!draftNhapKhoTickets[currentNhapKhoDraftKey] || draftNhapKhoTickets[currentNhapKhoDraftKey].length === 0">
+                       <td colspan="9" class="px-4 py-6 text-center text-slate-500 italic">Chưa có mặt hàng nào được chọn</td>
                     </tr>
-                    <tr v-for="item in draftNhapKhoTickets[selectedNhapKhoDoc]" :key="item.id" class="hover:bg-slate-50">
+                    <tr v-for="item in draftNhapKhoTickets[currentNhapKhoDraftKey]" :key="item.id" class="hover:bg-slate-50">
                        <td class="px-4 py-2 text-sm font-bold text-blue-700">{{ item.maHang }}</td>
                        <td class="px-4 py-2 text-sm text-slate-700 max-w-[200px] truncate">{{ item.tenSanPham }}</td>
                        <td class="px-4 py-2 text-sm font-medium text-slate-800">{{ item.viTri }}</td>
                        <td class="px-4 py-2 text-sm text-slate-600">{{ item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
                        <td class="px-4 py-2 text-sm text-slate-600">{{ item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '' }}</td>
-                       <td class="px-4 py-2 text-sm text-center text-slate-700 font-bold">{{ item.nhapChan }}</td>
-                       <td class="px-4 py-2 text-sm text-center text-slate-700 font-bold">{{ item.nhapLe }}</td>
+                       <td class="px-4 py-2 text-sm text-center text-slate-900 font-bold">{{ item.soLuong }}</td>
+                       <td class="px-4 py-2 text-xs text-center text-slate-600 font-medium">{{ item.donViTinh }}</td>
+                       <td class="px-4 py-2 text-sm text-center text-slate-600">{{ item.nhapChan }} chẵn / {{ item.nhapLe }} lẻ</td>
                        <td class="px-4 py-2 text-sm text-center">
-                         <button @click="removeNhapKhoDraftItem(selectedNhapKhoDoc, item.id)" class="text-red-500 hover:text-red-700 p-1" title="Xóa">
+                         <button @click="removeNhapKhoDraftItem(currentNhapKhoDraftKey, item.id)" class="text-red-500 hover:text-red-700 p-1" title="Xóa">
                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                          </button>
                        </td>
@@ -1771,10 +2245,6 @@
         
         <div class="px-6 py-4 border-t border-slate-100 flex justify-end bg-white gap-3">
           <button @click="showNhapKhoSTOModal = false" class="px-4 py-2 bg-slate-100 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-200 font-medium">Đóng</button>
-          <button v-if="isNhapVoFlow" @click="submitNhapVoSingleDoc" class="px-4 py-2 bg-emerald-600 border border-transparent rounded-lg text-white font-bold hover:bg-emerald-700 shadow-sm flex items-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-            Hoàn tất {{ currentLoaiNhapKho }}
-          </button>
         </div>
       </div>
     </div>
@@ -1887,7 +2357,7 @@
       </div>
     </div>
     
-    <!-- Modal 3: View Load Ticket (Phiếu cẩu hàng) -->
+    <!-- Modal 3: View Load Ticket (Phiếu cẩu hàng xuất / nhập / vỏ / trả về) -->
     <div v-if="showViewLoadTicketModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         <!-- Content to Print -->
@@ -1895,8 +2365,14 @@
           <!-- Header -->
           <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
             <div>
-              <h2 class="text-2xl font-bold text-slate-800">{{ (viewLoadTicketData.xe?.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'Phiếu cất hàng (Nhập kho)' : 'Phiếu cẩu hàng (Xuất kho)' }}</h2>
+              <h2 class="text-2xl font-bold text-slate-800">{{ viewLoadTicketMeta.title }}</h2>
               <p class="text-slate-500 mt-1">Biển số xe: <span class="font-bold text-blue-600">{{ viewLoadTicketData.xe?.bienSo || 'N/A' }}</span> - Tài xế: {{ viewLoadTicketData.xe?.tenLaiXe || 'N/A' }}</p>
+              <p v-if="viewLoadTicketDocsText" class="text-slate-500 mt-0.5 text-sm">
+                {{ viewLoadTicketMeta.docLabel }}: <span class="font-semibold text-slate-700">{{ viewLoadTicketDocsText }}</span>
+              </p>
+              <p v-if="viewLoadTicketTraVeInfo" class="text-slate-500 mt-0.5 text-sm">
+                {{ viewLoadTicketTraVeInfo }}
+              </p>
               <p class="text-slate-500 mt-0.5 text-sm">
                 Thủ kho: <span class="font-semibold text-slate-700">{{ viewLoadTicketData.items?.[0]?.tenNhanVien || 'N/A' }}</span>
                 | Thời gian: <span class="font-semibold text-slate-700">{{ viewLoadTicketData.items?.[0]?.thoiGian ? formatDate(viewLoadTicketData.items[0].thoiGian, true) : 'N/A' }}</span>
@@ -1910,7 +2386,7 @@
           <!-- Body -->
           <div class="p-6 bg-slate-50/50 space-y-6">
           <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <h3 class="font-bold text-slate-800 p-4 border-b border-slate-100 bg-slate-50">{{ (viewLoadTicketData.xe?.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'Chi tiết hàng cất vào các vị trí' : 'Chi tiết hàng lấy tại các vị trí' }}</h3>
+            <h3 class="font-bold text-slate-800 p-4 border-b border-slate-100 bg-slate-50">{{ viewLoadTicketMeta.detailHeading }}</h3>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse min-w-max">
                 <thead>
@@ -1918,13 +2394,15 @@
                     <th class="px-4 py-3 font-semibold border-b border-slate-100">Mã hàng</th>
                     <th class="px-4 py-3 font-semibold border-b border-slate-100">Tên hàng</th>
                     <th class="px-4 py-3 font-semibold border-b border-slate-100 text-center">Vị trí</th>
-                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Lượng chẵn (Pallet)</th>
-                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Lượng lẻ (Thùng)</th>
+                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Số lượng</th>
+                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-center">ĐVT</th>
+                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Chẵn (Pallet)</th>
+                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Lẻ</th>
                   </tr>
                 </thead>
                 <tbody class="text-sm divide-y divide-slate-50">
                   <tr v-if="!computedViewLoadTicketItemsGrouped || computedViewLoadTicketItemsGrouped.length === 0">
-                    <td colspan="5" class="px-4 py-6 text-center text-slate-500">{{ (viewLoadTicketData.xe?.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'Không có dữ liệu nhập kho.' : 'Không có dữ liệu xuất kho.' }}</td>
+                    <td colspan="7" class="px-4 py-6 text-center text-slate-500">{{ viewLoadTicketMeta.emptyText }}</td>
                   </tr>
                   <tr v-for="item in computedViewLoadTicketItemsGrouped" :key="item.id" class="hover:bg-slate-50/80 transition-colors">
                     <td class="px-4 py-3 font-medium text-slate-800">{{ item.maSanPham }}</td>
@@ -1932,6 +2410,8 @@
                     <td class="px-4 py-3 text-center">
                       <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-md font-bold text-xs">{{ item.viTri }}</span>
                     </td>
+                    <td class="px-4 py-3 text-right font-bold text-slate-900">{{ item.soLuong || 0 }}</td>
+                    <td class="px-4 py-3 text-center text-xs font-medium text-slate-600">{{ item.donViTinh }}</td>
                     <td class="px-4 py-3 text-right font-semibold text-blue-600">{{ item.soLuongChan || 0 }}</td>
                     <td class="px-4 py-3 text-right font-semibold text-green-600">{{ item.soLuongLe || 0 }}</td>
                   </tr>
@@ -1949,20 +2429,28 @@
                   <tr class="bg-slate-50/50 text-slate-500 text-xs uppercase tracking-wider">
                     <th class="px-4 py-3 font-semibold border-b border-slate-100">Mã hàng</th>
                     <th class="px-4 py-3 font-semibold border-b border-slate-100">Tên hàng</th>
+                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Tổng số lượng</th>
+                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-center">ĐVT</th>
                     <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Tổng chẵn (Pallet)</th>
-                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Tổng lẻ (Thùng)</th>
+                    <th class="px-4 py-3 font-semibold border-b border-slate-100 text-right">Tổng lẻ</th>
                   </tr>
                 </thead>
                 <tbody class="text-sm divide-y divide-slate-50">
                   <tr v-for="(summary, ma) in computedViewLoadTicketSummary" :key="ma" class="hover:bg-slate-50/80 transition-colors">
                     <td class="px-4 py-3 font-medium text-slate-800">{{ ma }}</td>
                     <td class="px-4 py-3 text-slate-600">{{ summary.tenSanPham }}</td>
+                    <td class="px-4 py-3 text-right font-bold text-slate-900">{{ summary.tongSoLuong }}</td>
+                    <td class="px-4 py-3 text-center text-xs font-medium text-slate-600">{{ summary.donViTinh }}</td>
                     <td class="px-4 py-3 text-right font-bold text-blue-600">{{ summary.tongChan }}</td>
                     <td class="px-4 py-3 text-right font-bold text-green-600">{{ summary.tongLe }}</td>
                   </tr>
                   <!-- Grand Total -->
                   <tr class="bg-slate-100">
                     <td colspan="2" class="px-4 py-3 font-bold text-slate-800 text-right">TỔNG CỘNG:</td>
+                    <td class="px-4 py-3 text-right font-black text-slate-900 text-base">
+                      {{ Object.values(computedViewLoadTicketSummary).reduce((sum, item) => sum + item.tongSoLuong, 0) }}
+                    </td>
+                    <td class="px-4 py-3"></td>
                     <td class="px-4 py-3 text-right font-black text-blue-700 text-base">
                       {{ Object.values(computedViewLoadTicketSummary).reduce((sum, item) => sum + item.tongChan, 0) }}
                     </td>
@@ -2100,7 +2588,10 @@
             <input type="date" v-model="addProductForm.ngaySanXuat" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Hạn sử dụng *</label>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              Hạn sử dụng *
+              <span v-if="selectedAddProductForDemKho?.shelfLife > 0" class="text-xs text-blue-600 font-normal ml-1">(Shelf life: {{ selectedAddProductForDemKho.shelfLife }} ngày)</span>
+            </label>
             <input type="date" v-model="addProductForm.hanSuDung" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
           <div>
@@ -2225,45 +2716,247 @@ const groupDocsByLabel = (xe, docs) => {
   return result
 }
 
-const nhapKhoVehicles = computed(() => {
-  return vehicles.value.filter(v => 
-    v.trangThai === 1 && 
-    (v.lyDoVaoKho === 'Nhập hàng' || v.lyDoVaoKho === 'Nhập kho' || (v.lyDoVaoKho && v.lyDoVaoKho.toLowerCase().includes('nhập')))
+const hasChungTuType = (xe, typeName) => {
+  if (!xe?.chungTus?.length) return false
+  const target = typeName.toLowerCase()
+  return xe.chungTus.some(ct => {
+    const prefix = ct.includes(': ') ? ct.split(': ')[0].trim().toLowerCase() : ''
+    return prefix === target
+  })
+}
+
+const getChungTusForMenu = (chungTus, ticketType) => {
+  const allGroups = groupChungTus(chungTus)
+  const filtered = {}
+  Object.entries(allGroups).forEach(([type, docs]) => {
+    const t = type.toLowerCase()
+    if (ticketType === 'vo' && t.includes('vỏ')) {
+      filtered[type] = docs
+    } else if (ticketType === 'trave' && t.includes('trả về')) {
+      filtered[type] = docs
+    } else if (ticketType === 'xuat' && t.includes('xuất')) {
+      filtered[type] = docs
+    } else if (ticketType === 'nhap' && t.includes('nhập') && !t.includes('vỏ') && !t.includes('trả về')) {
+      filtered[type] = docs
+    }
+  })
+  return filtered
+}
+
+const getNhapKhoDraftKey = (xeId, type, doc) => `${xeId || ''}::${type || 'Nhập hàng'}::${doc || ''}`
+
+// --- 4 MENU NGHIỆP VỤ: NHẬP HÀNG / XUẤT HÀNG / NHẬP VỎ / NHẬP HÀNG TRẢ VỀ ---
+const activeNhapHangTab = ref(0)
+const activeXuatHangTab = ref(0)
+const activeNhapVoTab = ref(0)
+const activeNhapTraVeTab = ref(0)
+
+const nhapHangVehicles = computed(() => {
+  return vehicles.value.filter(v =>
+    v.trangThai === 1 && (
+      hasChungTuType(v, 'Nhập hàng')
+      || !!v.hasPhieuNhapHang
+      || ((!v.chungTus || v.chungTus.length === 0) && (v.lyDoVaoKho || '').toLowerCase().includes('nhập'))
+    )
   )
 })
 
-const activeNhapKhoTab = ref(0)
-const nhapKhoTabs = [
-  { name: 'Đang lập phiếu' },
-  { name: 'Đang cẩu hàng' }
-]
-
-const filteredNhapKhoVehicles = computed(() => {
-  if (activeNhapKhoTab.value === 0) {
-    return nhapKhoVehicles.value.filter(v => !v.nhapKho_Time)
-  }
-  return nhapKhoVehicles.value.filter(v => !!v.nhapKho_Time)
-})
-
-const activeXuatKhoTab = ref(0)
-const xuatKhoTabs = [
-  { name: 'Đang lập phiếu' },
-  { name: 'Đang cẩu hàng' }
-]
-
-const xuatKhoVehicles = computed(() => {
-  return vehicles.value.filter(v => 
-    v.trangThai === 1 && 
-    (v.lyDoVaoKho === 'Xuất hàng' || v.lyDoVaoKho === 'Xuất kho' || (v.lyDoVaoKho && v.lyDoVaoKho.toLowerCase().includes('xuất')))
+const xuatHangVehicles = computed(() => {
+  return vehicles.value.filter(v =>
+    v.trangThai === 1 && (
+      hasChungTuType(v, 'Xuất hàng')
+      || !!v.hasPhieuXuatHang
+      || ((!v.chungTus || v.chungTus.length === 0) && (v.lyDoVaoKho || '').toLowerCase().includes('xuất'))
+    )
   )
 })
 
-const filteredXuatKhoVehicles = computed(() => {
-  if (activeXuatKhoTab.value === 0) {
-    return xuatKhoVehicles.value.filter(v => !v.xuatKho_Time)
-  }
-  return xuatKhoVehicles.value.filter(v => !!v.xuatKho_Time)
+const nhapVoVehicles = computed(() => {
+  return vehicles.value.filter(v =>
+    v.trangThai === 1 && (hasChungTuType(v, 'Nhập vỏ') || !!v.hasPhieuVo)
+  )
 })
+
+const nhapTraVeVehicles = computed(() => {
+  return vehicles.value.filter(v =>
+    v.trangThai === 1 && (hasChungTuType(v, 'Nhập hàng trả về') || !!v.hasPhieuTraVe)
+  )
+})
+
+const ticketMenuThemes = {
+  nhaphang: {
+    headerBadge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    tabActive: 'text-emerald-600 border-emerald-600',
+    tabCountActive: 'bg-emerald-100 text-emerald-700',
+    cardBorder: 'border-emerald-100',
+    cardCorner: 'bg-emerald-50',
+    timeBadge: 'bg-emerald-100 text-emerald-800',
+    docBox: 'bg-emerald-50/50 border-emerald-100/70',
+    docLabel: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+    docText: 'text-emerald-900',
+    printHint: 'text-emerald-600'
+  },
+  xuathang: {
+    headerBadge: 'bg-blue-50 text-blue-700 border-blue-200',
+    tabActive: 'text-blue-600 border-blue-600',
+    tabCountActive: 'bg-blue-100 text-blue-700',
+    cardBorder: 'border-blue-100',
+    cardCorner: 'bg-blue-50',
+    timeBadge: 'bg-blue-100 text-blue-800',
+    docBox: 'bg-blue-50/50 border-blue-100/70',
+    docLabel: 'bg-blue-100 text-blue-700 border-blue-200',
+    docText: 'text-blue-900',
+    printHint: 'text-blue-600'
+  },
+  nhapvo: {
+    headerBadge: 'bg-amber-50 text-amber-700 border-amber-200',
+    tabActive: 'text-amber-600 border-amber-600',
+    tabCountActive: 'bg-amber-100 text-amber-700',
+    cardBorder: 'border-amber-100',
+    cardCorner: 'bg-amber-50',
+    timeBadge: 'bg-amber-100 text-amber-800',
+    docBox: 'bg-amber-50/50 border-amber-100/70',
+    docLabel: 'bg-amber-100 text-amber-700 border-amber-200',
+    docText: 'text-amber-900',
+    printHint: 'text-amber-600'
+  },
+  nhaptrave: {
+    headerBadge: 'bg-purple-50 text-purple-700 border-purple-200',
+    tabActive: 'text-purple-600 border-purple-600',
+    tabCountActive: 'bg-purple-100 text-purple-700',
+    cardBorder: 'border-purple-100',
+    cardCorner: 'bg-purple-50',
+    timeBadge: 'bg-purple-100 text-purple-800',
+    docBox: 'bg-purple-50/50 border-purple-100/70',
+    docLabel: 'bg-purple-100 text-purple-700 border-purple-200',
+    docText: 'text-purple-900',
+    printHint: 'text-purple-600'
+  }
+}
+
+const currentTicketMenu = computed(() => {
+  if (activeMenu.value === 'nhaphang') {
+    const pending = nhapHangVehicles.value.filter(v => !v.hasPhieuNhapHang && !v.nhapKho_Time)
+    const done = nhapHangVehicles.value.filter(v => !!v.hasPhieuNhapHang || !!v.nhapKho_Time)
+    const tabsList = [
+      { key: 'pending', name: 'Đang lập phiếu', vehicles: pending },
+      { key: 'nhap', name: 'Phiếu cẩu hàng nhập', vehicles: done }
+    ]
+    return {
+      menuKey: 'nhaphang',
+      ticketType: 'nhap',
+      title: 'Nhập Hàng',
+      vehicles: nhapHangVehicles.value,
+      activeTab: activeNhapHangTab.value,
+      tabs: tabsList,
+      activeVehicles: tabsList[activeNhapHangTab.value]?.vehicles || [],
+      theme: ticketMenuThemes.nhaphang
+    }
+  }
+  if (activeMenu.value === 'xuathang') {
+    const pending = xuatHangVehicles.value.filter(v => !v.hasPhieuXuatHang && !v.xuatKho_Time)
+    const done = xuatHangVehicles.value.filter(v => !!v.hasPhieuXuatHang || !!v.xuatKho_Time)
+    const tabsList = [
+      { key: 'pending', name: 'Đang lập phiếu', vehicles: pending },
+      { key: 'xuat', name: 'Phiếu cẩu hàng xuất', vehicles: done }
+    ]
+    return {
+      menuKey: 'xuathang',
+      ticketType: 'xuat',
+      title: 'Xuất Hàng',
+      vehicles: xuatHangVehicles.value,
+      activeTab: activeXuatHangTab.value,
+      tabs: tabsList,
+      activeVehicles: tabsList[activeXuatHangTab.value]?.vehicles || [],
+      theme: ticketMenuThemes.xuathang
+    }
+  }
+  if (activeMenu.value === 'nhapvo') {
+    const pending = nhapVoVehicles.value.filter(v => !v.hasPhieuVo)
+    const done = nhapVoVehicles.value.filter(v => !!v.hasPhieuVo)
+    const tabsList = [
+      { key: 'pending', name: 'Đang lập phiếu', vehicles: pending },
+      { key: 'vo', name: 'Phiếu cẩu vỏ', vehicles: done }
+    ]
+    return {
+      menuKey: 'nhapvo',
+      ticketType: 'vo',
+      title: 'Nhập Vỏ',
+      vehicles: nhapVoVehicles.value,
+      activeTab: activeNhapVoTab.value,
+      tabs: tabsList,
+      activeVehicles: tabsList[activeNhapVoTab.value]?.vehicles || [],
+      theme: ticketMenuThemes.nhapvo
+    }
+  }
+  if (activeMenu.value === 'nhaptrave') {
+    const pending = nhapTraVeVehicles.value.filter(v => !v.hasPhieuTraVe)
+    const done = nhapTraVeVehicles.value.filter(v => !!v.hasPhieuTraVe)
+    const tabsList = [
+      { key: 'pending', name: 'Đang lập phiếu', vehicles: pending },
+      { key: 'trave', name: 'Phiếu cẩu hàng trả về', vehicles: done }
+    ]
+    return {
+      menuKey: 'nhaptrave',
+      ticketType: 'trave',
+      title: 'Nhập Hàng Trả Về',
+      vehicles: nhapTraVeVehicles.value,
+      activeTab: activeNhapTraVeTab.value,
+      tabs: tabsList,
+      activeVehicles: tabsList[activeNhapTraVeTab.value]?.vehicles || [],
+      theme: ticketMenuThemes.nhaptrave
+    }
+  }
+  return null
+})
+
+const setTicketMenuTab = (menuKey, tabIndex) => {
+  if (menuKey === 'nhaphang') activeNhapHangTab.value = tabIndex
+  else if (menuKey === 'xuathang') activeXuatHangTab.value = tabIndex
+  else if (menuKey === 'nhapvo') activeNhapVoTab.value = tabIndex
+  else if (menuKey === 'nhaptrave') activeNhapTraVeTab.value = tabIndex
+}
+
+const handleTicketMenuCardClick = (xe, menuKey) => {
+  if (menuKey === 'xuathang') {
+    if (activeXuatHangTab.value === 1) {
+      openViewLoadTicketModal(xe, 'xuat')
+      return
+    }
+    selectedXuatKhoXe.value = xe
+    showXuatKhoModal.value = true
+    return
+  }
+  if (menuKey === 'nhaphang') {
+    if (activeNhapHangTab.value === 1) {
+      openViewLoadTicketModal(xe, 'nhap')
+      return
+    }
+    nhapKhoModalMode.value = 'nhap'
+    selectedNhapKhoXe.value = xe
+    showNhapKhoModal.value = true
+    return
+  }
+  if (menuKey === 'nhapvo') {
+    if (activeNhapVoTab.value === 1) {
+      openViewLoadTicketModal(xe, 'vo')
+      return
+    }
+    nhapKhoModalMode.value = 'vo'
+    selectedNhapKhoXe.value = xe
+    showNhapKhoModal.value = true
+    return
+  }
+  if (menuKey === 'nhaptrave') {
+    if (activeNhapTraVeTab.value === 1) {
+      openViewLoadTicketModal(xe, 'trave')
+      return
+    }
+    nhapKhoModalMode.value = 'trave'
+    selectedNhapKhoXe.value = xe
+    showNhapKhoModal.value = true
+  }
+}
 
 const tabs = [
   { name: 'Đã đăng ký', status: 0 },
@@ -2529,6 +3222,13 @@ const hasPermission = (code) => {
 const isBaoVe = computed(() => hasPermission('BaoVe'))
 const isThuKho = computed(() => hasPermission('ThuKho'))
 
+const showDashboardActionColumn = computed(() => {
+  if (activeTab.value === 0) return isBaoVe.value
+  if (activeTab.value === 1) return isThuKho.value || isBaoVe.value
+  if (activeTab.value === 2) return isBaoVe.value
+  return false
+})
+
 const totalVehicles = computed(() => vehicles.value.length)
 const checkedVehicles = computed(() => vehicles.value.filter(v => v.baoVeKiemTra_Time).length)
 const checkedPercentage = computed(() => {
@@ -2591,8 +3291,107 @@ const draftLoadTickets = ref({})
 
 const productsList = ref([])
 const selectedProductIdForXuatKho = ref('')
+const selectedProductForXuatKho = computed(() => {
+  return productsList.value.find(p => p.maSanPham === selectedProductIdForXuatKho.value)
+})
 const tonKhoList = ref([])
 const loadingTonKho = ref(false)
+
+const getProductByCode = (maSanPham) => {
+  if (!maSanPham) return null
+  return productsList.value.find(p => p.maSanPham === maSanPham) || null
+}
+
+const getDonViTinhForProduct = (product, loaiNhapXuat = '') => {
+  if (product?.donViTinh && String(product.donViTinh).trim()) {
+    return String(product.donViTinh).trim()
+  }
+  if (product?.loaiSanPham === 'Vỏ' || String(loaiNhapXuat || '').toLowerCase().includes('vỏ')) {
+    return 'Két/Cái/Pallet'
+  }
+  return 'Két/Thùng'
+}
+
+const splitQuantityByDinhLuong = (total, dinhLuong) => {
+  const qty = Math.trunc(Number(total) || 0)
+  const dl = Math.trunc(Number(dinhLuong) || 0)
+  if (dl > 0) {
+    return {
+      chan: Math.trunc(qty / dl),
+      le: qty % dl
+    }
+  }
+  return {
+    chan: 0,
+    le: qty
+  }
+}
+
+const computeTotalQuantity = (soLuong, chan, le, dinhLuong) => {
+  const sl = Number(soLuong)
+  if (soLuong !== null && soLuong !== undefined && soLuong !== '' && !Number.isNaN(sl) && sl !== 0) {
+    return Math.trunc(sl)
+  }
+  const c = Math.trunc(Number(chan) || 0)
+  const l = Math.trunc(Number(le) || 0)
+  const dl = Math.trunc(Number(dinhLuong) || 0)
+  return dl > 0 ? (c * dl + l) : (c + l)
+}
+
+const getPhatSinhSoLuong = (item) => {
+  const sp = getProductByCode(item?.maSanPham)
+  return computeTotalQuantity(item?.soLuong, item?.soLuongChan, item?.soLuongLe, sp?.dinhLuong)
+}
+
+const getPhatSinhDonViTinh = (item) => {
+  const sp = getProductByCode(item?.maSanPham)
+  if (item?.donViTinh && item.donViTinh !== 'Két/Thùng' && item.donViTinh !== 'Két/Cái/Pallet') {
+    return item.donViTinh
+  }
+  if (sp?.donViTinh && String(sp.donViTinh).trim()) {
+    return String(sp.donViTinh).trim()
+  }
+  if (item?.donViTinh) return item.donViTinh
+  return getDonViTinhForProduct(sp, item?.loaiNhapXuat)
+}
+
+const getPhatSinhChanLe = (item) => {
+  const sp = getProductByCode(item?.maSanPham)
+  const total = getPhatSinhSoLuong(item)
+  if (sp?.dinhLuong > 0) {
+    return splitQuantityByDinhLuong(total, sp.dinhLuong)
+  }
+  return {
+    chan: item?.soLuongChan || 0,
+    le: item?.soLuongLe || total
+  }
+}
+
+const xuatKhoCurrentDonViTinh = computed(() => {
+  return getDonViTinhForProduct(selectedProductForXuatKho.value, currentLoaiNhapXuat.value)
+})
+
+const mapXuatKhoTamItem = (x) => {
+  const sp = getProductByCode(x.maSanPham)
+  const dl = sp?.dinhLuong || 0
+  const total = computeTotalQuantity(x.soLuong, x.soLuongChan, x.soLuongLe, dl)
+  const split = dl > 0 ? splitQuantityByDinhLuong(total, dl) : { chan: x.soLuongChan || 0, le: x.soLuongLe || total }
+  return {
+    id: x.id,
+    maHang: x.maSanPham,
+    tenSanPham: x.tenSanPham,
+    viTri: x.viTri,
+    hanSuDung: x.hanSuDung,
+    ngaySanXuat: x.ngaySanXuat,
+    xuatSoLuong: total,
+    donViTinh: (x.donViTinh && x.donViTinh !== 'Két/Thùng' && x.donViTinh !== 'Két/Cái/Pallet')
+      ? x.donViTinh
+      : getDonViTinhForProduct(sp, currentLoaiNhapXuat.value),
+    xuatChan: split.chan,
+    xuatLe: split.le,
+    khohangId: x.khohangId
+  }
+}
 
 const sortTonKhoKey = ref('')
 const sortTonKhoAsc = ref(true)
@@ -2628,16 +3427,82 @@ const xuatKhoSearchQuery = ref('')
 const showViewLoadTicketModal = ref(false)
 const viewLoadTicketData = ref({
   xe: null,
+  ticketType: 'xuat',
   items: []
 })
 
-const openViewLoadTicketModal = async (xe) => {
+const viewLoadTicketMeta = computed(() => {
+  const type = viewLoadTicketData.value.ticketType
+  if (type === 'vo') {
+    return {
+      title: 'Phiếu cẩu vỏ',
+      detailHeading: 'Chi tiết vỏ cất vào các vị trí',
+      emptyText: 'Không có dữ liệu nhập vỏ.',
+      docLabel: 'Chứng từ nhập vỏ'
+    }
+  }
+  if (type === 'trave') {
+    return {
+      title: 'Phiếu cẩu hàng trả về',
+      detailHeading: 'Chi tiết hàng trả về cất vào các vị trí',
+      emptyText: 'Không có dữ liệu hàng trả về.',
+      docLabel: 'Chứng từ hàng trả về'
+    }
+  }
+  if (type === 'nhap') {
+    return {
+      title: 'Phiếu cẩu hàng nhập',
+      detailHeading: 'Chi tiết hàng cất vào các vị trí',
+      emptyText: 'Không có dữ liệu nhập hàng.',
+      docLabel: 'Chứng từ nhập hàng'
+    }
+  }
+  return {
+    title: 'Phiếu cẩu hàng xuất',
+    detailHeading: 'Chi tiết hàng lấy tại các vị trí',
+    emptyText: 'Không có dữ liệu xuất hàng.',
+    docLabel: 'Chứng từ xuất hàng'
+  }
+})
+
+const viewLoadTicketDocsText = computed(() => {
+  const items = viewLoadTicketData.value.items || []
+  const docsFromItems = Array.from(new Set(
+    items.map(i => i.soShipment || i.soSTO).filter(Boolean)
+  ))
+  if (docsFromItems.length > 0) return docsFromItems.join(', ')
+
+  const xe = viewLoadTicketData.value.xe
+  if (!xe?.chungTus?.length) return ''
+  const grouped = getChungTusForMenu(xe.chungTus, viewLoadTicketData.value.ticketType)
+  return Object.values(grouped).flat().join(', ')
+})
+
+const viewLoadTicketTraVeInfo = computed(() => {
+  if (viewLoadTicketData.value.ticketType !== 'trave') return ''
+  const xe = viewLoadTicketData.value.xe
+  const details = xe?.traVeDetails || []
+  if (details.length === 0) return ''
+  const parts = details.map(d => {
+    const info = []
+    if (d.lyDoTraVe) info.push(`Loại trả về: ${d.lyDoTraVe}`)
+    if (d.maKhachHang) info.push(`Mã KH: ${d.maKhachHang}`)
+    return info.join(' | ')
+  }).filter(Boolean)
+  return Array.from(new Set(parts)).join(' • ')
+})
+
+const openViewLoadTicketModal = async (xe, ticketType = null) => {
   try {
-    const loai = (xe.lyDoVaoKho && xe.lyDoVaoKho.toLowerCase().includes('nhập')) ? 'Nhập' : 'Xuất'
+    if (productsList.value.length === 0) {
+      await fetchProducts()
+    }
+    const resolvedType = ticketType || ((xe.lyDoVaoKho && xe.lyDoVaoKho.toLowerCase().includes('nhập')) ? 'nhap' : 'xuat')
     const res = await $fetch(`${apiBase}/PhatSinhSanPhams/BySothe`, {
-      params: { sothe: xe.sothe, loai: loai }
+      params: { sothe: xe.sothe, xeId: xe.id, ticketType: resolvedType }
     })
     viewLoadTicketData.value.xe = xe
+    viewLoadTicketData.value.ticketType = resolvedType
     viewLoadTicketData.value.items = res || []
     showViewLoadTicketModal.value = true
   } catch (err) {
@@ -2649,18 +3514,31 @@ const computedViewLoadTicketItemsGrouped = computed(() => {
   const grouped = {}
   viewLoadTicketData.value.items.forEach(item => {
     const key = `${item.maSanPham}_${item.viTri}`
+    const sp = getProductByCode(item.maSanPham)
+    const qty = getPhatSinhSoLuong(item)
+    const dvt = getPhatSinhDonViTinh(item)
     if (!grouped[key]) {
       grouped[key] = {
         id: item.id || key,
         maSanPham: item.maSanPham,
         tenSanPham: item.tenSanPham,
         viTri: item.viTri,
+        dinhLuong: sp?.dinhLuong || 0,
+        donViTinh: dvt,
+        soLuong: 0,
         soLuongChan: 0,
         soLuongLe: 0
       }
     }
-    grouped[key].soLuongChan += (item.soLuongChan || 0)
-    grouped[key].soLuongLe += (item.soLuongLe || 0)
+    grouped[key].soLuong += qty
+    if (grouped[key].dinhLuong > 0) {
+      const split = splitQuantityByDinhLuong(grouped[key].soLuong, grouped[key].dinhLuong)
+      grouped[key].soLuongChan = split.chan
+      grouped[key].soLuongLe = split.le
+    } else {
+      grouped[key].soLuongChan += (item.soLuongChan || 0)
+      grouped[key].soLuongLe += (item.soLuongLe || 0)
+    }
   })
   return Object.values(grouped).sort((a, b) => a.maSanPham.localeCompare(b.maSanPham) || a.viTri.localeCompare(b.viTri))
 })
@@ -2668,15 +3546,28 @@ const computedViewLoadTicketItemsGrouped = computed(() => {
 const computedViewLoadTicketSummary = computed(() => {
   const summary = {}
   viewLoadTicketData.value.items.forEach(item => {
+    const sp = getProductByCode(item.maSanPham)
+    const qty = getPhatSinhSoLuong(item)
+    const dvt = getPhatSinhDonViTinh(item)
     if (!summary[item.maSanPham]) {
       summary[item.maSanPham] = {
         tenSanPham: item.tenSanPham,
+        dinhLuong: sp?.dinhLuong || 0,
+        donViTinh: dvt,
+        tongSoLuong: 0,
         tongChan: 0,
         tongLe: 0
       }
     }
-    summary[item.maSanPham].tongChan += (item.soLuongChan || 0)
-    summary[item.maSanPham].tongLe += (item.soLuongLe || 0)
+    summary[item.maSanPham].tongSoLuong += qty
+    if (summary[item.maSanPham].dinhLuong > 0) {
+      const split = splitQuantityByDinhLuong(summary[item.maSanPham].tongSoLuong, summary[item.maSanPham].dinhLuong)
+      summary[item.maSanPham].tongChan = split.chan
+      summary[item.maSanPham].tongLe = split.le
+    } else {
+      summary[item.maSanPham].tongChan += (item.soLuongChan || 0)
+      summary[item.maSanPham].tongLe += (item.soLuongLe || 0)
+    }
   })
   return summary
 })
@@ -2687,7 +3578,7 @@ const printTicket = async () => {
   printWindow.document.write(`
     <html>
       <head>
-        <title>In Phiếu Cẩu Hàng</title>
+        <title>In ${viewLoadTicketMeta.value.title}</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 20px; color: #333; }
           h2 { margin-bottom: 5px; }
@@ -2716,15 +3607,6 @@ const printTicket = async () => {
 }
 
 // --- XUẤT KHO ---
-const openXuatKhoModal = async (xe) => {
-  if (activeXuatKhoTab.value === 1) {
-    openViewLoadTicketModal(xe)
-    return
-  }
-  selectedXuatKhoXe.value = xe
-  showXuatKhoModal.value = true
-}
-
 const openXuatKhoSTOModal = async (sto) => {
   await initXuatKhoDocModal(sto, 'STO')
 }
@@ -2756,7 +3638,7 @@ const selectedNhapKhoViTri = ref('')
 const showNhapKhoViTriDropdown = ref(false)
 const selectedNhapKhoViTriIndex = ref(-1)
 const nhapKhoViTriDropdownList = ref(null)
-const nhapKhoQuantityChanInput = ref(null)
+const nhapKhoQuantityInput = ref(null)
 
 const filteredNhapKhoViTri = computed(() => {
   if (layoutItems.value.length === 0) return []
@@ -2821,7 +3703,7 @@ const onNhapKhoViTriEnter = async () => {
   if (showNhapKhoViTriDropdown.value && selectedNhapKhoViTriIndex.value >= 0 && selectedNhapKhoViTriIndex.value < filteredNhapKhoViTri.value.length) {
     selectNhapKhoViTri(filteredNhapKhoViTri.value[selectedNhapKhoViTriIndex.value].maLocal)
     setTimeout(() => {
-      nhapKhoQuantityChanInput.value?.focus()
+      nhapKhoQuantityInput.value?.focus()
     }, 50)
   }
 }
@@ -2936,6 +3818,27 @@ const addProductForm = ref({
   ngaySanXuat: '',
   hanSuDung: '',
   ghiChu: ''
+})
+
+const addDaysToDate = (dateStr, days) => {
+  if (!dateStr || !days || Number(days) <= 0) return ''
+  const parts = String(dateStr).split('T')[0].split('-').map(Number)
+  if (parts.length !== 3 || parts.some(isNaN)) return ''
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
+  date.setUTCDate(date.getUTCDate() + Number(days))
+  return date.toISOString().split('T')[0]
+}
+
+const selectedAddProductForDemKho = computed(() => {
+  if (!addProductForm.value.maSanPham) return null
+  const q = String(addProductForm.value.maSanPham).trim().toLowerCase()
+  return productsList.value.find(p => p.maSanPham.toLowerCase() === q) || null
+})
+
+watch([() => addProductForm.value.ngaySanXuat, selectedAddProductForDemKho], ([newNsx, sp]) => {
+  if (newNsx && sp?.shelfLife > 0) {
+    addProductForm.value.hanSuDung = addDaysToDate(newNsx, sp.shelfLife)
+  }
 })
 
 const getChenhLechColor = (val) => {
@@ -3155,8 +4058,7 @@ const exportDemKhoExcel = () => {
 const showNhapKhoLayoutModal = ref(false)
 const selectedLayoutViTri = ref('')
 const layoutModalTarget = ref('nhapkho')
-const nhapKhoQuantityChan = ref(0)
-const nhapKhoQuantityLe = ref(0)
+const nhapKhoQuantity = ref(0)
 const nhapKhoNgaySanXuat = ref('')
 const nhapKhoHanSuDung = ref('')
 
@@ -3204,9 +4106,10 @@ const addNhapKhoDraftTicketFromMain = async () => {
   }
   
   const viTri = selectedNhapKhoViTri.value
+  const soLuong = Math.trunc(Number(nhapKhoQuantity.value) || 0)
 
-  if (!nhapKhoQuantityChan.value && !nhapKhoQuantityLe.value) {
-    alert('Vui lòng nhập số lượng nhập (chẵn hoặc lẻ)')
+  if (soLuong <= 0) {
+    alert('Vui lòng nhập số lượng lớn hơn 0')
     return
   }
 
@@ -3221,12 +4124,15 @@ const addNhapKhoDraftTicketFromMain = async () => {
   const nsx = isThanhPham ? nhapKhoNgaySanXuat.value : null
   const hsd = isThanhPham ? nhapKhoHanSuDung.value : null
   const maHangStr = productInfo?.maSanPham || selectedProductIdForNhapKho.value
+  const donViTinh = getDonViTinhForProduct(productInfo, currentLoaiNhapKho.value)
+  const dinhLuong = productInfo?.dinhLuong || 0
   
-  if (!draftNhapKhoTickets.value[selectedNhapKhoDoc.value]) {
-    draftNhapKhoTickets.value[selectedNhapKhoDoc.value] = []
+  const draftKey = currentNhapKhoDraftKey.value
+  if (!draftNhapKhoTickets.value[draftKey]) {
+    draftNhapKhoTickets.value[draftKey] = []
   }
   
-  const docTickets = draftNhapKhoTickets.value[selectedNhapKhoDoc.value]
+  const docTickets = draftNhapKhoTickets.value[draftKey]
   const existingIndex = docTickets.findIndex(d => 
     d.maHang === maHangStr && 
     d.viTri === viTri &&
@@ -3235,23 +4141,37 @@ const addNhapKhoDraftTicketFromMain = async () => {
   )
   
   if (existingIndex > -1) {
-    docTickets[existingIndex].nhapChan += nhapKhoQuantityChan.value || 0
-    docTickets[existingIndex].nhapLe += nhapKhoQuantityLe.value || 0
+    const updatedTotal = (docTickets[existingIndex].soLuong || 0) + soLuong
+    const split = splitQuantityByDinhLuong(updatedTotal, dinhLuong)
+    docTickets[existingIndex].soLuong = updatedTotal
+    docTickets[existingIndex].donViTinh = donViTinh
+    docTickets[existingIndex].nhapChan = split.chan
+    docTickets[existingIndex].nhapLe = split.le
+    if (currentLoaiNhapKho.value === 'Nhập hàng trả về') {
+      docTickets[existingIndex].lyDoTraVe = selectedTraVeLyDo.value
+      docTickets[existingIndex].maKhachHang = selectedTraVeKhachHang.value
+    }
   } else {
+    const split = splitQuantityByDinhLuong(soLuong, dinhLuong)
     docTickets.push({
       id: Date.now().toString(),
+      docNumber: selectedNhapKhoDoc.value,
       maHang: maHangStr,
       tenSanPham: productInfo?.tenSanPham || '',
       viTri: viTri,
-      nhapChan: nhapKhoQuantityChan.value || 0,
-      nhapLe: nhapKhoQuantityLe.value || 0,
+      soLuong: soLuong,
+      donViTinh: donViTinh,
+      nhapChan: split.chan,
+      nhapLe: split.le,
       ngaySanXuat: nsx,
-      hanSuDung: hsd
+      hanSuDung: hsd,
+      loaiNhapXuat: currentLoaiNhapKho.value,
+      lyDoTraVe: currentLoaiNhapKho.value === 'Nhập hàng trả về' ? selectedTraVeLyDo.value : null,
+      maKhachHang: currentLoaiNhapKho.value === 'Nhập hàng trả về' ? selectedTraVeKhachHang.value : null
     })
   }
   
-  nhapKhoQuantityChan.value = 0
-  nhapKhoQuantityLe.value = 0
+  nhapKhoQuantity.value = 0
 }
 
 
@@ -3261,7 +4181,7 @@ const initXuatKhoDocModal = async (doc, groupType) => {
   selectedXuatKhoDoc.value = doc
   xuatKhoActiveTab.value = 'xuatKho'
   showXuatKhoSTOModal.value = true
-  fetchProducts()
+  await fetchProducts()
   xuatKhoSearchQuery.value = ''
   selectedProductIdForXuatKho.value = ''
   tonKhoList.value = []
@@ -3270,17 +4190,7 @@ const initXuatKhoDocModal = async (doc, groupType) => {
     const mnv = nhanvienInfo.value?.mnv
     if (doc && mnv) {
       const res = await $fetch(`${apiBase}/XuatKhoTams?soChungTu=${doc}&maNhanVien=${mnv}`)
-      draftLoadTickets.value[doc] = (res || []).map(x => ({
-        id: x.id,
-        maHang: x.maSanPham,
-        tenSanPham: x.tenSanPham,
-        viTri: x.viTri,
-        hanSuDung: x.hanSuDung,
-        ngaySanXuat: x.ngaySanXuat,
-        xuatChan: x.soLuongChan,
-        xuatLe: x.soLuongLe,
-        khohangId: x.khohangId
-      }))
+      draftLoadTickets.value[doc] = (res || []).map(mapXuatKhoTamItem)
     }
   } catch (err) {
     console.error(err)
@@ -3396,13 +4306,22 @@ const fetchTonKhoLocations = async () => {
   }
   loadingTonKho.value = true
   try {
+    const productInfo = selectedProductForXuatKho.value
     const res = await $fetch(`${apiBase}/TonKhoHienTais/BySanPham/${selectedProductIdForXuatKho.value}`)
-    tonKhoList.value = (res || []).map(t => ({
-      ...t,
-      xuatChan: 0,
-      xuatLe: 0,
-      isSubmitting: false
-    }))
+    tonKhoList.value = (res || []).map(t => {
+      const dinhLuong = (t.dinhLuong && t.dinhLuong > 0) ? t.dinhLuong : (productInfo?.dinhLuong || 0)
+      const tongKhaDung = computeTotalQuantity(t.tong, t.soLuongPalletChan, t.soThungLe, dinhLuong)
+      const split = splitQuantityByDinhLuong(tongKhaDung, dinhLuong)
+      return {
+        ...t,
+        dinhLuong,
+        tongKhaDung,
+        soLuongPalletChan: split.chan,
+        soThungLe: split.le,
+        xuatSoLuong: 0,
+        isSubmitting: false
+      }
+    })
   } catch (err) {
     console.error(err)
     alert('Có lỗi tải tồn kho')
@@ -3412,23 +4331,35 @@ const fetchTonKhoLocations = async () => {
 }
 
 const addDraftTicket = async () => {
-  const itemsToAdd = tonKhoList.value.filter(tk => tk.xuatChan > 0 || tk.xuatLe > 0)
+  const itemsToAdd = tonKhoList.value.filter(tk => (Math.trunc(Number(tk.xuatSoLuong) || 0)) > 0)
   if (itemsToAdd.length === 0) {
     alert('Vui lòng nhập số lượng xuất cho ít nhất 1 vị trí!')
     return
   }
   
-  const productInfo = productsList.value.find(p => p.maSanPham === selectedProductIdForXuatKho.value)
+  const productInfo = selectedProductForXuatKho.value
   const doc = selectedXuatKhoDoc.value
   const mnv = nhanvienInfo.value?.mnv
+  const donViTinh = getDonViTinhForProduct(productInfo, currentLoaiNhapXuat.value)
   
   if (!mnv) {
     alert('Không tìm thấy thông tin nhân viên!')
     return
   }
 
+  for (const tk of itemsToAdd) {
+    const qty = Math.trunc(Number(tk.xuatSoLuong) || 0)
+    if (qty > tk.tongKhaDung) {
+      alert(`Vị trí ${tk.viTri}: Số lượng xuất (${qty} ${donViTinh}) vượt quá tồn kho khả dụng (${tk.tongKhaDung} ${donViTinh})!`)
+      return
+    }
+  }
+
   try {
     for (const tk of itemsToAdd) {
+      const qty = Math.trunc(Number(tk.xuatSoLuong) || 0)
+      const dinhLuong = tk.dinhLuong || productInfo?.dinhLuong || 0
+      const split = splitQuantityByDinhLuong(qty, dinhLuong)
       await $fetch(`${apiBase}/XuatKhoTams`, {
         method: 'POST',
         body: {
@@ -3437,30 +4368,21 @@ const addDraftTicket = async () => {
           maSanPham: tk.maHang,
           tenSanPham: productInfo?.tenSanPham || tk.tenSanPham,
           viTri: tk.viTri,
-          soLuongChan: tk.xuatChan || 0,
-          soLuongLe: tk.xuatLe || 0,
+          soLuong: qty,
+          donViTinh: donViTinh,
+          soLuongChan: split.chan,
+          soLuongLe: split.le,
           ngaySanXuat: tk.ngaySanXuat,
           hanSuDung: tk.hanSuDung,
           khohangId: khohangInfo.value?.id
         }
       })
-      tk.xuatChan = 0
-      tk.xuatLe = 0
+      tk.xuatSoLuong = 0
     }
 
     // Refresh draft ticket list from server
     const res = await $fetch(`${apiBase}/XuatKhoTams?soChungTu=${doc}&maNhanVien=${mnv}`)
-    draftLoadTickets.value[doc] = (res || []).map(x => ({
-      id: x.id,
-      maHang: x.maSanPham,
-      tenSanPham: x.tenSanPham,
-      viTri: x.viTri,
-      hanSuDung: x.hanSuDung,
-      ngaySanXuat: x.ngaySanXuat,
-      xuatChan: x.soLuongChan,
-      xuatLe: x.soLuongLe,
-      khohangId: x.khohangId
-    }))
+    draftLoadTickets.value[doc] = (res || []).map(mapXuatKhoTamItem)
 
     // Reload available locations
     await fetchTonKhoLocations()
@@ -3480,17 +4402,7 @@ const removeDraftItem = async (doc, itemId) => {
     const mnv = nhanvienInfo.value?.mnv
     if (doc && mnv) {
       const res = await $fetch(`${apiBase}/XuatKhoTams?soChungTu=${doc}&maNhanVien=${mnv}`)
-      draftLoadTickets.value[doc] = (res || []).map(x => ({
-        id: x.id,
-        maHang: x.maSanPham,
-        tenSanPham: x.tenSanPham,
-        viTri: x.viTri,
-        hanSuDung: x.hanSuDung,
-        ngaySanXuat: x.ngaySanXuat,
-        xuatChan: x.soLuongChan,
-        xuatLe: x.soLuongLe,
-        khohangId: x.khohangId
-      }))
+      draftLoadTickets.value[doc] = (res || []).map(mapXuatKhoTamItem)
     }
 
     // Reload available locations
@@ -3541,6 +4453,8 @@ const submitFinalXuatKho = async () => {
         viTri: tk.viTri,
         ngaySanXuat: tk.ngaySanXuat,
         hanSuDung: tk.hanSuDung,
+        soLuong: tk.xuatSoLuong || 0,
+        donViTinh: tk.donViTinh,
         soLuongChan: tk.xuatChan || 0,
         soLuongLe: tk.xuatLe || 0,
         user: nhanvienInfo.value?.mnv || '',
@@ -3582,10 +4496,10 @@ const submitFinalXuatKho = async () => {
       method: 'POST'
     })
     
-    alert('Đã hoàn tất lập phiếu cẩu hàng xuất kho!')
+    alert('Đã hoàn tất lập phiếu cẩu hàng xuất!')
     draftLoadTickets.value = {}
     showXuatKhoModal.value = false
-    activeXuatKhoTab.value = 1
+    activeXuatHangTab.value = 1
     fetchData(false)
   } catch (err) {
     console.error(err)
@@ -3596,15 +4510,55 @@ const submitFinalXuatKho = async () => {
 }
 
 
-// --- NHAP KHO SCRIPT ---
+// --- NHAP KHO / NHAP VO / NHAP TRA VE SCRIPT ---
 const showNhapKhoModal = ref(false)
 const selectedNhapKhoXe = ref(null)
+const nhapKhoModalMode = ref('nhap') // 'nhap' | 'vo' | 'trave'
+const traVeMetaByKey = ref({})
+
+const nhapKhoModalMeta = computed(() => {
+  if (nhapKhoModalMode.value === 'vo') {
+    return {
+      modalTitle: 'Chi tiết xe nhập vỏ',
+      docHint: 'Nhấn để chọn nhập vỏ',
+      submitLabel: 'Hoàn tất Nhập vỏ',
+      expectedLoai: 'Nhập vỏ',
+      confirmLabel: 'nhập vỏ',
+      successLabel: 'Đã hoàn tất lập phiếu cẩu vỏ!'
+    }
+  }
+  if (nhapKhoModalMode.value === 'trave') {
+    return {
+      modalTitle: 'Chi tiết xe nhập hàng trả về',
+      docHint: 'Nhấn để chọn nhập hàng trả về',
+      submitLabel: 'Hoàn tất Nhập hàng trả về',
+      expectedLoai: 'Nhập hàng trả về',
+      confirmLabel: 'nhập hàng trả về',
+      successLabel: 'Đã hoàn tất lập phiếu cẩu hàng trả về!'
+    }
+  }
+  return {
+    modalTitle: 'Chi tiết xe nhập hàng',
+    docHint: 'Nhấn để chọn nhập hàng',
+    submitLabel: 'Hoàn tất Nhập hàng',
+    expectedLoai: 'Nhập hàng',
+    confirmLabel: 'nhập hàng',
+    successLabel: 'Đã hoàn tất lập phiếu cẩu hàng nhập!'
+  }
+})
 
 const showNhapKhoSTOModal = ref(false)
 const nhapKhoActiveTab = ref('nhapKho')
 const selectedNhapKhoType = ref('STO')
 const selectedNhapKhoDoc = ref('')
 const draftNhapKhoTickets = ref({})
+const currentNhapKhoDraftKey = computed(() => getNhapKhoDraftKey(selectedNhapKhoXe.value?.id, currentLoaiNhapKho.value, selectedNhapKhoDoc.value))
+
+watch([selectedTraVeLyDo, selectedTraVeKhachHang], ([lyDo, maKh]) => {
+  if (currentLoaiNhapKho.value === 'Nhập hàng trả về' && currentNhapKhoDraftKey.value) {
+    traVeMetaByKey.value[currentNhapKhoDraftKey.value] = { lyDoTraVe: lyDo || '', maKhachHang: maKh || '' }
+  }
+})
 
 const nhapKhoSearchQuery = ref('')
 const selectedProductIdForNhapKho = ref('')
@@ -3612,26 +4566,19 @@ const showNhapKhoProductDropdown = ref(false)
 const selectedNhapKhoProductIndex = ref(-1)
 const nhapKhoDropdownList = ref(null)
 
-// --- XUẤT KHO ---
-const openNhapKhoModal = async (xe) => {
-  if (activeNhapKhoTab.value === 1) {
-    openViewLoadTicketModal(xe)
-    return
-  }
-  selectedNhapKhoXe.value = xe
-  showNhapKhoModal.value = true
-}
-
 const openNhapKhoSTOModal = async (sto, groupType, isFromXuatKho = false) => {
   isNhapVoFlow.value = isFromXuatKho
   currentLoaiNhapKho.value = groupType || 'Thành phẩm'
-  selectedNhapKhoType.value = 'STO'
+  selectedNhapKhoType.value = getDocTypeLabel(selectedNhapKhoXe.value, sto) || 'STO'
   selectedNhapKhoDoc.value = sto
 
   if (groupType === 'Nhập hàng trả về') {
+    const key = getNhapKhoDraftKey(selectedNhapKhoXe.value?.id, groupType, sto)
+    const savedMeta = traVeMetaByKey.value[key]
     const details = selectedNhapKhoXe.value?.traVeDetails?.find(x => x.soShipment === sto)
-    selectedTraVeLyDo.value = details?.lyDoTraVe || ''
-    selectedTraVeKhachHang.value = details?.maKhachHang || ''
+    selectedTraVeLyDo.value = savedMeta?.lyDoTraVe ?? details?.lyDoTraVe ?? ''
+    selectedTraVeKhachHang.value = savedMeta?.maKhachHang ?? details?.maKhachHang ?? ''
+    traVeMetaByKey.value[key] = { lyDoTraVe: selectedTraVeLyDo.value, maKhachHang: selectedTraVeKhachHang.value }
   } else {
     selectedTraVeLyDo.value = ''
     selectedTraVeKhachHang.value = ''
@@ -3644,8 +4591,7 @@ const openNhapKhoSTOModal = async (sto, groupType, isFromXuatKho = false) => {
   selectedProductIdForNhapKho.value = ''
   tonKhoList.value = []
   nhapKhoViTriSearchQuery.value = ''
-  nhapKhoQuantityChan.value = 0
-  nhapKhoQuantityLe.value = 0
+  nhapKhoQuantity.value = 0
 }
 
 const openNhapKhoShipmentModal = async (shipment) => {
@@ -3658,8 +4604,7 @@ const openNhapKhoShipmentModal = async (shipment) => {
   selectedProductIdForNhapKho.value = ''
   tonKhoList.value = []
   nhapKhoViTriSearchQuery.value = ''
-  nhapKhoQuantityChan.value = 0
-  nhapKhoQuantityLe.value = 0
+  nhapKhoQuantity.value = 0
 }
 
 const filteredNhapKhoProducts = computed(() => {
@@ -3691,16 +4636,31 @@ const selectedProductForNhapKho = computed(() => {
   return productsList.value.find(p => p.maSanPham === selectedProductIdForNhapKho.value)
 })
 
+const nhapKhoCurrentDonViTinh = computed(() => {
+  return getDonViTinhForProduct(selectedProductForNhapKho.value, currentLoaiNhapKho.value)
+})
+
+const nhapKhoPreviewSplit = computed(() => {
+  return splitQuantityByDinhLuong(nhapKhoQuantity.value, selectedProductForNhapKho.value?.dinhLuong)
+})
+
+watch([nhapKhoNgaySanXuat, selectedProductForNhapKho], ([newNsx, sp]) => {
+  if (newNsx && sp?.shelfLife > 0) {
+    nhapKhoHanSuDung.value = addDaysToDate(newNsx, sp.shelfLife)
+  }
+})
+
 const submitNhapVoSingleDoc = async () => {
   const doc = selectedNhapKhoDoc.value
+  const draftKey = currentNhapKhoDraftKey.value
   const payload = []
   
   const isSTO = selectedNhapKhoXe.value?.stOs?.includes(doc) || selectedNhapKhoXe.value?.stos?.includes(doc)
   const isShipment = selectedNhapKhoXe.value?.shipments?.includes(doc)
   
-  const tickets = draftNhapKhoTickets.value[doc] || []
+  const tickets = draftNhapKhoTickets.value[draftKey] || []
   if (tickets.length === 0) {
-    alert(`Vui lòng thêm ít nhất 1 mã vỏ vào danh sách!`)
+    alert(currentLoaiNhapKho.value === 'Nhập hàng trả về' ? 'Vui lòng thêm ít nhất 1 mặt hàng trả về vào danh sách!' : 'Vui lòng thêm ít nhất 1 mã vỏ vào danh sách!')
     return
   }
   
@@ -3711,6 +4671,8 @@ const submitNhapVoSingleDoc = async () => {
       viTri: tk.viTri,
       hanSuDung: tk.hanSuDung,
       ngaySanXuat: tk.ngaySanXuat,
+      soLuong: tk.soLuong || 0,
+      donViTinh: tk.donViTinh,
       soLuongChan: tk.nhapChan || 0,
       soLuongLe: tk.nhapLe || 0,
       user: nhanvienInfo.value?.mnv || '',
@@ -3760,10 +4722,22 @@ const submitNhapVoSingleDoc = async () => {
       })
     }
     
-    alert(`Đã hoàn tất ${currentLoaiNhapKho.value}!`)
-    delete draftNhapKhoTickets.value[doc]
+    alert(currentLoaiNhapKho.value === 'Nhập hàng trả về' ? 'Đã hoàn tất lập phiếu cẩu hàng trả về!' : 'Đã hoàn tất lập phiếu cẩu vỏ!')
+    delete draftNhapKhoTickets.value[draftKey]
+    delete traVeMetaByKey.value[draftKey]
     showNhapKhoSTOModal.value = false
-    fetchData(false)
+    await fetchData(false)
+    const remainingKeys = Object.keys(draftNhapKhoTickets.value).filter(k =>
+      k.startsWith(`${selectedNhapKhoXe.value?.id || ''}::${currentLoaiNhapKho.value}::`) && (draftNhapKhoTickets.value[k]?.length || 0) > 0
+    )
+    if (remainingKeys.length === 0) {
+      showNhapKhoModal.value = false
+      if (currentLoaiNhapKho.value === 'Nhập vỏ') activeNhapVoTab.value = 1
+      else if (currentLoaiNhapKho.value === 'Nhập hàng trả về') activeNhapTraVeTab.value = 1
+    } else if (selectedNhapKhoXe.value) {
+      const updated = vehicles.value.find(v => v.id === selectedNhapKhoXe.value.id)
+      if (updated) selectedNhapKhoXe.value = updated
+    }
   } catch (err) {
     console.error(err)
     alert(err.response?._data?.message || `Có lỗi khi ${currentLoaiNhapKho.value}`)
@@ -3880,19 +4854,22 @@ const addNhapKhoDraftTicket = async () => {
   
   const productInfo = productsList.value.find(p => p.maSanPham === selectedProductIdForNhapKho.value)
   const doc = selectedNhapKhoDoc.value
+  const draftKey = currentNhapKhoDraftKey.value
   
-  if (!draftNhapKhoTickets.value[doc]) {
-    draftNhapKhoTickets.value[doc] = []
+  if (!draftNhapKhoTickets.value[draftKey]) {
+    draftNhapKhoTickets.value[draftKey] = []
   }
   
   itemsToAdd.forEach(tk => {
-    const existing = draftNhapKhoTickets.value[doc].find(d => d.maHang === tk.maHang && d.viTri === tk.viTri)
+    const existing = draftNhapKhoTickets.value[draftKey].find(d => d.maHang === tk.maHang && d.viTri === tk.viTri)
     if (existing) {
       existing.nhapChan = (existing.nhapChan || 0) + (tk.nhapChan || 0)
       existing.nhapLe = (existing.nhapLe || 0) + (tk.nhapLe || 0)
     } else {
-      draftNhapKhoTickets.value[doc].push({
+      draftNhapKhoTickets.value[draftKey].push({
         id: Date.now() + Math.random(),
+        docNumber: doc,
+        loaiNhapXuat: currentLoaiNhapKho.value,
         maHang: tk.maHang,
         tenSanPham: productInfo?.tenSanPham || tk.tenSanPham,
         viTri: tk.viTri,
@@ -3929,42 +4906,87 @@ const rejectNhapKho = async () => {
 }
 
 const submitFinalNhapKho = async () => {
-  const docs = Object.keys(draftNhapKhoTickets.value)
+  const xe = selectedNhapKhoXe.value
+  const mode = nhapKhoModalMode.value
+  const meta = nhapKhoModalMeta.value
+  if (!xe) return
+
+  const keyPrefix = `${xe.id}::${meta.expectedLoai}::`
+  const draftKeys = Object.keys(draftNhapKhoTickets.value).filter(k => k.startsWith(keyPrefix))
   const payload = []
+  const traVeUpdates = new Map()
   
-  docs.forEach(doc => {
-    const isSTO = selectedNhapKhoXe.value?.stOs?.includes(doc) || selectedNhapKhoXe.value?.stos?.includes(doc)
-    const isShipment = selectedNhapKhoXe.value?.shipments?.includes(doc)
-    
-    draftNhapKhoTickets.value[doc].forEach(tk => {
+  for (const draftKey of draftKeys) {
+    const parts = draftKey.split('::')
+    const keyType = parts[1] || meta.expectedLoai
+    const keyDoc = parts.slice(2).join('::')
+    const tickets = draftNhapKhoTickets.value[draftKey] || []
+    if (tickets.length === 0) continue
+
+    const metaTraVe = traVeMetaByKey.value[draftKey]
+    if (mode === 'trave') {
+      const lyDo = metaTraVe?.lyDoTraVe || tickets[0]?.lyDoTraVe || ''
+      const maKh = metaTraVe?.maKhachHang || tickets[0]?.maKhachHang || ''
+      if (!lyDo) {
+        alert(`Vui lòng chọn Loại trả về cho chứng từ ${keyDoc}!`)
+        return
+      }
+      if ((lyDo === 'Hàng đổi 1-1' || lyDo === 'Thu hàng Lỗi') && !maKh) {
+        alert(`Vui lòng nhập Code khách hàng cho chứng từ ${keyDoc}!`)
+        return
+      }
+      traVeUpdates.set(keyDoc, { lyDoTraVe: lyDo, maKhachHang: maKh })
+    }
+
+    tickets.forEach(tk => {
+      const doc = tk.docNumber || keyDoc
+      const loai = tk.loaiNhapXuat || keyType || meta.expectedLoai
+      const isSTO = xe?.stOs?.includes(doc) || xe?.stos?.includes(doc)
+      const isShipment = xe?.shipments?.includes(doc)
+      const lyDoTraVe = mode === 'trave' ? (traVeUpdates.get(doc)?.lyDoTraVe || tk.lyDoTraVe || null) : null
       payload.push({
         maSanPham: tk.maHang,
         tenSanPham: tk.tenSanPham,
         viTri: tk.viTri,
         hanSuDung: tk.hanSuDung,
         ngaySanXuat: tk.ngaySanXuat,
+        soLuong: tk.soLuong || 0,
+        donViTinh: tk.donViTinh,
         soLuongChan: tk.nhapChan || 0,
         soLuongLe: tk.nhapLe || 0,
         user: nhanvienInfo.value?.mnv || '',
         tenNhanVien: nhanvienInfo.value?.tnv || '',
         soSTO: isSTO ? doc : null,
         soShipment: isShipment ? doc : null,
-        sothe: selectedNhapKhoXe.value?.sothe,
+        sothe: xe?.sothe,
         khohangId: khohangInfo.value?.id,
-        loaiNhapXuat: currentLoaiNhapKho.value
+        loaiNhapXuat: loai,
+        lyDoTraVe: lyDoTraVe
       })
     })
-  })
+  }
   
   if (payload.length === 0) {
-    alert('Phiếu load trống, vui lòng chọn ít nhất 1 sản phẩm!')
+    alert('Phiếu trống, vui lòng chọn ít nhất 1 sản phẩm!')
     return
   }
   
-  if (!await confirm(`Xác nhận ghi nhận nhập kho cho ${payload.length} mặt hàng?`)) return
+  if (!await confirm(`Xác nhận ghi nhận ${meta.confirmLabel} cho ${payload.length} mặt hàng?`)) return
   
   try {
     loading.value = true
+    for (const [doc, info] of traVeUpdates.entries()) {
+      await $fetch(`${apiBase}/Danhsachxetrongkho/update-trave-details`, {
+        method: 'POST',
+        body: {
+          sothe: xe?.sothe,
+          soShipment: doc,
+          lyDoTraVe: info.lyDoTraVe,
+          maKhachHang: info.maKhachHang
+        }
+      })
+    }
+
     for (const item of payload) {
       await $fetch(`${apiBase}/PhatSinhSanPhams/NhapKho`, {
         method: 'POST',
@@ -3972,19 +4994,26 @@ const submitFinalNhapKho = async () => {
       })
     }
     
-    // Đánh dấu là đã hoàn tất nhập kho cho xe
-    await $fetch(`${apiBase}/Danhsachxetrongkho/update-nhapkho/${selectedNhapKhoXe.value.id}`, {
-      method: 'POST'
-    })
+    // Chỉ đánh dấu hoàn tất nhập hàng chính khi đang ở menu Nhập hàng
+    if (mode === 'nhap') {
+      await $fetch(`${apiBase}/Danhsachxetrongkho/update-nhapkho/${xe.id}`, {
+        method: 'POST'
+      })
+    }
     
-    alert('Đã hoàn tất nhập kho!')
-    draftNhapKhoTickets.value = {}
+    alert(meta.successLabel)
+    draftKeys.forEach(k => {
+      delete draftNhapKhoTickets.value[k]
+      delete traVeMetaByKey.value[k]
+    })
     showNhapKhoModal.value = false
-    activeNhapKhoTab.value = 1
+    if (mode === 'nhap') activeNhapHangTab.value = 1
+    else if (mode === 'vo') activeNhapVoTab.value = 1
+    else if (mode === 'trave') activeNhapTraVeTab.value = 1
     fetchData(false)
   } catch (err) {
     console.error(err)
-    alert(err.response?._data?.message || 'Có lỗi khi nhập kho')
+    alert(err.response?._data?.message || `Có lỗi khi ${meta.confirmLabel}`)
   } finally {
     loading.value = false
   }
@@ -4128,6 +5157,9 @@ const fetchBaocaoNhapXuat = async () => {
   if (!khohangInfo.value?.id) return
   baocaoNhapXuatLoading.value = true
   try {
+    if (productsList.value.length === 0) {
+      await fetchProducts()
+    }
     const res = await $fetch(`${apiBase}/PhatSinhSanPhams/ByDateAndKhohang?khohangId=${khohangInfo.value.id}&date=${nhapxuatDate.value}`)
     baocaoNhapXuatData.value = res || []
   } catch (err) {
@@ -4148,7 +5180,142 @@ const openReport = async (reportType) => {
     fetchBaocaoDemKho()
   } else if (reportType === 'dieuchuyen') {
     fetchBaocaoDieuChuyen()
+  } else if (reportType === 'capnhatkho') {
+    fetchBaocaoCapNhatKho()
   }
+}
+
+// ==== STATE BÁO CÁO CẬP NHẬT KHO ====
+const capNhatKhoFromDate = ref(getLocalDateString())
+const capNhatKhoToDate = ref(getLocalDateString())
+const capNhatKhoStatusFilter = ref('all') // 'all' | 'error' | 'ok'
+const activeBaocaoCapNhatKhoTab = ref('phieu') // 'phieu' | 'lichsu'
+const baocaoCapNhatKhoLoading = ref(false)
+const baocaoCapNhatKhoItems = ref([])
+const baocaoCapNhatKhoHistories = ref([])
+const baocaoCapNhatKhoSummary = ref({ totalCount: 0, verifiedCount: 0, errorOrMismatchCount: 0 })
+const reupdatingPhatSinhId = ref(null)
+
+const showCapNhatKhoHistoryModal = ref(false)
+const selectedCapNhatKhoItem = ref(null)
+const selectedCapNhatKhoHistories = ref([])
+const loadingSelectedHistory = ref(false)
+
+const filteredCapNhatKhoItems = computed(() => {
+  if (capNhatKhoStatusFilter.value === 'error') {
+    return baocaoCapNhatKhoItems.value.filter(i => i.canReupdate)
+  }
+  if (capNhatKhoStatusFilter.value === 'ok') {
+    return baocaoCapNhatKhoItems.value.filter(i => !i.canReupdate)
+  }
+  return baocaoCapNhatKhoItems.value
+})
+
+const getUpdateStatusBadgeClass = (status) => {
+  if (status === 'Updated') return 'bg-emerald-100 text-emerald-700'
+  if (status === 'Pending' || status === 'Unchecked') return 'bg-amber-100 text-amber-800'
+  return 'bg-red-100 text-red-700'
+}
+
+const getCheckStatusBadgeClass = (status) => {
+  if (status === 'Matched') return 'bg-emerald-100 text-emerald-700'
+  if (status === 'Unchecked') return 'bg-amber-100 text-amber-800'
+  return 'bg-red-100 text-red-700'
+}
+
+const fetchBaocaoCapNhatKho = async () => {
+  if (!khohangInfo.value?.id) return
+  baocaoCapNhatKhoLoading.value = true
+  try {
+    const res = await $fetch(`${apiBase}/PhatSinhSanPhams/UpdateReport`, {
+      params: {
+        khohangId: khohangInfo.value.id,
+        fromDate: capNhatKhoFromDate.value,
+        toDate: capNhatKhoToDate.value
+      }
+    })
+    baocaoCapNhatKhoSummary.value = res?.summary || { totalCount: 0, verifiedCount: 0, errorOrMismatchCount: 0 }
+    baocaoCapNhatKhoItems.value = res?.items || []
+    baocaoCapNhatKhoHistories.value = res?.histories || []
+  } catch (err) {
+    console.error(err)
+    alert('Lỗi khi tải báo cáo cập nhật kho')
+  } finally {
+    baocaoCapNhatKhoLoading.value = false
+  }
+}
+
+const openCapNhatKhoHistory = async (item) => {
+  selectedCapNhatKhoItem.value = item
+  showCapNhatKhoHistoryModal.value = true
+  loadingSelectedHistory.value = true
+  selectedCapNhatKhoHistories.value = []
+  try {
+    const res = await $fetch(`${apiBase}/PhatSinhSanPhams/History/${item.id}`)
+    selectedCapNhatKhoHistories.value = res || []
+  } catch (err) {
+    console.error(err)
+    alert('Lỗi khi tải lịch sử cập nhật tồn kho')
+  } finally {
+    loadingSelectedHistory.value = false
+  }
+}
+
+const reupdatePhatSinh = async (item) => {
+  if (!item?.id) return
+  if (!await confirm(`Xác nhận chạy Reupdate tồn kho trên server cho phiếu #${item.id} (${item.maSanPham} - vị trí ${item.viTri})?`)) return
+  reupdatingPhatSinhId.value = item.id
+  try {
+    const nguoi = nhanvienInfo.value?.tnv || nhanvienInfo.value?.mnv || 'Thủ kho'
+    const res = await $fetch(`${apiBase}/PhatSinhSanPhams/Reupdate/${item.id}`, {
+      method: 'POST',
+      params: { nguoiThucHien: nguoi }
+    })
+    alert(res?.message || 'Reupdate tồn kho thành công!')
+    await fetchBaocaoCapNhatKho()
+    if (showCapNhatKhoHistoryModal.value && selectedCapNhatKhoItem.value?.id === item.id) {
+      const updatedItem = baocaoCapNhatKhoItems.value.find(x => x.id === item.id)
+      if (updatedItem) selectedCapNhatKhoItem.value = updatedItem
+      await openCapNhatKhoHistory(updatedItem || item)
+    }
+  } catch (err) {
+    console.error(err)
+    alert(err.response?._data?.message || err.data?.message || 'Có lỗi xảy ra khi Reupdate tồn kho')
+    await fetchBaocaoCapNhatKho()
+  } finally {
+    reupdatingPhatSinhId.value = null
+  }
+}
+
+const exportBaocaoCapNhatKhoExcel = () => {
+  if (!filteredCapNhatKhoItems.value.length) return
+  const rows = filteredCapNhatKhoItems.value.map(item => ({
+    'ID Phiếu': item.id,
+    'Thời gian': formatDate(item.thoiGian, true),
+    'Loại phát sinh': item.loaiPhatSinh,
+    'Phân loại': item.loaiNhapXuat || '',
+    'Chứng từ': item.soChungTu || '',
+    'Mã SP': item.maSanPham,
+    'Tên sản phẩm': item.tenSanPham || '',
+    'Vị trí': item.viTri,
+    'Tồn trước update': item.tonKhoTruocUpdate ?? '',
+    'SL thay đổi': item.soLuongThayDoi ?? 0,
+    'ĐVT': item.donViTinh || '',
+    'Tồn kỳ vọng': item.tonKhoKyVong ?? '',
+    'Tồn sau update': item.tonKhoSauUpdate ?? '',
+    'Lệch so với phiếu': item.lechSoVoiPhieu ?? 0,
+    'Tồn hiện tại DB': item.tonKhoHienTaiThucTe ?? 0,
+    'Tồn lý thuyết sổ cái': item.tonKhoLyThuyet ?? 0,
+    'Status Update': item.statusUpdateTonKho,
+    'Check Status': item.checkStatus,
+    'Khớp 100%': item.isVerifiedExact ? 'Đúng' : 'Lỗi/Lệch',
+    'Người thao tác': item.tenNhanVien || item.user || '',
+    'Ghi chú hậu kiểm': item.updateTonKhoNote || ''
+  }))
+  const ws = XLSX.utils.json_to_sheet(rows)
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, 'BaoCaoCapNhatKho')
+  XLSX.writeFile(wb, `BaoCaoCapNhatKho_${capNhatKhoFromDate.value}_den_${capNhatKhoToDate.value}.xlsx`)
 }
 
 const closeReport = async () => {
@@ -4183,8 +5350,58 @@ const getRemainingShelfLifePercentage = (nsx, hsd) => {
   return `${percent}%`
 }
 
+const getProductShelfLife = (item) => {
+  if (item?.shelfLife !== null && item?.shelfLife !== undefined && item?.shelfLife !== '') {
+    return item.shelfLife
+  }
+  const sp = productsList.value.find(p => p.maSanPham === item?.maHang)
+  return sp?.shelfLife !== null && sp?.shelfLife !== undefined ? sp.shelfLife : ''
+}
+
 const baocaoTonKhoData = ref([])
 const baocaoTonKhoActiveTab = ref('Thành phẩm')
+
+const baocaoTonKhoDateShort = computed(() => {
+  const now = new Date()
+  const dd = String(now.getDate()).padStart(2, '0')
+  const mm = String(now.getMonth() + 1).padStart(2, '0')
+  const yy = String(now.getFullYear()).slice(-2)
+  return `${dd}/${mm}/${yy}`
+})
+
+const baocaoTonKhoDateEn = computed(() => {
+  const now = new Date()
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const mmm = months[now.getMonth()]
+  const dd = String(now.getDate()).padStart(2, '0')
+  const yyyy = now.getFullYear()
+  return `${mmm}/${dd}/${yyyy}`
+})
+
+const baocaoTonKhoVoSummary = computed(() => {
+  if (baocaoTonKhoActiveTab.value !== 'Vỏ') return []
+  const totalsMap = new Map()
+
+  for (const sp of productsList.value) {
+    if (sp.loaiSanPham === 'Vỏ' && sp.maSanPham) {
+      const code = String(sp.maSanPham).trim()
+      if (code && !totalsMap.has(code)) {
+        totalsMap.set(code, 0)
+      }
+    }
+  }
+
+  for (const item of filteredBaocaoTonKhoData.value) {
+    const code = String(item.maHang || '').trim()
+    if (!code) continue
+    totalsMap.set(code, (totalsMap.get(code) || 0) + (Number(item.tong) || 0))
+  }
+
+  return Array.from(totalsMap.entries()).map(([maHang, soLuong]) => ({
+    maHang,
+    soLuong
+  }))
+})
 
 const totalThanhPhamChan = computed(() => {
   return baocaoTonKhoData.value
@@ -4401,11 +5618,9 @@ const fetchBaocaoTonKho = async () => {
     const res = await $fetch(`${apiBase}/TonKhoHienTais/ByKhohang/${khohangInfo.value.id}`)
     baocaoTonKhoData.value = res || []
 
-    // 3. Load products if not loaded yet
-    if (productsList.value.length === 0) {
-      const sps = await $fetch(`${apiBase}/Sanphams/ByKhohang/${khohangInfo.value.id}`)
-      productsList.value = sps || []
-    }
+    // 3. Load products to ensure latest product info (including shelfLife)
+    const sps = await $fetch(`${apiBase}/Sanphams/ByKhohang/${khohangInfo.value.id}`)
+    productsList.value = sps || []
   } catch (err) {
     console.error(err)
     alert('Lỗi khi tải báo cáo tồn kho')
@@ -4414,42 +5629,453 @@ const fetchBaocaoTonKho = async () => {
   }
 }
 
+const getDodColors = (item) => {
+  if (item?.dodBgColor && item?.dodTextColor) {
+    return { bg: item.dodBgColor, text: item.dodTextColor }
+  }
+  const lvl = (item?.dodLevel || '').toUpperCase()
+  const txt = (item?.trangThaiDOD || '').toUpperCase()
+  if (lvl === 'WRITE_OFF' || txt.includes('WRITE OFF') || txt.includes('HẾT HẠN')) {
+    return { bg: '#7F1D1D', text: '#FFFFFF' }
+  }
+  if (lvl === 'DISPOSAL' || txt.includes('DISPOSAL') || txt.includes('HỦY')) {
+    return { bg: '#FF0000', text: '#FFFFFF' }
+  }
+  if (lvl === 'CLEARANCE' || txt.includes('CLEARANCE') || txt.includes('EMERGENCY') || txt.includes('GIẢI PHÓNG')) {
+    return { bg: '#FFFF00', text: '#000000' }
+  }
+  if (lvl === 'FOCUS' || txt.includes('FOCUS') || txt.includes('CHÚ TRỌNG') || txt.includes('LEVEL 2')) {
+    return { bg: '#92D050', text: '#000000' }
+  }
+  if (lvl === 'UNKNOWN' || txt.includes('CHƯA CÓ DATE')) {
+    return { bg: '#E2E8F0', text: '#475569' }
+  }
+  return { bg: '#00B050', text: '#FFFFFF' }
+}
+
+const getDodCellStyle = (item) => {
+  const c = getDodColors(item)
+  return { backgroundColor: c.bg, color: c.text }
+}
+
 const exportBaocaoTonKhoExcel = async () => {
   if (filteredBaocaoTonKhoData.value.length === 0) return
-  
-  let dataToExport = []
-  if (baocaoTonKhoActiveTab.value !== 'Vỏ') {
-    dataToExport = filteredBaocaoTonKhoData.value.map(item => {
-      const { day, stt } = parseViTri(item.viTri)
-      return {
-        'VỊ TRÍ': item.viTri,
-        'MÃ HÀNG': item.maHang,
-        'TÊN SẢN PHẨM': item.tenSanPham,
-        'HẠN SỬ DỤNG': item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '',
-        '% HẠN SỬ DỤNG CÒN LẠI': getRemainingShelfLifePercentage(item.ngaySanXuat, item.hanSuDung),
-        'SỐ LƯỢNG PALLET CHẴN': item.soLuongPalletChan !== null && item.soLuongPalletChan !== 0 ? item.soLuongPalletChan : '',
-        'SỐ THÙNG LẺ': item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe : '',
-        'ĐỊNH LƯỢNG (CS/PL)': item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '',
-        'TỔNG': item.tong !== null && item.tong !== 0 ? item.tong : '',
-        'GHI CHÚ': '',
-        'TRẠNG THÁI D.O.D': item.trangThaiDOD || 'NORMAL-BÌNH THƯỜNG',
-        'NGÀY SẢN XUẤT': item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '',
-        'DÃY HÀNG': day,
-        'STT DÃY HÀNG': stt
+
+  if (baocaoTonKhoActiveTab.value === 'Thành phẩm') {
+    try {
+      const ExcelJSModule = await import('exceljs')
+      const ExcelJS = ExcelJSModule.default || ExcelJSModule
+      const wb = new ExcelJS.Workbook()
+      const ws = wb.addWorksheet('BaoCaoTonKho')
+
+      ws.columns = [
+        { width: 14 }, // A: VỊ TRÍ
+        { width: 12 }, // B: MÃ HÀNG
+        { width: 38 }, // C: TÊN SẢN PHẨM
+        { width: 16 }, // D: HẠN SỬ DỤNG
+        { width: 14 }, // E: % HẠN SỬ DỤNG CÒN LẠI
+        { width: 14 }, // F: SỐ LƯỢNG PALLET CHẴN
+        { width: 12 }, // G: SỐ THÙNG LẺ
+        { width: 14 }, // H: ĐỊNH LƯỢNG (CS/PL)
+        { width: 12 }, // I: TỔNG
+        { width: 18 }, // J: GHI CHÚ
+        { width: 22 }, // K: TRẠNG THÁI D.O.D
+        { width: 16 }, // L: NGÀY SẢN XUẤT
+        { width: 14 }, // M: Shelf life (ngày)
+        { width: 12 }, // N: DÃY HÀNG
+        { width: 14 }  // O: STT DÃY HÀNG
+      ]
+
+      const thinBlackBorder = {
+        top: { style: 'thin', color: { argb: 'FF000000' } },
+        left: { style: 'thin', color: { argb: 'FF000000' } },
+        bottom: { style: 'thin', color: { argb: 'FF000000' } },
+        right: { style: 'thin', color: { argb: 'FF000000' } }
       }
-    })
-  } else {
-    dataToExport = filteredBaocaoTonKhoData.value.map(item => ({
-      'Vị trí': item.viTri,
-      'Mã hàng': item.maHang,
-      'Tên hàng': item.tenSanPham,
-      'Chẵn': item.soLuongPalletChan !== null && item.soLuongPalletChan !== 0 ? item.soLuongPalletChan : '',
-      'Lẻ': item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe : '',
-      'Định lượng': item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '',
-      'Tổng': item.tong !== null && item.tong !== 0 ? item.tong : '',
-      'GHI CHÚ': ''
-    }))
+      const bannerBlueFill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFBDD7EE' }
+      }
+      const headerBlueFill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF9BC2E6' }
+      }
+
+      // Row 1: Light-blue header banner (Logo A1:C1, Title D1:N1, Right box O1)
+      ws.getRow(1).height = 48
+      ws.mergeCells('A1:C1')
+      ws.mergeCells('D1:N1')
+      ws.getCell('D1').value = 'BÁO CÁO TỒN KHO'
+      ws.getCell('D1').font = { name: 'Calibri', size: 18, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('D1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
+      for (let col = 1; col <= 15; col++) {
+        const cell = ws.getCell(1, col)
+        cell.fill = bannerBlueFill
+        cell.border = thinBlackBorder
+      }
+
+      try {
+        const logoResp = await fetch('/logo-thanhmy.png')
+        if (logoResp.ok) {
+          const logoBuffer = await logoResp.arrayBuffer()
+          const logoId = wb.addImage({ buffer: logoBuffer, extension: 'png' })
+          ws.addImage(logoId, {
+            tl: { col: 0.45, row: 0.08 },
+            ext: { width: 215, height: 49 }
+          })
+        }
+      } catch (logoErr) {
+        console.warn('Không thể tải logo cho file Excel:', logoErr)
+      }
+
+      // Row 2: TM.WH.FO.04
+      ws.getRow(2).height = 20
+      ws.mergeCells('L2:N2')
+      ws.getCell('L2').value = 'TM.WH.FO.04'
+      ws.getCell('L2').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('L2').alignment = { vertical: 'middle', horizontal: 'center' }
+
+      // Row 3: Bordered date strip
+      ws.getRow(3).height = 20
+      ws.mergeCells('A3:D3')
+      ws.mergeCells('F3:K3')
+      ws.mergeCells('L3:O3')
+      ws.getCell('L3').value = baocaoTonKhoDateEn.value
+      ws.getCell('L3').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('L3').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
+      for (let col = 1; col <= 15; col++) {
+        ws.getCell(3, col).border = thinBlackBorder
+      }
+
+      // Row 4: Table Headers (15 columns)
+      ws.getRow(4).height = 36
+      const headers = [
+        'VỊ TRÍ',
+        'MÃ HÀNG',
+        'TÊN SẢN PHẨM',
+        'HẠN SỬ DỤNG',
+        '% HẠN SỬ DỤNG CÒN LẠI',
+        'SỐ LƯỢNG PALLET CHẴN',
+        'SỐ THÙNG LẺ',
+        'ĐỊNH LƯỢNG (CS/PL)',
+        'TỔNG',
+        'GHI CHÚ',
+        'TRẠNG THÁI D.O.D',
+        'NGÀY SẢN XUẤT',
+        'Shelf life (ngày)',
+        'DÃY HÀNG',
+        'STT DÃY HÀNG'
+      ]
+      headers.forEach((text, idx) => {
+        const cell = ws.getCell(4, idx + 1)
+        cell.value = text
+        cell.fill = headerBlueFill
+        cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF000000' } }
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
+        cell.border = thinBlackBorder
+      })
+
+      // Rows 5+: Data
+      const dataStartRow = 5
+      filteredBaocaoTonKhoData.value.forEach((item, idx) => {
+        const rowNum = dataStartRow + idx
+        ws.getRow(rowNum).height = 20
+        const { day, stt } = parseViTri(item.viTri)
+        const tenSP = item.tenSanPham || productsList.value.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''
+        const shelfLifeVal = getProductShelfLife(item)
+        const values = [
+          item.viTri || '',
+          item.maHang || '',
+          tenSP,
+          item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '',
+          getRemainingShelfLifePercentage(item.ngaySanXuat, item.hanSuDung),
+          item.soLuongPalletChan !== null && item.soLuongPalletChan !== undefined && Number(item.soLuongPalletChan) !== 0 ? Number(item.soLuongPalletChan) : null,
+          item.soThungLe !== null && item.soThungLe !== undefined && Number(item.soThungLe) !== 0 ? Number(item.soThungLe) : null,
+          item.dinhLuong !== null && item.dinhLuong !== undefined && Number(item.dinhLuong) !== 0 ? Number(item.dinhLuong) : null,
+          item.tong !== null && item.tong !== undefined && Number(item.tong) !== 0 ? Number(item.tong) : null,
+          item.ghiChu || '',
+          item.trangThaiDOD || 'Normal / Bình thường',
+          item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '',
+          shelfLifeVal !== '' ? Number(shelfLifeVal) : null,
+          day,
+          stt
+        ]
+
+        const dodColors = getDodColors(item)
+        const dodBgArgb = 'FF' + dodColors.bg.replace('#', '').toUpperCase()
+        const dodTextArgb = 'FF' + dodColors.text.replace('#', '').toUpperCase()
+
+        values.forEach((val, cIdx) => {
+          const cell = ws.getCell(rowNum, cIdx + 1)
+          cell.value = val
+          cell.font = {
+            name: 'Calibri',
+            size: 10,
+            bold: cIdx === 0 || cIdx === 1 || cIdx === 3 || cIdx === 4 || cIdx === 10,
+            color: { argb: cIdx === 10 ? dodTextArgb : 'FF000000' }
+          }
+          if (cIdx === 10) {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: dodBgArgb }
+            }
+          }
+          cell.border = thinBlackBorder
+          if (cIdx === 10) {
+            cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
+          } else if (cIdx === 0 || cIdx === 2 || cIdx === 9 || cIdx === 13 || cIdx === 14) {
+            cell.alignment = { vertical: 'middle', horizontal: 'left' }
+          } else {
+            cell.alignment = { vertical: 'middle', horizontal: 'right' }
+          }
+          if (cIdx === 5 || cIdx === 6 || cIdx === 7 || cIdx === 8 || cIdx === 12) {
+            cell.numFmt = '#,##0'
+          }
+        })
+      })
+
+      const buffer = await wb.xlsx.writeBuffer()
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `BaoCaoTonKho_Nuoc_${new Date().toISOString().slice(0, 10)}.xlsx`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      console.error('Lỗi xuất Excel báo cáo tồn kho nước:', err)
+      alert('Lỗi khi xuất file Excel báo cáo tồn kho nước')
+    }
+    return
   }
+
+  if (baocaoTonKhoActiveTab.value === 'Vỏ') {
+    try {
+      const ExcelJSModule = await import('exceljs')
+      const ExcelJS = ExcelJSModule.default || ExcelJSModule
+      const wb = new ExcelJS.Workbook()
+      const ws = wb.addWorksheet('BaoCaoTonKho')
+
+      ws.columns = [
+        { width: 28 }, // A: Vị trí
+        { width: 14 }, // B: Mã hàng
+        { width: 34 }, // C: Tên hàng
+        { width: 10 }, // D: Chẵn
+        { width: 12 }, // E: Lẻ
+        { width: 12 }, // F: Định lượng
+        { width: 14 }, // G: Tổng
+        { width: 16 }, // H: GHI CHÚ
+        { width: 4 },  // I: Spacer
+        { width: 16 }, // J: BẢNG TỔNG - Mã hàng
+        { width: 16 }  // K: BẢNG TỔNG - Số lượng
+      ]
+
+      const thinBlackBorder = {
+        top: { style: 'thin', color: { argb: 'FF000000' } },
+        left: { style: 'thin', color: { argb: 'FF000000' } },
+        bottom: { style: 'thin', color: { argb: 'FF000000' } },
+        right: { style: 'thin', color: { argb: 'FF000000' } }
+      }
+      const greenHeaderFill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF70AD47' }
+      }
+
+      // Row 1: Logo (A1:B1) + Title (C1:K1)
+      ws.getRow(1).height = 50
+      ws.mergeCells('A1:B1')
+      ws.mergeCells('C1:K1')
+      ws.getCell('C1').value = 'BÁO CÁO TỒN KHO'
+      ws.getCell('C1').font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('C1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
+      for (let col = 1; col <= 11; col++) {
+        ws.getCell(1, col).border = thinBlackBorder
+      }
+
+      try {
+        const logoResp = await fetch('/logo-thanhmy.png')
+        if (logoResp.ok) {
+          const logoBuffer = await logoResp.arrayBuffer()
+          const logoId = wb.addImage({ buffer: logoBuffer, extension: 'png' })
+          ws.addImage(logoId, {
+            tl: { col: 0.08, row: 0.08 },
+            ext: { width: 225, height: 51 }
+          })
+        }
+      } catch (logoErr) {
+        console.warn('Không thể tải logo cho file Excel:', logoErr)
+      }
+
+      // Row 2: Form code TM.WH.FO.04
+      ws.getRow(2).height = 20
+      ws.getCell('K2').value = 'TM.WH.FO.04'
+      ws.getCell('K2').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('K2').alignment = { vertical: 'middle', horizontal: 'right' }
+
+      // Row 3: Ngày báo cáo
+      ws.getRow(3).height = 20
+      ws.getCell('A3').value = 'Ngày báo cáo:'
+      ws.getCell('A3').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('A3').alignment = { vertical: 'middle', horizontal: 'left' }
+      ws.getCell('B3').value = baocaoTonKhoDateShort.value
+      ws.getCell('B3').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('B3').alignment = { vertical: 'middle', horizontal: 'left' }
+
+      // Row 4: BẢNG TỔNG title
+      ws.getRow(4).height = 22
+      ws.mergeCells('J4:K4')
+      ws.getCell('J4').value = 'BẢNG TỔNG'
+      ws.getCell('J4').font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFC00000' } }
+      ws.getCell('J4').alignment = { vertical: 'middle', horizontal: 'left' }
+
+      // Row 5: Table Headers
+      ws.getRow(5).height = 30
+      const mainHeaders = ['Vị trí', 'Mã hàng', 'Tên hàng', 'Chẵn', 'Lẻ', 'Định lượng', 'Tổng', 'GHI CHÚ']
+      mainHeaders.forEach((text, idx) => {
+        const cell = ws.getCell(5, idx + 1)
+        cell.value = text
+        cell.fill = greenHeaderFill
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
+        cell.border = thinBlackBorder
+      })
+
+      const summaryHeaders = ['Mã hàng', 'Số lượng']
+      summaryHeaders.forEach((text, idx) => {
+        const cell = ws.getCell(5, 10 + idx)
+        cell.value = text
+        cell.fill = greenHeaderFill
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
+        cell.border = thinBlackBorder
+      })
+
+      // Rows 6+: Main Vỏ data
+      const dataStartRow = 6
+      filteredBaocaoTonKhoData.value.forEach((item, idx) => {
+        const rowNum = dataStartRow + idx
+        const row = ws.getRow(rowNum)
+        row.height = 20
+
+        const tenHang = item.tenSanPham || productsList.value.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''
+        const chanVal = item.soLuongPalletChan !== null && item.soLuongPalletChan !== undefined && Number(item.soLuongPalletChan) !== 0
+          ? Number(item.soLuongPalletChan)
+          : null
+        const leVal = item.soThungLe !== null && item.soThungLe !== undefined && Number(item.soThungLe) !== 0
+          ? Number(item.soThungLe)
+          : null
+        const dinhLuongVal = item.dinhLuong !== null && item.dinhLuong !== undefined && Number(item.dinhLuong) !== 0
+          ? Number(item.dinhLuong)
+          : null
+        const tongVal = Number(item.tong) || 0
+
+        const values = [
+          item.viTri || '',
+          item.maHang || '',
+          tenHang,
+          chanVal,
+          leVal,
+          dinhLuongVal,
+          tongVal,
+          item.ghiChu || ''
+        ]
+
+        values.forEach((val, cIdx) => {
+          const cell = ws.getCell(rowNum, cIdx + 1)
+          cell.value = val
+          cell.font = {
+            name: 'Calibri',
+            size: 11,
+            bold: cIdx === 1,
+            color: { argb: 'FF000000' }
+          }
+          cell.border = thinBlackBorder
+          if (cIdx === 0 || cIdx === 2 || cIdx === 7) {
+            cell.alignment = { vertical: 'middle', horizontal: 'left' }
+          } else {
+            cell.alignment = { vertical: 'middle', horizontal: 'right' }
+          }
+          if (cIdx === 3 || cIdx === 4 || cIdx === 5) {
+            cell.numFmt = '#,##0'
+          } else if (cIdx === 6) {
+            cell.numFmt = '#,##0;-#,##0;"-"'
+          }
+        })
+      })
+
+      const dataEndRow = Math.max(dataStartRow, dataStartRow + filteredBaocaoTonKhoData.value.length - 1)
+
+      // Rows 6+: BẢNG TỔNG data
+      baocaoTonKhoVoSummary.value.forEach((sumItem, idx) => {
+        const rowNum = dataStartRow + idx
+        if (!ws.getRow(rowNum).height) {
+          ws.getRow(rowNum).height = 20
+        }
+
+        const codeCell = ws.getCell(rowNum, 10)
+        codeCell.value = sumItem.maHang
+        codeCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+        codeCell.alignment = { vertical: 'middle', horizontal: 'right' }
+        codeCell.border = thinBlackBorder
+
+        const qtyCell = ws.getCell(rowNum, 11)
+        qtyCell.value = {
+          formula: `SUMIF($B$${dataStartRow}:$B$${dataEndRow}, J${rowNum}, $G$${dataStartRow}:$G$${dataEndRow})`,
+          result: sumItem.soLuong
+        }
+        qtyCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+        qtyCell.alignment = { vertical: 'middle', horizontal: 'right' }
+        qtyCell.numFmt = '#,##0;-#,##0;"-"'
+        qtyCell.border = thinBlackBorder
+      })
+
+      const buffer = await wb.xlsx.writeBuffer()
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `BaoCaoTonKho_${baocaoTonKhoActiveTab.value}_${new Date().toISOString().slice(0, 10)}.xlsx`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      console.error('Lỗi xuất Excel báo cáo tồn kho vỏ:', err)
+      alert('Lỗi khi xuất file Excel báo cáo tồn kho vỏ')
+    }
+    return
+  }
+
+  const dataToExport = filteredBaocaoTonKhoData.value.map(item => {
+    const { day, stt } = parseViTri(item.viTri)
+    return {
+      'VỊ TRÍ': item.viTri,
+      'MÃ HÀNG': item.maHang,
+      'TÊN SẢN PHẨM': item.tenSanPham,
+      'HẠN SỬ DỤNG': item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '',
+      '% HẠN SỬ DỤNG CÒN LẠI': getRemainingShelfLifePercentage(item.ngaySanXuat, item.hanSuDung),
+      'SỐ LƯỢNG PALLET CHẴN': item.soLuongPalletChan !== null && item.soLuongPalletChan !== 0 ? item.soLuongPalletChan : '',
+      'SỐ THÙNG LẺ': item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe : '',
+      'ĐỊNH LƯỢNG (CS/PL)': item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '',
+      'TỔNG': item.tong !== null && item.tong !== 0 ? item.tong : '',
+      'GHI CHÚ': '',
+      'TRẠNG THÁI D.O.D': item.trangThaiDOD || 'NORMAL-BÌNH THƯỜNG',
+      'NGÀY SẢN XUẤT': item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '',
+      'Shelf life (ngày)': getProductShelfLife(item),
+      'DÃY HÀNG': day,
+      'STT DÃY HÀNG': stt
+    }
+  })
 
   const ws = XLSX.utils.json_to_sheet(dataToExport)
   const wb = XLSX.utils.book_new()
@@ -4460,19 +6086,24 @@ const exportBaocaoTonKhoExcel = async () => {
 const exportBaocaoNhapXuatExcel = async () => {
   if (baocaoNhapXuatData.value.length === 0) return
   
-  const headers = ['THỜI GIAN', 'LOẠI', 'MÃ HÀNG', 'TÊN SẢN PHẨM', 'VỊ TRÍ', 'SỐ LƯỢNG CHẴN', 'SỐ LƯỢNG LẺ', 'SỐ XE', 'CHỨNG TỪ', 'NGƯỜI THAO TÁC']
-  const rows = baocaoNhapXuatData.value.map(item => [
-    formatDate(item.thoiGian, true),
-    item.loaiPhatSinh,
-    item.maSanPham,
-    item.tenSanPham,
-    item.viTri,
-    item.soLuongChan || 0,
-    item.soLuongLe || 0,
-    item.sothe || '',
-    item.soSTO || item.soShipment || '',
-    item.tenNhanVien || item.user || ''
-  ])
+  const headers = ['THỜI GIAN', 'LOẠI', 'MÃ HÀNG', 'TÊN SẢN PHẨM', 'VỊ TRÍ', 'SỐ LƯỢNG', 'ĐVT', 'SỐ LƯỢNG CHẴN', 'SỐ LƯỢNG LẺ', 'SỐ XE', 'CHỨNG TỪ', 'NGƯỜI THAO TÁC']
+  const rows = baocaoNhapXuatData.value.map(item => {
+    const chanLe = getPhatSinhChanLe(item)
+    return [
+      formatDate(item.thoiGian, true),
+      item.loaiPhatSinh,
+      item.maSanPham,
+      item.tenSanPham,
+      item.viTri,
+      getPhatSinhSoLuong(item),
+      getPhatSinhDonViTinh(item),
+      chanLe.chan,
+      chanLe.le,
+      item.sothe || '',
+      item.soSTO || item.soShipment || '',
+      item.tenNhanVien || item.user || ''
+    ]
+  })
   
   const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows])
   const workbook = XLSX.utils.book_new()
@@ -4507,14 +6138,37 @@ const formatDate = (dateStr, includeTime = false) => {
 }
 
 const updateStatus = async (id, newStatus, xe = null) => {
-  if (newStatus === 2 && xe && xe.lyDoVaoKho) {
-    if (xe.lyDoVaoKho.toLowerCase().includes('xuất') && !xe.xuatKho_Time) {
-      alert("Vui lòng hoàn tất xuất kho (ở mục Xuất Kho) để xe chuyển sang danh sách Đang cẩu hàng trước khi Hoàn tất Xuất hàng!")
+  if (newStatus === 2 && xe) {
+    const hasXuat = hasChungTuType(xe, 'Xuất hàng')
+    const hasNhap = hasChungTuType(xe, 'Nhập hàng')
+    const hasVo = hasChungTuType(xe, 'Nhập vỏ')
+    const hasTraVe = hasChungTuType(xe, 'Nhập hàng trả về')
+
+    if (hasXuat && !xe.xuatKho_Time && !xe.hasPhieuXuatHang) {
+      alert("Vui lòng hoàn tất xuất hàng (ở mục Xuất hàng) để xe chuyển sang danh sách Phiếu cẩu hàng xuất trước khi Hoàn tất!")
       return
     }
-    if (xe.lyDoVaoKho.toLowerCase().includes('nhập') && !xe.nhapKho_Time) {
-      alert("Vui lòng hoàn tất nhập kho (ở mục Nhập Kho) để xe chuyển sang danh sách Đang cẩu hàng trước khi Hoàn tất Nhập hàng!")
+    if (hasNhap && !xe.nhapKho_Time && !xe.hasPhieuNhapHang) {
+      alert("Vui lòng hoàn tất nhập hàng (ở mục Nhập hàng) để xe chuyển sang danh sách Phiếu cẩu hàng nhập trước khi Hoàn tất!")
       return
+    }
+    if (hasVo && !xe.hasPhieuVo) {
+      alert("Vui lòng hoàn tất nhập vỏ (ở mục Nhập vỏ) để lập Phiếu cẩu vỏ trước khi Hoàn tất!")
+      return
+    }
+    if (hasTraVe && !xe.hasPhieuTraVe) {
+      alert("Vui lòng hoàn tất nhập hàng trả về (ở mục Nhập hàng trả về) để lập Phiếu cẩu hàng trả về trước khi Hoàn tất!")
+      return
+    }
+    if (!hasXuat && !hasNhap && !hasVo && !hasTraVe && xe.lyDoVaoKho) {
+      if (xe.lyDoVaoKho.toLowerCase().includes('xuất') && !xe.xuatKho_Time) {
+        alert("Vui lòng hoàn tất xuất hàng (ở mục Xuất hàng) trước khi Hoàn tất!")
+        return
+      }
+      if (xe.lyDoVaoKho.toLowerCase().includes('nhập') && !xe.nhapKho_Time) {
+        alert("Vui lòng hoàn tất nhập hàng (ở mục Nhập hàng) trước khi Hoàn tất!")
+        return
+      }
     }
   }
 

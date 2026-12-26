@@ -50,6 +50,16 @@ public class TonKhoDauKiesController : ControllerBase
             return BadRequest();
         }
 
+        if (tonKhoDauKy.NgaySanXuat.HasValue && !tonKhoDauKy.HanSuDung.HasValue && !string.IsNullOrWhiteSpace(tonKhoDauKy.MaHang))
+        {
+            var sp = await _context.Sanphams.FirstOrDefaultAsync(p =>
+                p.KhohangId == tonKhoDauKy.KhohangId && p.MaSanPham == tonKhoDauKy.MaHang);
+            if (sp?.ShelfLife > 0)
+            {
+                tonKhoDauKy.HanSuDung = tonKhoDauKy.NgaySanXuat.Value.AddDays(sp.ShelfLife.Value);
+            }
+        }
+
         if (tonKhoDauKy.HanSuDung.HasValue)
         {
             tonKhoDauKy.HanSuDung = tonKhoDauKy.HanSuDung.Value.ToUniversalTime();
@@ -89,6 +99,16 @@ public class TonKhoDauKiesController : ControllerBase
     public async Task<ActionResult<TonKhoDauKy>> PostTonKhoDauKy(TonKhoDauKy tonKhoDauKy)
     {
         // Set UTC dates if needed
+        if (tonKhoDauKy.NgaySanXuat.HasValue && !tonKhoDauKy.HanSuDung.HasValue && !string.IsNullOrWhiteSpace(tonKhoDauKy.MaHang))
+        {
+            var sp = await _context.Sanphams.FirstOrDefaultAsync(p =>
+                p.KhohangId == tonKhoDauKy.KhohangId && p.MaSanPham == tonKhoDauKy.MaHang);
+            if (sp?.ShelfLife > 0)
+            {
+                tonKhoDauKy.HanSuDung = tonKhoDauKy.NgaySanXuat.Value.AddDays(sp.ShelfLife.Value);
+            }
+        }
+
         if (tonKhoDauKy.HanSuDung.HasValue)
         {
             tonKhoDauKy.HanSuDung = tonKhoDauKy.HanSuDung.Value.ToUniversalTime();

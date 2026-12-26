@@ -34,9 +34,19 @@ public class AppDbContext : DbContext
     public DbSet<PhieuDemKho> PhieuDemKhos { get; set; }
     public DbSet<ChiTietDemKho> ChiTietDemKhos { get; set; }
     public DbSet<XuatKhoTam> XuatKhoTams { get; set; }
+    public DbSet<TonKhoUpdateHistory> TonKhoUpdateHistories { get; set; }
+    public DbSet<DodRule> DodRules { get; set; }
+    public DbSet<DodAction> DodActions { get; set; }
+    public DbSet<DodStatusConfig> DodStatusConfigs { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Sanpham>()
+            .HasOne(s => s.DodRule)
+            .WithMany()
+            .HasForeignKey(s => s.DodRuleId)
+            .OnDelete(DeleteBehavior.SetNull);
         
         // Seed some initial data
         modelBuilder.Entity<Product>().HasData(

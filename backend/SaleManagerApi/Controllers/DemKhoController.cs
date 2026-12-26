@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SaleManagerApi.Data;
+using SaleManagerApi.Helpers;
 using SaleManagerApi.Models;
+using SaleManagerApi.Services;
 
 namespace SaleManagerApi.Controllers;
 
@@ -10,10 +12,12 @@ namespace SaleManagerApi.Controllers;
 public class DemKhoController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly InventoryUpdateService _inventoryService;
 
-    public DemKhoController(AppDbContext context)
+    public DemKhoController(AppDbContext context, InventoryUpdateService inventoryService)
     {
         _context = context;
+        _inventoryService = inventoryService;
     }
 
     [HttpGet("Kho/{khohangId}")]
@@ -71,15 +75,17 @@ public class DemKhoController : ControllerBase
         if (phieu.TrangThai != "Chờ duyệt" && !string.IsNullOrEmpty(phieu.TrangThai)) 
             return BadRequest("Phiếu đếm kho đã được duyệt hoặc bị hủy.");
 
+        using var tx = await _context.Database.BeginTransactionAsync();
+
         phieu.TrangThai = "Duyệt";
         phieu.NguoiDuyet = nguoiDuyet ?? "Hệ thống";
         phieu.ThoiGianDuyet = DateTime.UtcNow.AddHours(7);
+        await _context.SaveChangesAsync();
 
         foreach (var ct in phieu.ChiTiets)
         {
             if (ct.ChenhLechChan == 0 && ct.ChenhLechLe == 0) continue;
 
-            // 1. Ghi nhận PhatSinhSanPham
             var psp = new PhatSinhSanPham
             {
                 KhohangId = phieu.KhohangId,
@@ -90,54 +96,20 @@ public class DemKhoController : ControllerBase
                 ViTri = phieu.ViTri,
                 SoLuongChan = ct.ChenhLechChan,
                 SoLuongLe = ct.ChenhLechLe,
-                LoaiPhatSinh = "Đếm kho điều chỉnh",
-                Status = "ok",
+                User = phieu.NguoiDuyet,
+                TenNhanVien = phieu.NguoiDuyet,
+                SoSTO = $"DK_{phieu.Id}",
                 ThoiGian = phieu.ThoiGianDuyet.Value
             };
-            _context.PhatSinhSanPhams.Add(psp);
 
-            // 2. Cập nhật TonKhoHienTai
-            var tonKho = await _context.TonKhoHienTais.FirstOrDefaultAsync(t =>
-                t.KhohangId == phieu.KhohangId &&
-                t.MaHang == ct.MaSanPham &&
-                t.ViTri == phieu.ViTri &&
-                t.NgaySanXuat == ct.NgaySanXuat &&
-                t.HanSuDung == ct.HanSuDung);
-
-            if (tonKho != null)
-            {
-                tonKho.SoLuongPalletChan += ct.ChenhLechChan;
-                tonKho.SoThungLe += ct.ChenhLechLe;
-                
-                // Tránh trường hợp âm tồn kho (tuỳ logic hệ thống, nhưng để nguyên vì chênh lệch thực tế có thể âm)
-                if (tonKho.SoLuongPalletChan < 0) tonKho.SoLuongPalletChan = 0;
-                if (tonKho.SoThungLe < 0) tonKho.SoThungLe = 0;
-
-                _context.Entry(tonKho).State = EntityState.Modified;
-            }
-            else
-            {
-                // Nếu chênh lệch > 0 mà chưa có tồn kho thì tạo mới
-                if (ct.ChenhLechChan > 0 || ct.ChenhLechLe > 0)
-                {
-                    tonKho = new TonKhoHienTai
-                    {
-                        KhohangId = phieu.KhohangId,
-                        MaHang = ct.MaSanPham,
-                        TenSanPham = ct.TenSanPham,
-                        ViTri = phieu.ViTri,
-                        NgaySanXuat = ct.NgaySanXuat,
-                        HanSuDung = ct.HanSuDung,
-                        SoLuongPalletChan = ct.ChenhLechChan > 0 ? ct.ChenhLechChan : 0,
-                        SoThungLe = ct.ChenhLechLe > 0 ? ct.ChenhLechLe : 0,
-                        ThoiDiemGhiNhan = phieu.ThoiGianDuyet.Value
-                    };
-                    _context.TonKhoHienTais.Add(tonKho);
-                }
-            }
+            await _inventoryService.ProcessNewPhatSinhAsync(
+                psp,
+                "Đếm kho điều chỉnh",
+                phieu.NguoiDuyet,
+                rejectOnValidationFail: false);
         }
 
-        await _context.SaveChangesAsync();
+        await tx.CommitAsync();
         return Ok(new { message = "Duyệt thành công" });
     }
 

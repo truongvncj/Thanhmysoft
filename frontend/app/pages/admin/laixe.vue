@@ -294,17 +294,19 @@ const filteredDrivers = computed(() => {
   )
 })
 
-const isExpired = async (dateString) => {
+const isExpired = (dateString) => {
   if (!dateString) return true
   const expiry = new Date(dateString)
+  if (isNaN(expiry.getTime())) return true
   const today = new Date()
-  today.setHours(0,0,0,0)
+  today.setHours(0, 0, 0, 0)
   return expiry < today
 }
 
-const formatDate = async (dateString) => {
+const formatDate = (dateString) => {
   if (!dateString) return ''
   const date = new Date(dateString)
+  if (isNaN(date.getTime())) return ''
   return date.toLocaleDateString('vi-VN')
 }
 
