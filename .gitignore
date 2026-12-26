@@ -11,3 +11,4 @@ update_vue.js
 .env
 
 
+postgres_data/
