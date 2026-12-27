@@ -23,9 +23,9 @@ public class TonKhoHienTaisController : ControllerBase
     [HttpGet("BySanPham/{maSanPham}")]
     public async Task<ActionResult<IEnumerable<TonKhoHienTai>>> GetTonKhoBySanPham(string maSanPham)
     {
-        // Get all locations where this product has stock
+        // Get all locations where this product has available (non-Hold) stock
         var list = await _context.TonKhoHienTais
-            .Where(t => t.MaHang == maSanPham && (t.SoLuongPalletChan > 0 || t.SoThungLe > 0 || t.Tong > 0))
+            .Where(t => t.MaHang == maSanPham && !t.IsHold && (t.SoLuongPalletChan > 0 || t.SoThungLe > 0 || t.Tong > 0))
             .OrderBy(t => t.HanSuDung ?? DateTime.MaxValue) // Null HSD goes last
             .ThenBy(t => t.KhohangId)
             .ThenBy(t => t.ViTri)
@@ -97,6 +97,7 @@ public class TonKhoHienTaisController : ControllerBase
             .Where(t => t.KhohangId == khohangId && (t.SoLuongPalletChan > 0 || t.SoThungLe > 0 || t.Tong > 0))
             .OrderBy(t => t.ViTri)
             .ThenBy(t => t.MaHang)
+            .ThenBy(t => t.IsHold)
             .ToListAsync();
 
         var productCodes = list
@@ -155,8 +156,12 @@ public class TonKhoHienTaisController : ControllerBase
                 }
             }
 
-            // Compute live DOD status & colors for non-Vỏ items (Thành phẩm, Hàng đổi 1-1, Hàng trả về, Hàng xuất nhầm)
-            if (!string.Equals(tk.LoaiHang, "Vỏ", StringComparison.OrdinalIgnoreCase))
+            // Chỉ tính DOD cho Thành phẩm / hàng đổi-trả (không tính DOD cho Vỏ và Pallet)
+            bool isVoOrPallet =
+                (!string.IsNullOrWhiteSpace(tk.LoaiHang) && (tk.LoaiHang.Contains("vỏ", StringComparison.OrdinalIgnoreCase) || tk.LoaiHang.Contains("pallet", StringComparison.OrdinalIgnoreCase)))
+                || (!string.IsNullOrWhiteSpace(prod?.LoaiSanPham) && !string.Equals(prod.LoaiSanPham, "Thành phẩm", StringComparison.OrdinalIgnoreCase));
+
+            if (!isVoOrPallet)
             {
                 var calc = _dodService.Calculate(tk.MaHang, tk.TenSanPham, tk.NgaySanXuat, tk.HanSuDung, tk.ShelfLife, activeRules, null, prod?.DodRuleId, statusDefs, prod?.PackType, prod?.PackSize);
                 tk.TrangThaiDOD = calc.TrangThaiDOD;
@@ -186,5 +191,257 @@ public class TonKhoHienTaisController : ControllerBase
         }
 
         return list;
+    }
+
+    public class HoldInventoryRequest
+    {
+        public int TonKhoHienTaiId { get; set; }
+        public int SoLuong { get; set; }
+        public string? GhiChu { get; set; }
+        public string? NguoiThucHien { get; set; }
+    }
+
+    public class UnHoldInventoryRequest
+    {
+        public int TonKhoHienTaiId { get; set; }
+        public int? SoLuong { get; set; }
+        public string? NguoiThucHien { get; set; }
+    }
+
+    [HttpPost("Hold")]
+    public async Task<IActionResult> HoldInventory([FromBody] HoldInventoryRequest request)
+    {
+        if (request == null || request.TonKhoHienTaiId <= 0)
+        {
+            return BadRequest(new { message = "Thiếu thông tin dòng tồn kho cần Hold." });
+        }
+
+        if (request.SoLuong <= 0)
+        {
+            return BadRequest(new { message = "Số lượng Hold phải lớn hơn 0." });
+        }
+
+        var source = await _context.TonKhoHienTais.FindAsync(request.TonKhoHienTaiId);
+        if (source == null)
+        {
+            return NotFound(new { message = "Không tìm thấy dòng tồn kho." });
+        }
+
+        if (source.IsHold)
+        {
+            return BadRequest(new { message = "Dòng tồn kho này đang ở trạng thái Hold." });
+        }
+
+        var product = !string.IsNullOrWhiteSpace(source.MaHang)
+            ? (await _context.Sanphams.FirstOrDefaultAsync(p => p.MaSanPham == source.MaHang && p.KhohangId == source.KhohangId)
+               ?? await _context.Sanphams.FirstOrDefaultAsync(p => p.MaSanPham == source.MaHang))
+            : null;
+
+        int dinhLuong = (product?.DinhLuong > 0) ? product.DinhLuong.Value : (source.DinhLuong ?? 0);
+        int currentTotal = InventoryQuantityHelper.GetTonKhoTotal(source, dinhLuong);
+
+        var tempPicks = await _context.XuatKhoTams
+            .Where(x => x.MaSanPham == source.MaHang &&
+                        x.ViTri == source.ViTri &&
+                        x.NgaySanXuat == source.NgaySanXuat &&
+                        x.HanSuDung == source.HanSuDung &&
+                        x.KhohangId == source.KhohangId)
+            .ToListAsync();
+
+        int reservedTotal = tempPicks.Sum(x =>
+            InventoryQuantityHelper.ComputeTotal(x.SoLuong > 0 ? x.SoLuong : null, x.SoLuongChan, x.SoLuongLe, dinhLuong));
+
+        int availableToHold = Math.Max(0, currentTotal - reservedTotal);
+        if (request.SoLuong > availableToHold)
+        {
+            return BadRequest(new
+            {
+                message = reservedTotal > 0
+                    ? $"Số lượng Hold ({request.SoLuong}) vượt quá tồn khả dụng có thể Hold ({availableToHold}, đang giữ tạm xuất: {reservedTotal})."
+                    : $"Số lượng Hold ({request.SoLuong}) vượt quá tồn hiện tại ({currentTotal})."
+            });
+        }
+
+        var now = InventoryUpdateService.NowVn();
+        string normalizedLoaiHang = string.IsNullOrWhiteSpace(source.LoaiHang) ? "Thành phẩm" : source.LoaiHang.Trim();
+
+        using var tx = await _context.Database.BeginTransactionAsync();
+
+        int remainingNormal = currentTotal - request.SoLuong;
+        InventoryQuantityHelper.ApplyTotalToTonKho(source, remainingNormal, dinhLuong);
+        _context.Entry(source).State = EntityState.Modified;
+
+        var existingHold = await _context.TonKhoHienTais.FirstOrDefaultAsync(t =>
+            t.IsHold &&
+            t.KhohangId == source.KhohangId &&
+            t.ViTri == source.ViTri &&
+            t.MaHang == source.MaHang &&
+            t.NgaySanXuat == source.NgaySanXuat &&
+            t.HanSuDung == source.HanSuDung &&
+            (t.LoaiHang == normalizedLoaiHang || (normalizedLoaiHang == "Thành phẩm" && t.LoaiHang == null)));
+
+        TonKhoHienTai holdRow;
+        if (existingHold != null)
+        {
+            int existingHoldTotal = InventoryQuantityHelper.GetTonKhoTotal(existingHold, dinhLuong);
+            InventoryQuantityHelper.ApplyTotalToTonKho(existingHold, existingHoldTotal + request.SoLuong, dinhLuong);
+            existingHold.HoldAt = now;
+            if (!string.IsNullOrWhiteSpace(request.NguoiThucHien))
+            {
+                existingHold.HoldBy = request.NguoiThucHien.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(request.GhiChu))
+            {
+                existingHold.HoldNote = request.GhiChu.Trim();
+            }
+            _context.Entry(existingHold).State = EntityState.Modified;
+            holdRow = existingHold;
+        }
+        else
+        {
+            holdRow = new TonKhoHienTai
+            {
+                KhohangId = source.KhohangId,
+                ViTri = source.ViTri,
+                MaHang = source.MaHang,
+                TenSanPham = !string.IsNullOrWhiteSpace(source.TenSanPham) ? source.TenSanPham : product?.TenSanPham,
+                HanSuDung = source.HanSuDung,
+                PhanTramHanSuDung = source.PhanTramHanSuDung,
+                DinhLuong = dinhLuong,
+                GhiChu = source.GhiChu,
+                TrangThaiDOD = source.TrangThaiDOD,
+                NgaySanXuat = source.NgaySanXuat,
+                DayHang = source.DayHang,
+                SttDayHang = source.SttDayHang,
+                ThoiDiemGhiNhan = now,
+                LoaiHang = normalizedLoaiHang,
+                IsHold = true,
+                HoldAt = now,
+                HoldBy = string.IsNullOrWhiteSpace(request.NguoiThucHien) ? null : request.NguoiThucHien.Trim(),
+                HoldNote = string.IsNullOrWhiteSpace(request.GhiChu) ? null : request.GhiChu.Trim()
+            };
+            InventoryQuantityHelper.ApplyTotalToTonKho(holdRow, request.SoLuong, dinhLuong);
+            _context.TonKhoHienTais.Add(holdRow);
+        }
+
+        await _context.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        var (holdChan, holdLe) = InventoryQuantityHelper.SplitQuantity(request.SoLuong, dinhLuong);
+        return Ok(new
+        {
+            message = $"Đã Hold {request.SoLuong} ({holdChan} chẵn / {holdLe} lẻ) tại vị trí {source.ViTri}.",
+            holdId = holdRow.Id,
+            sourceId = source.Id,
+            remainingNormal
+        });
+    }
+
+    [HttpPost("UnHold")]
+    public async Task<IActionResult> UnHoldInventory([FromBody] UnHoldInventoryRequest request)
+    {
+        if (request == null || request.TonKhoHienTaiId <= 0)
+        {
+            return BadRequest(new { message = "Thiếu thông tin dòng tồn kho cần UnHold." });
+        }
+
+        var holdRow = await _context.TonKhoHienTais.FindAsync(request.TonKhoHienTaiId);
+        if (holdRow == null)
+        {
+            return NotFound(new { message = "Không tìm thấy dòng tồn kho đang Hold." });
+        }
+
+        if (!holdRow.IsHold)
+        {
+            return BadRequest(new { message = "Dòng tồn kho này không ở trạng thái Hold." });
+        }
+
+        var product = !string.IsNullOrWhiteSpace(holdRow.MaHang)
+            ? (await _context.Sanphams.FirstOrDefaultAsync(p => p.MaSanPham == holdRow.MaHang && p.KhohangId == holdRow.KhohangId)
+               ?? await _context.Sanphams.FirstOrDefaultAsync(p => p.MaSanPham == holdRow.MaHang))
+            : null;
+
+        int dinhLuong = (product?.DinhLuong > 0) ? product.DinhLuong.Value : (holdRow.DinhLuong ?? 0);
+        int holdTotal = InventoryQuantityHelper.GetTonKhoTotal(holdRow, dinhLuong);
+        if (holdTotal <= 0)
+        {
+            _context.TonKhoHienTais.Remove(holdRow);
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Đã UnHold thành công." });
+        }
+
+        int qtyToUnHold = (request.SoLuong.HasValue && request.SoLuong.Value > 0)
+            ? request.SoLuong.Value
+            : holdTotal;
+
+        if (qtyToUnHold > holdTotal)
+        {
+            return BadRequest(new { message = $"Số lượng UnHold ({qtyToUnHold}) vượt quá số lượng đang Hold ({holdTotal})." });
+        }
+
+        var now = InventoryUpdateService.NowVn();
+        string normalizedLoaiHang = string.IsNullOrWhiteSpace(holdRow.LoaiHang) ? "Thành phẩm" : holdRow.LoaiHang.Trim();
+
+        using var tx = await _context.Database.BeginTransactionAsync();
+
+        int remainingHold = holdTotal - qtyToUnHold;
+        if (remainingHold <= 0)
+        {
+            _context.TonKhoHienTais.Remove(holdRow);
+        }
+        else
+        {
+            InventoryQuantityHelper.ApplyTotalToTonKho(holdRow, remainingHold, dinhLuong);
+            _context.Entry(holdRow).State = EntityState.Modified;
+        }
+
+        var existingNormal = await _context.TonKhoHienTais.FirstOrDefaultAsync(t =>
+            !t.IsHold &&
+            t.KhohangId == holdRow.KhohangId &&
+            t.ViTri == holdRow.ViTri &&
+            t.MaHang == holdRow.MaHang &&
+            t.NgaySanXuat == holdRow.NgaySanXuat &&
+            t.HanSuDung == holdRow.HanSuDung &&
+            (t.LoaiHang == normalizedLoaiHang || (normalizedLoaiHang == "Thành phẩm" && t.LoaiHang == null)));
+
+        if (existingNormal != null)
+        {
+            int normalTotal = InventoryQuantityHelper.GetTonKhoTotal(existingNormal, dinhLuong);
+            InventoryQuantityHelper.ApplyTotalToTonKho(existingNormal, normalTotal + qtyToUnHold, dinhLuong);
+            _context.Entry(existingNormal).State = EntityState.Modified;
+        }
+        else
+        {
+            var newNormal = new TonKhoHienTai
+            {
+                KhohangId = holdRow.KhohangId,
+                ViTri = holdRow.ViTri,
+                MaHang = holdRow.MaHang,
+                TenSanPham = !string.IsNullOrWhiteSpace(holdRow.TenSanPham) ? holdRow.TenSanPham : product?.TenSanPham,
+                HanSuDung = holdRow.HanSuDung,
+                PhanTramHanSuDung = holdRow.PhanTramHanSuDung,
+                DinhLuong = dinhLuong,
+                GhiChu = holdRow.GhiChu,
+                TrangThaiDOD = holdRow.TrangThaiDOD,
+                NgaySanXuat = holdRow.NgaySanXuat,
+                DayHang = holdRow.DayHang,
+                SttDayHang = holdRow.SttDayHang,
+                ThoiDiemGhiNhan = now,
+                LoaiHang = normalizedLoaiHang,
+                IsHold = false
+            };
+            InventoryQuantityHelper.ApplyTotalToTonKho(newNormal, qtyToUnHold, dinhLuong);
+            _context.TonKhoHienTais.Add(newNormal);
+        }
+
+        await _context.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        var (unHoldChan, unHoldLe) = InventoryQuantityHelper.SplitQuantity(qtyToUnHold, dinhLuong);
+        return Ok(new
+        {
+            message = $"Đã UnHold {qtyToUnHold} ({unHoldChan} chẵn / {unHoldLe} lẻ) tại vị trí {holdRow.ViTri}.",
+            remainingHold
+        });
     }
 }

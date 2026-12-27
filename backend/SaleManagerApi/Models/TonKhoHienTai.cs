@@ -55,6 +55,16 @@ public class TonKhoHienTai
     [MaxLength(50)]
     public string? LoaiHang { get; set; } // "Thành phẩm", "Vỏ", "Hàng đổi 1-1", "Hàng trả về", "Hàng xuất nhầm"
 
+    public bool IsHold { get; set; } = false;
+
+    public DateTime? HoldAt { get; set; }
+
+    [MaxLength(255)]
+    public string? HoldBy { get; set; }
+
+    [MaxLength(500)]
+    public string? HoldNote { get; set; }
+
     [NotMapped]
     public int? ShelfLife { get; set; }
 

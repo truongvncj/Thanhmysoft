@@ -45,8 +45,9 @@ public class XuatKhoTamsController : ControllerBase
             request.HanSuDung = DateTime.SpecifyKind(request.HanSuDung.Value, DateTimeKind.Utc);
         }
 
-        // Find existing inventory in TonKhoHienTai
+        // Find existing available (non-Hold) inventory in TonKhoHienTai
         var tonKho = await _context.TonKhoHienTais.FirstOrDefaultAsync(t =>
+            !t.IsHold &&
             t.MaHang == request.MaSanPham &&
             t.ViTri == request.ViTri &&
             t.NgaySanXuat == request.NgaySanXuat &&

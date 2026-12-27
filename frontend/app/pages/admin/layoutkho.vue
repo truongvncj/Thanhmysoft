@@ -30,8 +30,18 @@
 
         <div v-if="selectedKhohangId" class="flex-1 overflow-y-auto pr-2">
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-            <h4 class="font-semibold text-slate-700 mb-4">Tạo VỊ TRÍ mới</h4>
-            <form @submit.prevent="createLocal" class="space-y-4">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-semibold text-slate-700">{{ editingId ? 'Cập nhật VỊ TRÍ' : 'Tạo VỊ TRÍ mới' }}</h4>
+              <button
+                v-if="editingId"
+                type="button"
+                @click="resetForm"
+                class="text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition-colors"
+              >
+                Tạo mới
+              </button>
+            </div>
+            <form @submit.prevent="submitLocalForm" class="space-y-4">
               <div>
                 <label class="block text-sm text-slate-600 mb-1">VỊ TRÍ <span class="text-red-500">*</span></label>
                 <input v-model="form.maLocal" required type="text" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
@@ -46,13 +56,94 @@
                   <input v-model="form.cot" type="text" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
               </div>
+
+              <!-- Nhóm thông số: Sức chứa pallet (2 hàng) -->
+              <div class="p-3 bg-indigo-50/60 border border-indigo-100 rounded-xl space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wide text-indigo-800">Sức chứa pallet <span class="text-red-500">*</span></span>
+                  <div class="relative group/info">
+                    <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-200 text-indigo-800 text-[10px] font-bold cursor-help">?</span>
+                    <div class="absolute right-0 bottom-full mb-2 w-60 bg-slate-900 text-white text-[11px] leading-relaxed rounded-lg p-2.5 opacity-0 group-hover/info:opacity-100 pointer-events-none transition-opacity z-30 shadow-xl">
+                      Tầng 1 = Rộng × Dài; lên tầng 2 mỗi hàng chiều rộng thu lại 1 pallet ở đầu chiều dài (Rộng × (Dài - 1)).
+                    </div>
+                  </div>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="relative group/w">
+                    <label
+                      class="block text-xs font-medium text-slate-700 mb-1 cursor-help"
+                      title="Số pallet xếp được theo chiều rộng"
+                    >
+                      Chiều rộng <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      v-model.number="form.palletWidth"
+                      required
+                      type="number"
+                      min="1"
+                      step="1"
+                      placeholder="VD: 1"
+                      title="Số pallet xếp được theo chiều rộng"
+                      class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    >
+                    <div class="absolute left-0 bottom-full mb-1.5 w-full bg-slate-900 text-white text-[11px] rounded-lg px-2.5 py-1.5 opacity-0 group-hover/w:opacity-100 pointer-events-none transition-opacity z-30 shadow-lg">
+                      Số pallet xếp được theo chiều rộng
+                    </div>
+                  </div>
+                  <div class="relative group/l">
+                    <label
+                      class="block text-xs font-medium text-slate-700 mb-1 cursor-help"
+                      title="Số pallet xếp được theo chiều dài"
+                    >
+                      Chiều dài <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      v-model.number="form.palletLength"
+                      required
+                      type="number"
+                      min="1"
+                      step="1"
+                      placeholder="VD: 3"
+                      title="Số pallet xếp được theo chiều dài"
+                      class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    >
+                    <div class="absolute left-0 bottom-full mb-1.5 w-full bg-slate-900 text-white text-[11px] rounded-lg px-2.5 py-1.5 opacity-0 group-hover/l:opacity-100 pointer-events-none transition-opacity z-30 shadow-lg">
+                      Số pallet xếp được theo chiều dài
+                    </div>
+                  </div>
+                </div>
+                <div v-if="form.palletWidth > 0 && form.palletLength > 0" class="text-[11px] text-indigo-900 bg-white/80 rounded-lg px-2.5 py-1.5 border border-indigo-100 space-y-0.5">
+                  <div>Tầng 1: <b>{{ calcPalletCapacity(form.palletWidth, form.palletLength, 1) }}</b> pallet</div>
+                  <div>2 tầng: <b>{{ calcPalletCapacity(form.palletWidth, form.palletLength, 2) }}</b> pallet <span class="text-slate-500">(T2: +{{ form.palletWidth * Math.max(0, form.palletLength - 1) }})</span></div>
+                </div>
+              </div>
               <div>
                 <label class="block text-sm text-slate-600 mb-1">Ghi chú</label>
                 <textarea v-model="form.ghiChu" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
               </div>
-              <button type="submit" :disabled="creating" class="w-full bg-indigo-600 text-white font-medium py-2 rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50">
-                {{ creating ? 'Đang tạo...' : 'Tạo VỊ TRÍ' }}
-              </button>
+              <div v-if="saveMessage" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                {{ saveMessage }}
+              </div>
+              <div class="flex gap-2">
+                <button
+                  type="submit"
+                  :disabled="creating"
+                  :class="[
+                    'flex-1 text-white font-medium py-2 rounded-lg transition-colors disabled:opacity-50',
+                    editingId ? 'bg-amber-600 hover:bg-amber-700' : 'bg-indigo-600 hover:bg-indigo-700'
+                  ]"
+                >
+                  {{ creating ? (editingId ? 'Đang cập nhật...' : 'Đang tạo...') : (editingId ? 'Cập nhật' : 'Tạo VỊ TRÍ') }}
+                </button>
+                <button
+                  v-if="editingId"
+                  type="button"
+                  @click="resetForm"
+                  class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition-colors text-sm"
+                >
+                  Hủy
+                </button>
+              </div>
             </form>
           </div>
 
@@ -80,7 +171,7 @@
         <div v-if="!selectedKhohangId" class="absolute inset-0 flex items-center justify-center text-slate-400 font-medium">
           Sơ đồ Kho sẽ hiển thị tại đây
         </div>
-        <div v-else ref="canvasRef" class="relative w-[3000px] h-[3000px] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9IiNjYmQ1ZTEiLz48L3N2Zz4=')]">
+        <div v-else ref="canvasRef" @click="resetForm" class="relative w-[3000px] h-[3000px] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9IiNjYmQ1ZTEiLz48L3N2Zz4=')]">
           <!-- Loading State -->
           <div v-if="loading" class="absolute inset-0 flex items-center justify-center bg-white/50 z-50">
             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
@@ -94,7 +185,9 @@
               'absolute flex items-center justify-center cursor-move group select-none transition-shadow',
               (item.elementType === 'line' || item.maLocal.startsWith('LINE_')) ? 'bg-slate-800 shadow-sm border-0' : 
               item.elementType === 'text' ? `bg-transparent text-slate-800 shadow-none border-0 ring-0 outline-none leading-none ${item.hang === 'bold' ? 'font-bold' : 'font-normal'}` : 
-              'bg-white border-2 border-indigo-500 shadow-md rounded hover:shadow-lg'
+              editingId === item.id
+                ? 'bg-amber-50 border-2 border-amber-500 ring-2 ring-amber-300 shadow-lg rounded'
+                : 'bg-white border-2 border-indigo-500 shadow-md rounded hover:shadow-lg'
             ]"
             :style="{ 
               left: item.positionX + 'px', 
@@ -105,15 +198,21 @@
               transform: `rotate(${item.rotation || 0}deg)`,
               transformOrigin: (item.elementType === 'line' || item.maLocal.startsWith('LINE_')) ? '0% 50%' : '50% 50%',
               fontSize: item.elementType === 'text' ? (item.height * 0.6) + 'px' : undefined,
-              zIndex: activeItem?.id === item.id ? 10 : 1
+              zIndex: (activeItem?.id === item.id || editingId === item.id) ? 10 : 1
             }"
+            @click.stop="selectLocalForEdit(item)"
             @mousedown.stop="startDrag(item, $event)"
             @dblclick.stop="toggleBold(item)"
+            @mouseenter="onHoverItem(item)"
+            @mouseleave="hoveredItem = null"
           >
             <!-- Content -->
             <div class="text-center w-full px-2 overflow-hidden" v-if="(!item.elementType && !item.maLocal.startsWith('LINE_')) || item.elementType === 'local'">
               <div class="font-bold text-slate-800 truncate" :title="item.maLocal">{{ item.maLocal }}</div>
               <div class="text-[10px] text-slate-500 truncate" v-if="item.hang || item.cot">H:{{item.hang}} - C:{{item.cot}}</div>
+              <div class="text-[10px] font-semibold text-indigo-600 truncate" v-if="item.palletWidth > 0 && item.palletLength > 0">
+                {{ item.palletWidth }}×{{ item.palletLength }} ({{ item.palletWidth * item.palletLength }} PL)
+              </div>
             </div>
             <div class="w-full h-full flex items-center justify-center overflow-hidden" v-else-if="item.elementType === 'text'">
               {{ item.maLocal }}
@@ -151,14 +250,22 @@
               class="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize bg-indigo-500 rounded-tl-full opacity-50 group-hover:opacity-100"
               @mousedown.stop="startResize(item, $event)"
             ></div>
-            
-            <!-- Tooltip info -->
-            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 bg-gray-900 text-white text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 pointer-events-none z-20 shadow-lg text-center transition-opacity" v-if="!item.elementType || item.elementType === 'local'">
-              <p class="font-bold">{{ item.maLocal }}</p>
-              <p v-if="item.hang">Dãy hàng: {{ item.hang }}</p>
-              <p v-if="item.cot">STT Dãy Hàng: {{ item.cot }}</p>
-              <p v-if="item.ghiChu" class="mt-1 border-t border-gray-700 pt-1">{{ item.ghiChu }}</p>
+          </div>
+
+          <!-- Tooltip info thẳng (không xoay theo hình) -->
+          <div
+            v-if="hoveredItem && !activeItem"
+            class="absolute w-56 bg-gray-900 text-white text-xs rounded-lg py-1.5 px-2.5 pointer-events-none z-50 shadow-lg text-center"
+            :style="getFloatingTooltipStyle(hoveredItem)"
+          >
+            <p class="font-bold">{{ hoveredItem.maLocal }}</p>
+            <p v-if="hoveredItem.hang">Dãy hàng: {{ hoveredItem.hang }}</p>
+            <p v-if="hoveredItem.cot">STT Dãy Hàng: {{ hoveredItem.cot }}</p>
+            <div v-if="hoveredItem.palletWidth > 0 && hoveredItem.palletLength > 0" class="mt-1 border-t border-gray-700 pt-1 text-[11px] text-indigo-300">
+              <p>Pallet: Rộng {{ hoveredItem.palletWidth }} × Dài {{ hoveredItem.palletLength }}</p>
+              <p>T1: {{ calcPalletCapacity(hoveredItem.palletWidth, hoveredItem.palletLength, 1) }} PL | 2 tầng: {{ calcPalletCapacity(hoveredItem.palletWidth, hoveredItem.palletLength, 2) }} PL</p>
             </div>
+            <p v-if="hoveredItem.ghiChu" class="mt-1 border-t border-gray-700 pt-1">{{ hoveredItem.ghiChu }}</p>
           </div>
         </div>
       </div>
@@ -183,12 +290,93 @@ const layoutItems = ref([])
 const loading = ref(false)
 const creating = ref(false)
 
+const editingId = ref(null)
+const hoveredItem = ref(null)
+const saveMessage = ref('')
+
+const onHoverItem = (item) => {
+  const isLocal = (!item.elementType && !String(item.maLocal || '').startsWith('LINE_')) || item.elementType === 'local'
+  hoveredItem.value = isLocal ? item : null
+}
+
+const getFloatingTooltipStyle = (item) => {
+  if (!item) return {}
+  const centerX = (Number(item.positionX) || 0) + (Number(item.width) || 0) / 2
+  const posY = Number(item.positionY) || 0
+  const height = Number(item.height) || 0
+  const showBelow = posY < 160
+  return {
+    left: `${centerX}px`,
+    top: showBelow ? `${posY + height + 12}px` : `${posY - 12}px`,
+    transform: showBelow ? 'translate(-50%, 0)' : 'translate(-50%, -100%)'
+  }
+}
+let saveMessageTimer = null
+
+const showSaveFeedback = (msg) => {
+  saveMessage.value = msg
+  if (saveMessageTimer) clearTimeout(saveMessageTimer)
+  saveMessageTimer = setTimeout(() => {
+    saveMessage.value = ''
+  }, 2500)
+}
+
 const form = ref({
   maLocal: '',
   hang: '',
   cot: '',
+  palletWidth: 1,
+  palletLength: null,
   ghiChu: ''
 })
+
+const parsePositiveInt = (val) => {
+  const n = Number(val)
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : null
+}
+
+const calcPalletCapacity = (palletWidth, palletLength, blockStacking = 1) => {
+  const w = Number(palletWidth)
+  const l = Number(palletLength)
+  if (!Number.isFinite(w) || !Number.isFinite(l) || w <= 0 || l <= 0) return null
+  const h = Number(blockStacking) > 0 ? Number(blockStacking) : 1
+  const fullLayers = Math.floor(h)
+  const fracLayer = h - fullLayers
+  let total = 0
+  for (let k = 0; k < fullLayers; k++) {
+    total += w * Math.max(0, l - k)
+  }
+  if (fracLayer > 0) {
+    total += fracLayer * w * Math.max(0, l - fullLayers)
+  }
+  return Math.round(total * 10) / 10
+}
+
+const resetForm = () => {
+  editingId.value = null
+  form.value = {
+    maLocal: '',
+    hang: '',
+    cot: '',
+    palletWidth: 1,
+    palletLength: null,
+    ghiChu: ''
+  }
+}
+
+const selectLocalForEdit = (item) => {
+  const isLocal = (!item.elementType && !item.maLocal.startsWith('LINE_')) || item.elementType === 'local'
+  if (!isLocal) return
+  editingId.value = item.id
+  form.value = {
+    maLocal: item.maLocal || '',
+    hang: item.hang || '',
+    cot: item.cot || '',
+    palletWidth: item.palletWidth > 0 ? item.palletWidth : 1,
+    palletLength: item.palletLength > 0 ? item.palletLength : null,
+    ghiChu: item.ghiChu || ''
+  }
+}
 
 const boardRef = ref(null)
 const canvasRef = ref(null)
@@ -196,6 +384,7 @@ const canvasRef = ref(null)
 // --- DRAG & RESIZE STATE ---
 const activeItem = ref(null)
 const actionType = ref(null) // 'drag' or 'resize'
+const hasMoved = ref(false)
 const startMouseX = ref(0)
 const startMouseY = ref(0)
 const startItemX = ref(0)
@@ -213,6 +402,7 @@ const fetchKhohangs = async () => {
 }
 
 const fetchLayout = async () => {
+  resetForm()
   if (!selectedKhohangId.value) {
     layoutItems.value = []
     return
@@ -229,47 +419,79 @@ const fetchLayout = async () => {
   }
 }
 
-const createLocal = async () => {
+const submitLocalForm = async () => {
   if (!selectedKhohangId.value || !form.value.maLocal) return
-  
+
+  const palletWidth = parsePositiveInt(form.value.palletWidth)
+  const palletLength = parsePositiveInt(form.value.palletLength)
+  if (!palletWidth || !palletLength) {
+    alert('Vui lòng nhập đầy đủ Chiều rộng và Chiều dài pallet (số nguyên lớn hơn 0)')
+    return
+  }
+
   try {
     creating.value = true
-    
-    // Find the center of the current visible board area for initial placement
-    let initialX = 50
-    let initialY = 50
-    if (boardRef.value) {
-      initialX = boardRef.value.scrollLeft + 50
-      initialY = boardRef.value.scrollTop + 50
+
+    if (editingId.value) {
+      const idx = layoutItems.value.findIndex(i => i.id === editingId.value)
+      if (idx === -1) {
+        resetForm()
+        return
+      }
+      const existing = layoutItems.value[idx]
+      const payload = {
+        ...existing,
+        maLocal: form.value.maLocal.trim(),
+        hang: form.value.hang || '',
+        cot: form.value.cot || '',
+        palletWidth,
+        palletLength,
+        ghiChu: form.value.ghiChu || ''
+      }
+      await $fetch(`${apiBase}/Layoutkhos/${payload.id}`, {
+        method: 'PUT',
+        body: payload
+      })
+      layoutItems.value[idx] = payload
+      const savedName = payload.maLocal
+      resetForm()
+      showSaveFeedback(`Đã cập nhật vị trí ${savedName} thành công!`)
+    } else {
+      // Find the center of the current visible board area for initial placement
+      let initialX = 50
+      let initialY = 50
+      if (boardRef.value) {
+        initialX = boardRef.value.scrollLeft + 50
+        initialY = boardRef.value.scrollTop + 50
+      }
+
+      const payload = {
+        khohangId: selectedKhohangId.value,
+        maLocal: form.value.maLocal.trim(),
+        hang: form.value.hang || '',
+        cot: form.value.cot || '',
+        palletWidth,
+        palletLength,
+        ghiChu: form.value.ghiChu || '',
+        positionX: initialX,
+        positionY: initialY,
+        width: 120,
+        height: 60
+      }
+
+      const res = await $fetch(`${apiBase}/Layoutkhos`, {
+        method: 'POST',
+        body: payload
+      })
+
+      layoutItems.value.push(res)
+      const createdName = res.maLocal
+      resetForm()
+      showSaveFeedback(`Đã tạo vị trí ${createdName} thành công!`)
     }
-
-    const payload = {
-      khohangId: selectedKhohangId.value,
-      maLocal: form.value.maLocal,
-      hang: form.value.hang,
-      cot: form.value.cot,
-      ghiChu: form.value.ghiChu,
-      positionX: initialX,
-      positionY: initialY,
-      width: 120,
-      height: 60
-    }
-
-    const res = await $fetch(`${apiBase}/Layoutkhos`, {
-      method: 'POST',
-      body: payload
-    })
-
-    layoutItems.value.push(res)
-    
-    // Reset form
-    form.value.maLocal = ''
-    form.value.hang = ''
-    form.value.cot = ''
-    form.value.ghiChu = ''
   } catch (err) {
     console.error(err)
-    alert('Lỗi tạo local')
+    alert(editingId.value ? 'Lỗi cập nhật vị trí' : 'Lỗi tạo vị trí')
   } finally {
     creating.value = false
   }
@@ -356,6 +578,9 @@ const deleteLocal = async (id) => {
   try {
     await $fetch(`${apiBase}/Layoutkhos/${id}`, { method: 'DELETE' })
     layoutItems.value = layoutItems.value.filter(i => i.id !== id)
+    if (editingId.value === id) {
+      resetForm()
+    }
   } catch (err) {
     alert('Lỗi khi xóa local')
   }
@@ -366,6 +591,7 @@ const startDrag = async (item, e) => {
   if (e.button !== 0) return // Only left click
   activeItem.value = item
   actionType.value = 'drag'
+  hasMoved.value = false
   startMouseX.value = e.clientX
   startMouseY.value = e.clientY
   startItemX.value = item.positionX
@@ -377,6 +603,7 @@ const startResize = async (item, e) => {
   if (e.button !== 0) return
   activeItem.value = item
   actionType.value = 'resize'
+  hasMoved.value = false
   startMouseX.value = e.clientX
   startMouseY.value = e.clientY
   startItemW.value = item.width
@@ -387,6 +614,7 @@ const startRotate = async (item, e) => {
   if (e.button !== 0) return
   activeItem.value = item
   actionType.value = 'rotate'
+  hasMoved.value = false
   
   if (canvasRef.value) {
     const rect = canvasRef.value.getBoundingClientRect()
@@ -401,6 +629,9 @@ const onMouseMove = async (e) => {
   
   const dx = e.clientX - startMouseX.value
   const dy = e.clientY - startMouseY.value
+  if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+    hasMoved.value = true
+  }
 
   if (actionType.value === 'drag') {
     // Cập nhật vị trí tạm thời
@@ -448,8 +679,12 @@ const onMouseUp = async () => {
   if (!activeItem.value) return
   
   const itemToSave = activeItem.value
+  const shouldSave = hasMoved.value
   activeItem.value = null
   actionType.value = null
+  hasMoved.value = false
+
+  if (!shouldSave) return
   
   // Lưu tọa độ/kích thước mới lên server
   try {

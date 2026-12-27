@@ -33,4 +33,6 @@ public class Danhsachxetrongkho
     public int TrangThai { get; set; } = 0; 
     
     public string? LyDoHuy { get; set; }
+
+    public ICollection<TaiLieuDinhKem> TaiLieuDinhKems { get; set; } = new List<TaiLieuDinhKem>();
 }

@@ -815,6 +815,14 @@ namespace SaleManagerApi.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("ma_local");
 
+                    b.Property<int?>("PalletLength")
+                        .HasColumnType("integer")
+                        .HasColumnName("pallet_length");
+
+                    b.Property<int?>("PalletWidth")
+                        .HasColumnType("integer")
+                        .HasColumnName("pallet_width");
+
                     b.Property<double>("PositionX")
                         .HasColumnType("double precision")
                         .HasColumnName("position_x");
@@ -1291,6 +1299,80 @@ namespace SaleManagerApi.Migrations
                     b.ToTable("sanpham");
                 });
 
+            modelBuilder.Entity("SaleManagerApi.Models.TaiLieuDinhKem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("content_type");
+
+                    b.Property<Guid>("DanhsachxetrongkhoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("danhsachxetrongkho_id");
+
+                    b.Property<byte[]>("DuLieuFile")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("du_lieu_file");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("ghi_chu");
+
+                    b.Property<DateTime>("GioDinhKem")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("gio_dinh_kem");
+
+                    b.Property<long>("KichThuoc")
+                        .HasColumnType("bigint")
+                        .HasColumnName("kich_thuoc");
+
+                    b.Property<string>("LoaiChungTu")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("loai_chung_tu");
+
+                    b.Property<string>("LoaiNguoiDinhKem")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("loai_nguoi_dinh_kem");
+
+                    b.Property<string>("SoChungTu")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("so_chung_tu");
+
+                    b.Property<string>("TenFile")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("ten_file");
+
+                    b.Property<string>("UserDinhKem")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("user_dinh_kem");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DanhsachxetrongkhoId");
+
+                    b.HasIndex("LoaiNguoiDinhKem");
+
+                    b.HasIndex("SoChungTu");
+
+                    b.ToTable("tailieudinhkem");
+                });
+
             modelBuilder.Entity("SaleManagerApi.Models.Thenhathau", b =>
                 {
                     b.Property<string>("MaLx")
@@ -1437,6 +1519,20 @@ namespace SaleManagerApi.Migrations
 
                     b.Property<DateTime?>("HanSuDung")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("HoldAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("HoldBy")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("HoldNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsHold")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("KhohangId")
                         .HasColumnType("integer");
@@ -1731,6 +1827,17 @@ namespace SaleManagerApi.Migrations
                     b.Navigation("Khohang");
                 });
 
+            modelBuilder.Entity("SaleManagerApi.Models.TaiLieuDinhKem", b =>
+                {
+                    b.HasOne("SaleManagerApi.Models.Danhsachxetrongkho", "Danhsachxetrongkho")
+                        .WithMany("TaiLieuDinhKems")
+                        .HasForeignKey("DanhsachxetrongkhoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Danhsachxetrongkho");
+                });
+
             modelBuilder.Entity("SaleManagerApi.Models.TonKhoDauKy", b =>
                 {
                     b.HasOne("SaleManagerApi.Models.Khohang", "Khohang")
@@ -1756,6 +1863,11 @@ namespace SaleManagerApi.Migrations
             modelBuilder.Entity("SaleManagerApi.Models.DailyKiemtravesinhxe", b =>
                 {
                     b.Navigation("Details");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.Danhsachxetrongkho", b =>
+                {
+                    b.Navigation("TaiLieuDinhKems");
                 });
 
             modelBuilder.Entity("SaleManagerApi.Models.LenhDieuChuyenNoiBo", b =>

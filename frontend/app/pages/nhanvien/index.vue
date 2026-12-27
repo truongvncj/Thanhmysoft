@@ -86,6 +86,23 @@
                 <span class="truncate">Điều chuyển nội bộ</span>
               </button>
             </li>
+            <li v-if="isThuKho">
+              <button @click="activeMenu = 'holdunhold'" :class="[activeMenu === 'holdunhold' ? 'bg-amber-50 text-amber-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
+                <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'holdunhold' ? 'text-amber-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span class="truncate">Hold/ UnHold</span>
+              </button>
+            </li>
+            <li v-if="isThuKho">
+              <button @click="activeMenu = 'scanchungtu'" :class="[activeMenu === 'scanchungtu' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
+                <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'scanchungtu' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="truncate">Scan chứng từ</span>
+              </button>
+            </li>
             <li v-if="isThuKho" class="pt-4 mt-4 border-t border-slate-100">
               <button @click="activeMenu = 'baocao'" :class="[activeMenu === 'baocao' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
                 <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'baocao' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -118,6 +135,8 @@
           <button v-if="isThuKho" @click="activeMenu = 'nhaptrave'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'nhaptrave' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Nhập hàng trả về</button>
           <button v-if="isThuKho" @click="activeMenu = 'demkho'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'demkho' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Đếm kho</button>
           <button v-if="isThuKho" @click="activeMenu = 'dieuchuyen'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'dieuchuyen' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Điều chuyển nội bộ</button>
+          <button v-if="isThuKho" @click="activeMenu = 'holdunhold'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'holdunhold' ? 'text-amber-600 border-amber-600' : 'text-slate-500 border-transparent']">Hold/ UnHold</button>
+          <button v-if="isThuKho" @click="activeMenu = 'scanchungtu'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'scanchungtu' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Scan chứng từ</button>
           <button v-if="isThuKho" @click="activeMenu = 'baocao'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'baocao' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Báo cáo</button>
           
           <div v-if="isBaoVe" class="flex-shrink-0 px-3 py-1 mx-2 border-l border-slate-200 flex flex-col items-center justify-center">
@@ -439,6 +458,13 @@
                   </div>
                 </div>
                 <button @click="onDemKhoManualGo" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-sm font-bold shadow-sm transition-colors">Go</button>
+                <input
+                  v-model="demKhoProductFilter"
+                  type="text"
+                  placeholder="Lọc mã SP (tô xanh)..."
+                  class="px-3 py-1.5 border border-emerald-300 rounded-lg text-sm w-44 focus:ring-2 focus:ring-emerald-500 focus:outline-none uppercase font-medium bg-emerald-50/40"
+                  title="Nhập mã sản phẩm để tô xanh các vị trí có cùng mã sản phẩm và tính sức chứa còn lại theo Block Stacking"
+                >
                 <button @click="fetchLayout" class="text-sm bg-blue-50 text-blue-600 px-3 py-1.5 rounded-lg hover:bg-blue-100 font-semibold transition-colors">
                   Làm mới sơ đồ
                 </button>
@@ -469,11 +495,15 @@
                 v-for="item in layoutItems" 
                 :key="item.id"
                 @dblclick="onDemKhoLayoutElementDblClick(item)"
+                @mouseenter="onHoverDemKhoLayoutItem(item)"
+                @mouseleave="hoveredDemKhoLayoutItem = null"
                 :class="[
                   'absolute flex items-center justify-center select-none transition-shadow group',
                   (item.elementType === 'line' || item.maLocal.startsWith('LINE_')) ? 'bg-slate-800 shadow-sm border-0' : 
                   item.elementType === 'text' ? `bg-transparent text-slate-800 shadow-none border-0 ring-0 outline-none leading-none ${item.hang === 'bold' ? 'font-bold' : 'font-normal'}` : 
-                  'bg-white border-2 border-blue-500 shadow-md rounded hover:shadow-lg cursor-pointer'
+                  getLayoutLocationStats(item, activeDemKhoFilterProduct).hasSameProduct
+                    ? 'bg-emerald-100 border-2 border-emerald-500 shadow-md rounded hover:shadow-lg cursor-pointer'
+                    : 'bg-white border-2 border-blue-500 shadow-md rounded hover:shadow-lg cursor-pointer'
                 ]"
                 :style="{ 
                   left: item.positionX + 'px', 
@@ -488,21 +518,50 @@
                 }"
               >
                 <!-- Content -->
-                <div class="text-center w-full px-2 overflow-hidden" v-if="(!item.elementType && !item.maLocal.startsWith('LINE_')) || item.elementType === 'local'">
-                  <div class="font-bold text-slate-800 truncate" :title="item.maLocal">{{ item.maLocal }}</div>
-                  <div class="text-[10px] text-slate-500 truncate" v-if="item.hang || item.cot">H:{{item.hang}} - C:{{item.cot}}</div>
+                <div class="text-center w-full px-1.5 overflow-hidden" v-if="(!item.elementType && !item.maLocal.startsWith('LINE_')) || item.elementType === 'local'">
+                  <div class="font-bold truncate leading-tight" :class="getLayoutLocationStats(item, activeDemKhoFilterProduct).hasSameProduct ? 'text-emerald-900' : 'text-slate-800'" :title="item.maLocal">{{ item.maLocal }}</div>
+                  <div
+                    v-if="getLayoutLocationStats(item, activeDemKhoFilterProduct).isConfigured"
+                    class="text-[10px] font-bold truncate leading-tight mt-0.5"
+                    :class="getLayoutLocationStats(item, activeDemKhoFilterProduct).remaining <= 0 ? 'text-red-600' : (getLayoutLocationStats(item, activeDemKhoFilterProduct).hasSameProduct ? 'text-emerald-700' : 'text-indigo-700')"
+                  >
+                    {{ getLayoutLocationStats(item, activeDemKhoFilterProduct).capacity }}/{{ getLayoutLocationStats(item, activeDemKhoFilterProduct).used }}/{{ getLayoutLocationStats(item, activeDemKhoFilterProduct).remaining }}
+                  </div>
+                  <div v-else-if="getLayoutLocationStats(item, activeDemKhoFilterProduct).used > 0" class="text-[10px] font-semibold text-amber-700 truncate leading-tight mt-0.5">
+                    SD: {{ getLayoutLocationStats(item, activeDemKhoFilterProduct).used }} PL
+                  </div>
+                  <div class="text-[10px] text-slate-500 truncate leading-tight" v-else-if="item.hang || item.cot">H:{{item.hang}} - C:{{item.cot}}</div>
                 </div>
                 <div class="w-full h-full flex items-center justify-center overflow-hidden" v-else-if="item.elementType === 'text'">
                   {{ item.maLocal }}
                 </div>
+              </div>
 
-                <!-- Tooltip -->
-                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 bg-gray-900 text-white text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 pointer-events-none z-20 shadow-lg text-center transition-opacity" v-if="(!item.elementType && !item.maLocal.startsWith('LINE_')) || item.elementType === 'local'">
-                  <p class="font-bold">{{ item.maLocal }}</p>
-                  <p v-if="item.hang">Dãy hàng: {{ item.hang }}</p>
-                  <p v-if="item.cot">STT Dãy Hàng: {{ item.cot }}</p>
-                  <p v-if="item.ghiChu" class="mt-1 border-t border-gray-700 pt-1">{{ item.ghiChu }}</p>
+              <!-- Tooltip thẳng (không xoay theo hình) cho Đếm kho Sơ đồ -->
+              <div
+                v-if="hoveredDemKhoLayoutItem"
+                class="absolute w-60 bg-gray-900 text-white text-xs rounded-lg py-2 px-2.5 pointer-events-none z-50 shadow-xl text-left"
+                :style="getFloatingTooltipStyle(hoveredDemKhoLayoutItem)"
+              >
+                <p class="font-bold text-center text-sm">{{ hoveredDemKhoLayoutItem.maLocal }}</p>
+                <p v-if="hoveredDemKhoLayoutItem.hang || hoveredDemKhoLayoutItem.cot" class="text-center text-[11px] text-slate-300">Dãy: {{ hoveredDemKhoLayoutItem.hang || '-' }} | STT: {{ hoveredDemKhoLayoutItem.cot || '-' }}</p>
+                <div class="mt-1.5 pt-1.5 border-t border-gray-700 space-y-0.5 text-[11px]">
+                  <p v-if="hoveredDemKhoLayoutItem.palletWidth > 0 && hoveredDemKhoLayoutItem.palletLength > 0" class="text-indigo-300">
+                    Kích thước: R{{ hoveredDemKhoLayoutItem.palletWidth }} × D{{ hoveredDemKhoLayoutItem.palletLength }} (Cao: {{ getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).blockStacking }} tầng)
+                  </p>
+                  <p>Sức chứa pallet: <b class="text-white">{{ getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).isConfigured ? getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).capacity + ' PL' : 'Chưa cấu hình' }}</b></p>
+                  <p>Sử dụng hiện tại: <b class="text-amber-300">{{ getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).used }} PL</b></p>
+                  <p v-if="getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).isConfigured">
+                    Sức chứa còn lại: <b :class="getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).remaining > 0 ? 'text-emerald-400' : 'text-red-400'">{{ getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).remaining }} PL</b>
+                  </p>
                 </div>
+                <div v-if="getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).stockItems.length > 0" class="mt-1.5 pt-1.5 border-t border-gray-700 text-[10px] text-slate-300 space-y-0.5">
+                  <div class="font-semibold text-slate-200">Hàng đang có:</div>
+                  <div v-for="(st, sIdx) in getLayoutLocationStats(hoveredDemKhoLayoutItem, activeDemKhoFilterProduct).stockItems.slice(0, 4)" :key="sIdx" class="truncate">
+                    • {{ st.maHang }}: {{ st.chan }} chẵn{{ st.le > 0 ? ' / ' + st.le + ' lẻ' : '' }}
+                  </div>
+                </div>
+                <p v-if="hoveredDemKhoLayoutItem.ghiChu" class="mt-1 border-t border-gray-700 pt-1 text-[11px] text-slate-300">{{ hoveredDemKhoLayoutItem.ghiChu }}</p>
               </div>
             </div>
           </div>
@@ -602,15 +661,28 @@
           <div v-if="activeDieuChuyenTab === 'taolenh'" class="flex-1 overflow-y-auto">
             <!-- Chọn Vị trí đi -->
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-6">
-              <div class="flex items-end gap-4 mb-4">
+              <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-4">
                 <div class="flex-1">
                   <label class="block text-sm font-semibold text-slate-700 mb-2">Vị trí chuyển đi</label>
-                  <input v-model="dcnbViTriDiInput" type="text" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 uppercase font-medium text-slate-900" placeholder="VD: A12" @keyup.enter="fetchDcnbTonKhoList" />
+                  <div class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-900 min-h-[46px] flex items-center justify-between">
+                    <span :class="dcnbViTriDiInput ? 'text-blue-700 text-base' : 'text-slate-400 font-normal text-sm'">
+                      {{ dcnbViTriDiInput || 'Chưa chọn vị trí (chọn từ Danh sách hoặc Sơ đồ)' }}
+                    </span>
+                    <button v-if="dcnbViTriDiInput" type="button" @click="dcnbViTriDiInput = ''; dcnbViTriDi = ''; dcnbTonKhoList = []" class="text-slate-400 hover:text-red-500 p-1" title="Xóa chọn">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                  </div>
                 </div>
-                <button @click="openLayoutModalFor('dcnb_di')" :disabled="dcnbLoadingTonKho" class="px-6 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-lg shadow-sm disabled:opacity-50 transition-colors flex items-center justify-center gap-2 h-[46px]">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
-                  Chọn vị trí
-                </button>
+                <div class="flex gap-2">
+                  <button @click="openLocationListModalFor('dcnb_di')" :disabled="dcnbLoadingTonKho" class="px-5 py-2.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-lg shadow-sm disabled:opacity-50 transition-colors flex items-center justify-center gap-2 h-[46px]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                    Danh sách
+                  </button>
+                  <button @click="openLayoutModalFor('dcnb_di')" :disabled="dcnbLoadingTonKho" class="px-5 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-lg shadow-sm disabled:opacity-50 transition-colors flex items-center justify-center gap-2 h-[46px]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                    Sơ đồ kho
+                  </button>
+                </div>
               </div>
 
               <!-- Bảng tồn kho vị trí đi -->
@@ -660,15 +732,28 @@
 
             <!-- Vị trí đến & Danh sách lệnh -->
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <div class="flex items-end gap-4 mb-6">
+              <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-6">
                 <div class="flex-1">
                   <label class="block text-sm font-semibold text-slate-700 mb-2">Vị trí chuyển đến (Đích)</label>
-                  <input v-model="dcnbViTriDenInput" type="text" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 uppercase font-medium text-slate-900" placeholder="VD: B05" />
+                  <div class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-900 min-h-[46px] flex items-center justify-between">
+                    <span :class="dcnbViTriDenInput ? 'text-blue-700 text-base' : 'text-slate-400 font-normal text-sm'">
+                      {{ dcnbViTriDenInput || 'Chưa chọn vị trí (chọn từ Danh sách hoặc Sơ đồ)' }}
+                    </span>
+                    <button v-if="dcnbViTriDenInput" type="button" @click="dcnbViTriDenInput = ''" class="text-slate-400 hover:text-red-500 p-1" title="Xóa chọn">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                  </div>
                 </div>
-                <button @click="openLayoutModalFor('dcnb_den')" class="px-6 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[46px]">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
-                  Chọn vị trí
-                </button>
+                <div class="flex gap-2">
+                  <button @click="openLocationListModalFor('dcnb_den')" class="px-5 py-2.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[46px]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                    Danh sách
+                  </button>
+                  <button @click="openLayoutModalFor('dcnb_den')" class="px-5 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[46px]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                    Sơ đồ kho
+                  </button>
+                </div>
               </div>
 
               <h3 class="text-lg font-bold text-slate-800 mb-4">Chi tiết lệnh điều chuyển trong kho</h3>
@@ -786,6 +871,237 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div v-else-if="activeMenu === 'holdunhold'" class="bg-white rounded-xl shadow-sm border border-slate-200 h-full flex flex-col overflow-hidden">
+          <!-- Header -->
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                <svg class="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                Hold / UnHold hàng hóa trong kho
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Nháy đúp vào dòng sản phẩm tại vị trí bất kỳ để thực hiện Hold hoặc UnHold. Hàng đang Hold sẽ không tính vào tồn khả dụng khi xuất.
+              </p>
+            </div>
+            <button
+              type="button"
+              @click="refreshHoldUnHoldData"
+              :disabled="loadingLayout"
+              class="px-3.5 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-sm font-semibold flex items-center gap-1.5 border border-blue-200 transition-colors disabled:opacity-50"
+            >
+              <svg class="w-4 h-4" :class="{ 'animate-spin': loadingLayout }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Làm mới
+            </button>
+          </div>
+
+          <!-- Filter & Sort Bar -->
+          <div class="px-6 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="relative">
+                <input
+                  v-model="holdProductFilter"
+                  type="text"
+                  list="hold-product-code-options"
+                  placeholder="Lọc theo mã sản phẩm / tên SP / vị trí..."
+                  class="pl-9 pr-8 py-1.5 border border-slate-300 rounded-lg text-sm w-72 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
+                >
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <button
+                  v-if="holdProductFilter"
+                  type="button"
+                  @click="holdProductFilter = ''"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  title="Xóa bộ lọc"
+                >
+                  ✕
+                </button>
+                <datalist id="hold-product-code-options">
+                  <option v-for="p in productsList" :key="p.id || p.maSanPham" :value="p.maSanPham">
+                    {{ p.maSanPham }} - {{ p.tenSanPham }}
+                  </option>
+                </datalist>
+              </div>
+
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+                <button
+                  type="button"
+                  @click="holdStatusFilter = 'all'"
+                  :class="['px-2.5 py-1 rounded-md font-semibold transition-colors', holdStatusFilter === 'all' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-600 hover:text-slate-800']"
+                >
+                  Tất cả
+                </button>
+                <button
+                  type="button"
+                  @click="holdStatusFilter = 'hold'"
+                  :class="['px-2.5 py-1 rounded-md font-semibold transition-colors', holdStatusFilter === 'hold' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800']"
+                >
+                  Đang Hold ({{ holdTotalCount }})
+                </button>
+                <button
+                  type="button"
+                  @click="holdStatusFilter = 'normal'"
+                  :class="['px-2.5 py-1 rounded-md font-semibold transition-colors', holdStatusFilter === 'normal' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800']"
+                >
+                  Bình thường
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-slate-500 font-semibold">Sắp xếp:</span>
+              <button
+                type="button"
+                @click="holdSortMode = 'dod_vitri'"
+                :class="['px-3 py-1.5 rounded-lg font-semibold transition-colors', holdSortMode === 'dod_vitri' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200']"
+              >
+                DOD → Vị trí
+              </button>
+              <button
+                type="button"
+                @click="holdSortMode = 'vitri'"
+                :class="['px-3 py-1.5 rounded-lg font-semibold transition-colors', holdSortMode === 'vitri' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200']"
+              >
+                Theo Vị trí
+              </button>
+              <button
+                type="button"
+                @click="exportHoldUnHoldExcel"
+                :disabled="filteredHoldUnHoldRows.length === 0"
+                class="ml-1 px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-emerald-200 rounded-lg font-semibold flex items-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download Excel
+              </button>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="flex-1 overflow-auto relative">
+            <div v-if="loadingLayout" class="absolute inset-0 flex items-center justify-center bg-white/60 z-20">
+              <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-amber-600"></div>
+            </div>
+
+            <table class="w-full text-sm border-collapse">
+              <thead class="bg-slate-100 text-xs text-slate-600 uppercase sticky top-0 z-10 shadow-sm">
+                <tr>
+                  <th class="px-4 py-3 text-left font-bold border-b border-r border-slate-200 w-32">Vị trí</th>
+                  <th class="px-3 py-3 text-center font-bold border-b border-r border-slate-200 w-24">Sức chứa</th>
+                  <th class="px-3 py-3 text-center font-bold border-b border-r border-slate-200 w-28">Sử dụng hiện tại</th>
+                  <th class="px-3 py-3 text-center font-bold border-b border-r border-slate-200 w-28">Sức chứa còn lại</th>
+                  <th class="px-4 py-3 text-left font-bold border-b border-slate-200">Chi tiết các sản phẩm đang chứa (nháy đúp để Hold / UnHold)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr
+                  v-for="row in filteredHoldUnHoldRows"
+                  :key="row.key"
+                  @dblclick="onHoldLocationRowDblClick(row)"
+                  :class="[
+                    'transition-colors',
+                    row.hasHold ? 'bg-amber-50/40 hover:bg-amber-50/80' : 'bg-white hover:bg-blue-50/40'
+                  ]"
+                >
+                  <td class="px-4 py-3 border-r border-slate-200 align-top">
+                    <div class="font-black text-base text-slate-800">{{ row.maLocal }}</div>
+                    <div v-if="row.item && (row.item.hang || row.item.cot)" class="text-[11px] text-slate-500">
+                      Dãy: {{ row.item.hang || '-' }} • STT: {{ row.item.cot || '-' }}
+                    </div>
+                    <div v-if="row.item && row.item.palletWidth > 0 && row.item.palletLength > 0" class="text-[11px] font-semibold text-indigo-700 mt-0.5">
+                      R{{ row.item.palletWidth }} × D{{ row.item.palletLength }} ({{ row.stats.blockStacking }} tầng)
+                    </div>
+                  </td>
+                  <td class="px-3 py-3 text-center border-r border-slate-200 align-top font-bold text-slate-700">
+                    {{ row.stats.isConfigured ? row.stats.capacity + ' PL' : '-' }}
+                  </td>
+                  <td class="px-3 py-3 text-center border-r border-slate-200 align-top font-bold text-amber-700">
+                    {{ row.stats.used }} PL
+                  </td>
+                  <td class="px-3 py-3 text-center border-r border-slate-200 align-top font-black">
+                    <span
+                      v-if="row.stats.isConfigured"
+                      class="inline-block px-2 py-0.5 rounded-full text-xs"
+                      :class="row.stats.remaining > 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-red-100 text-red-700 border border-red-300'"
+                    >
+                      {{ row.stats.remaining > 0 ? row.stats.remaining + ' PL' : 'Đầy (0)' }}
+                    </span>
+                    <span v-else class="text-slate-400 text-xs font-normal">-</span>
+                  </td>
+                  <td class="px-4 py-2.5 align-top">
+                    <div class="space-y-1.5">
+                      <div
+                        v-for="st in row.sortedStockItems"
+                        :key="st.id"
+                        @dblclick.stop="openHoldUnHoldModal(st)"
+                        title="Nháy đúp để mở màn hình Hold / UnHold"
+                        class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs cursor-pointer select-none transition-all hover:shadow-sm"
+                        :class="st.isHold
+                          ? 'bg-amber-100/90 border-amber-400 text-amber-950 hover:bg-amber-200/80'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300'"
+                      >
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span
+                            v-if="st.isHold"
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-red-600 text-white shrink-0 uppercase tracking-wide"
+                          >
+                            HOLD
+                          </span>
+                          <span
+                            v-else
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0"
+                          >
+                            Bình thường
+                          </span>
+                          <span class="font-bold shrink-0 text-blue-700">{{ st.maHang }}</span>
+                          <span class="truncate font-medium">{{ st.tenSanPham }}</span>
+                          <span v-if="st.isHold && st.holdNote" class="text-[11px] text-amber-800 italic truncate max-w-[180px]" :title="st.holdNote">
+                            ({{ st.holdNote }})
+                          </span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="font-bold text-slate-900">
+                            Tổng: {{ (st.tong || 0).toLocaleString('vi-VN') }}
+                            <span class="text-slate-600 font-semibold">({{ st.chan }} chẵn<span v-if="st.le > 0"> / {{ st.le }} lẻ</span>)</span>
+                          </span>
+                          <span v-if="st.ngaySanXuat" class="text-[11px] text-slate-500">NSX: {{ formatDate(st.ngaySanXuat) }}</span>
+                          <span v-if="st.hanSuDung" class="text-[11px] text-slate-500">HSD: {{ formatDate(st.hanSuDung) }}</span>
+                          <span
+                            v-if="st.dodLabel"
+                            class="px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap"
+                            :style="{ backgroundColor: st.dodBgColor || '#E2E8F0', color: st.dodTextColor || '#1E293B' }"
+                          >
+                            {{ st.dodLabel }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="filteredHoldUnHoldRows.length === 0">
+                  <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                    Không có sản phẩm tồn kho phù hợp bộ lọc
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div v-else-if="activeMenu === 'scanchungtu'" class="bg-white rounded-xl shadow-sm border border-slate-200 h-full flex flex-col overflow-hidden">
+          <ScanChungTu
+            :khohang-id="khohangInfo?.id"
+            :khohang-name="khohangInfo?.name"
+            :nhanvien-info="nhanvienInfo"
+          />
         </div>
 
         <div v-else-if="activeMenu === 'baocao'" class="bg-white rounded-xl shadow-sm border border-slate-200 h-full flex flex-col overflow-hidden">
@@ -941,6 +1257,7 @@
                       <th class="py-2.5 px-3 font-bold border border-black text-center">TỔNG</th>
                       <th class="py-2.5 px-3 font-bold border border-black text-center">GHI CHÚ</th>
                       <th class="py-2.5 px-3 font-bold border border-black text-center">TRẠNG THÁI D.O.D</th>
+                      <th class="py-2.5 px-3 font-bold border border-black text-center">TRẠNG THÁI HOLD</th>
                       <th class="py-2.5 px-3 font-bold border border-black text-center">NGÀY SẢN XUẤT</th>
                       <th class="py-2.5 px-3 font-bold border border-black text-center">Shelf life (ngày)</th>
                       <th class="py-2.5 px-3 font-bold border border-black text-center">DÃY HÀNG</th>
@@ -949,13 +1266,13 @@
                   </thead>
                   <tbody>
                     <tr v-if="baocaoTonKhoLoading" class="bg-white">
-                      <td colspan="15" class="py-8 text-center text-slate-500 border border-black">Đang tải dữ liệu...</td>
+                      <td colspan="16" class="py-8 text-center text-slate-500 border border-black">Đang tải dữ liệu...</td>
                     </tr>
                     <tr v-else-if="filteredBaocaoTonKhoData.length === 0" class="bg-white">
-                      <td colspan="15" class="py-8 text-center text-slate-500 border border-black">Không có dữ liệu tồn kho</td>
+                      <td colspan="16" class="py-8 text-center text-slate-500 border border-black">Không có dữ liệu tồn kho</td>
                     </tr>
                     <template v-else>
-                      <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" class="bg-white hover:bg-blue-50/40 transition-colors">
+                      <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" :class="item.isHold ? 'bg-amber-50 hover:bg-amber-100/70 transition-colors' : 'bg-white hover:bg-blue-50/40 transition-colors'">
                         <td class="py-1.5 px-3 border border-black font-bold text-black">{{ item.viTri }}</td>
                         <td class="py-1.5 px-3 border border-black font-bold text-black text-right">{{ item.maHang }}</td>
                         <td class="py-1.5 px-3 border border-black min-w-[220px] text-black" :title="item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''">{{ item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || '' }}</td>
@@ -967,6 +1284,9 @@
                         <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.tong !== null && item.tong !== 0 ? item.tong.toLocaleString('vi-VN') : '' }}</td>
                         <td class="py-1.5 px-3 border border-black text-black min-w-[100px]">
                           <div>{{ item.ghiChu || '' }}</div>
+                          <div v-if="item.isHold && item.holdNote" class="text-[11px] text-amber-800 font-semibold mt-0.5">
+                            [Hold] {{ item.holdNote }}
+                          </div>
                           <div v-if="item.dodMarked || item.dodDeXuat" class="text-[11px] text-blue-700 font-semibold mt-0.5">
                             <span v-if="item.dodMarked">[Nhãn: {{ item.dodNhan || item.dodLevel }}] </span>
                             <span v-if="item.dodDeXuat">{{ item.dodDeXuat }}</span>
@@ -978,6 +1298,10 @@
                           :title="item.dodDeXuat ? `Đề xuất: ${item.dodDeXuat} (${item.dodTrangThaiXuLy || ''})` : ''"
                         >
                           {{ item.trangThaiDOD || 'Normal / Bình thường' }}
+                        </td>
+                        <td class="py-1.5 px-3 border border-black text-center font-bold" :title="item.isHold && item.holdNote ? `Lý do: ${item.holdNote}` : ''">
+                          <span v-if="item.isHold" class="inline-block px-2 py-0.5 rounded bg-red-600 text-white text-xs font-black">Hold</span>
+                          <span v-else class="text-emerald-700 text-xs font-semibold">UnHold</span>
                         </td>
                         <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
                         <td class="py-1.5 px-3 border border-black text-right text-black">{{ getProductShelfLife(item) }}</td>
@@ -1021,17 +1345,18 @@
                           <th class="py-2 px-3 font-bold border border-black text-center">Định lượng</th>
                           <th class="py-2 px-3 font-bold border border-black text-center">Tổng</th>
                           <th class="py-2 px-3 font-bold border border-black text-center">GHI CHÚ</th>
+                          <th class="py-2 px-3 font-bold border border-black text-center">Trạng thái Hold</th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr v-if="baocaoTonKhoLoading" class="bg-white">
-                          <td colspan="8" class="py-8 text-center text-slate-500 border border-black">Đang tải dữ liệu...</td>
+                          <td colspan="9" class="py-8 text-center text-slate-500 border border-black">Đang tải dữ liệu...</td>
                         </tr>
                         <tr v-else-if="filteredBaocaoTonKhoData.length === 0" class="bg-white">
-                          <td colspan="8" class="py-8 text-center text-slate-500 border border-black">Không có dữ liệu tồn kho</td>
+                          <td colspan="9" class="py-8 text-center text-slate-500 border border-black">Không có dữ liệu tồn kho</td>
                         </tr>
                         <template v-else>
-                          <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" class="bg-white hover:bg-emerald-50/40 transition-colors">
+                          <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" :class="item.isHold ? 'bg-amber-50 hover:bg-amber-100/70 transition-colors' : 'bg-white hover:bg-emerald-50/40 transition-colors'">
                             <td class="py-1.5 px-3 border border-black text-black">{{ item.viTri }}</td>
                             <td class="py-1.5 px-3 border border-black font-bold text-black text-right">{{ item.maHang }}</td>
                             <td class="py-1.5 px-3 border border-black min-w-[220px] text-black" :title="item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''">{{ item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || '' }}</td>
@@ -1039,7 +1364,11 @@
                             <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe.toLocaleString('vi-VN') : '' }}</td>
                             <td class="py-1.5 px-3 border border-black text-right text-black">{{ item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong.toLocaleString('vi-VN') : '' }}</td>
                             <td class="py-1.5 px-3 border border-black text-right font-medium text-black">{{ item.tong !== null && item.tong !== 0 ? item.tong.toLocaleString('vi-VN') : '-' }}</td>
-                            <td class="py-1.5 px-3 border border-black text-black min-w-[100px]">{{ item.ghiChu || '' }}</td>
+                            <td class="py-1.5 px-3 border border-black text-black min-w-[100px]">{{ item.ghiChu || (item.isHold ? item.holdNote : '') || '' }}</td>
+                            <td class="py-1.5 px-3 border border-black text-center font-bold">
+                              <span v-if="item.isHold" class="inline-block px-2 py-0.5 rounded bg-red-600 text-white text-xs font-black">Hold</span>
+                              <span v-else class="text-emerald-700 text-xs font-semibold">UnHold</span>
+                            </td>
                           </tr>
                         </template>
                       </tbody>
@@ -1084,6 +1413,7 @@
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">TỔNG</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">GHI CHÚ</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">TRẠNG THÁI D.O.D</th>
+                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-center">TRẠNG THÁI HOLD</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">NGÀY SẢN XUẤT</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">Shelf life (ngày)</th>
                     <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">DÃY HÀNG</th>
@@ -1092,13 +1422,13 @@
                 </thead>
                 <tbody>
                   <tr v-if="baocaoTonKhoLoading" class="bg-white">
-                    <td colspan="15" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
+                    <td colspan="16" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
                   </tr>
                   <tr v-else-if="filteredBaocaoTonKhoData.length === 0" class="bg-white">
-                    <td colspan="15" class="py-8 text-center text-slate-500">Không có dữ liệu tồn kho</td>
+                    <td colspan="16" class="py-8 text-center text-slate-500">Không có dữ liệu tồn kho</td>
                   </tr>
                   <template v-else>
-                    <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" class="border-b border-slate-100 hover:bg-blue-50/50 transition-colors">
+                    <tr v-for="item in filteredBaocaoTonKhoData" :key="item.id" :class="item.isHold ? 'border-b border-slate-100 bg-amber-50 hover:bg-amber-100/70 transition-colors' : 'border-b border-slate-100 hover:bg-blue-50/50 transition-colors'">
                       <td class="py-2 px-4 border-r border-slate-100">{{ item.viTri }}</td>
                       <td class="py-2 px-4 border-r border-slate-100 font-semibold">{{ item.maHang }}</td>
                       <td class="py-2 px-4 border-r border-slate-100 min-w-[200px] truncate max-w-xs" :title="item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || ''">{{ item.tenSanPham || productsList.find(p => p.maSanPham === item.maHang)?.tenSanPham || '' }}</td>
@@ -1108,8 +1438,12 @@
                       <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe.toLocaleString('vi-VN') : '' }}</td>
                       <td class="py-2 px-4 border-r border-slate-100 text-right">{{ item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '' }}</td>
                       <td class="py-2 px-4 border-r border-slate-100 text-right font-bold text-slate-900">{{ item.tong !== null && item.tong !== 0 ? item.tong.toLocaleString('vi-VN') : '' }}</td>
-                      <td class="py-2 px-4 border-r border-slate-100">{{ item.ghiChu || '' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100">{{ item.ghiChu || (item.isHold ? item.holdNote : '') || '' }}</td>
                       <td class="py-2 pr-4 border-r border-slate-100 font-bold text-left" :style="{ ...getDodCellStyle(item), paddingLeft: '2ch' }">{{ item.trangThaiDOD || 'Normal / Bình thường' }}</td>
+                      <td class="py-2 px-4 border-r border-slate-100 text-center">
+                        <span v-if="item.isHold" class="inline-block px-2 py-0.5 rounded bg-red-600 text-white text-xs font-black">Hold</span>
+                        <span v-else class="text-emerald-700 text-xs font-semibold">UnHold</span>
+                      </td>
                       <td class="py-2 px-4 border-r border-slate-100 text-slate-600">{{ item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
                       <td class="py-2 px-4 border-r border-slate-100 text-right text-slate-600">{{ getProductShelfLife(item) }}</td>
                       <td class="py-2 px-4 border-r border-slate-100 text-slate-600">{{ parseViTri(item.viTri).day }}</td>
@@ -1123,75 +1457,7 @@
 
           <!-- Báo Cáo Nhập Xuất View -->
           <div v-else-if="activeReport === 'nhapxuat'" class="flex flex-col h-full overflow-hidden">
-            <div class="px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div class="flex items-center gap-4">
-                <button @click="closeReport" class="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-200 rounded-full transition-colors" title="Quay lại danh mục báo cáo">
-                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                </button>
-                <div>
-                  <h2 class="text-xl font-bold text-slate-800">Báo cáo nhập xuất</h2>
-                  <p class="text-sm text-slate-500 mt-1">
-                    Danh sách nhập/xuất kho theo ngày
-                    <span class="font-bold text-emerald-600 ml-2" v-if="khohangInfo">Mã Kho: {{ khohangInfo.name }}</span>
-                  </p>
-                </div>
-              </div>
-              
-              <div class="flex items-center gap-3">
-                <input type="date" v-model="nhapxuatDate" @change="fetchBaocaoNhapXuat" class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <button @click="exportBaocaoNhapXuatExcel" :disabled="baocaoNhapXuatData.length === 0" class="px-4 py-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors border border-emerald-200 rounded-lg shadow-sm flex items-center gap-2 font-medium">
-                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                  Kết xuất Excel
-                </button>
-              </div>
-            </div>
-            
-            <div class="flex-1 overflow-auto custom-scrollbar p-0">
-              <table class="w-full text-left border-collapse text-sm whitespace-nowrap">
-                <thead class="bg-slate-100 sticky top-0 z-10 shadow-sm">
-                  <tr>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">THỜI GIAN</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">LOẠI</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">MÃ HÀNG</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">TÊN SẢN PHẨM</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">NSX</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">HSD</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">VỊ TRÍ</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SỐ LƯỢNG</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-center">ĐVT</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SL CHẴN</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200 text-right">SL LẺ</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">SỐ XE</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-r border-slate-200">CHỨNG TỪ</th>
-                    <th class="py-3 px-4 font-semibold text-slate-700 border-b border-slate-200">NGƯỜI THAO TÁC</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
-                  <tr v-if="baocaoNhapXuatLoading" class="bg-white">
-                    <td colspan="14" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
-                  </tr>
-                  <tr v-else-if="baocaoNhapXuatData.length === 0" class="bg-white">
-                    <td colspan="14" class="py-8 text-center text-slate-500">Không có dữ liệu phát sinh trong ngày này.</td>
-                  </tr>
-                  <tr v-for="item in baocaoNhapXuatData" :key="item.id" class="hover:bg-blue-50/50 transition-colors">
-                    <td class="py-3 px-4 border-r border-slate-100">{{ formatDate(item.thoiGian, true) }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 font-bold" :class="item.loaiPhatSinh === 'Nhập' ? 'text-blue-600' : 'text-red-600'">{{ item.loaiPhatSinh }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100">{{ item.maSanPham }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 whitespace-normal min-w-[200px]">{{ item.tenSanPham }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-slate-600">{{ item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-slate-600">{{ item.hanSuDung ? new Date(item.hanSuDung).toLocaleDateString('vi-VN') : '' }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 font-medium">{{ item.viTri }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-right font-bold text-slate-800">{{ getPhatSinhSoLuong(item).toLocaleString('vi-VN') }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-center text-xs font-medium text-slate-600">{{ getPhatSinhDonViTinh(item) }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-right">{{ getPhatSinhChanLe(item).chan }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-right">{{ getPhatSinhChanLe(item).le }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100">{{ item.sothe }}</td>
-                    <td class="py-3 px-4 border-r border-slate-100 text-xs">{{ item.soSTO || item.soShipment || '-' }}</td>
-                    <td class="py-3 px-4">{{ item.tenNhanVien || item.user }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <NhapXuatReport :default-khohang-id="khohangInfo?.id" @close="closeReport" />
           </div>
 
           <!-- Báo Cáo Đếm Kho View -->
@@ -2130,29 +2396,25 @@
             
             <div class="p-6 flex flex-col gap-4">
               <div class="flex flex-col md:flex-row gap-4 items-end relative z-20">
-                <div class="w-full md:w-1/2 relative">
+                <div class="w-full md:w-1/2">
                   <label class="block text-sm font-semibold text-slate-700 mb-2">Vị trí</label>
-                  <input :value="nhapKhoViTriSearchQuery"
-                         @input="onNhapKhoViTriInput"
-                         @focus="onNhapKhoViTriFocus"
-                         @blur="handleNhapKhoViTriBlur"
-                         @keydown.down.prevent="onNhapKhoViTriArrowDown"
-                         @keydown.up.prevent="onNhapKhoViTriArrowUp"
-                         @keydown.enter="onNhapKhoViTriEnter"
-                         type="text" placeholder="Nhập mã vị trí..." class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 focus:border-blue-500 focus:ring-blue-500 outline-none font-bold shadow-sm" autocomplete="off" />
-                  
-                  <!-- Dropdown Vị trí -->
-                  <div v-if="showNhapKhoViTriDropdown && filteredNhapKhoViTri.length > 0" ref="nhapKhoViTriDropdownList" class="absolute z-50 w-full left-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
-                    <ul class="py-1 text-sm text-slate-700">
-                      <li v-for="(vt, index) in filteredNhapKhoViTri" :key="vt.maLocal" @mousedown.prevent="selectNhapKhoViTri(vt.maLocal)" :class="['px-4 py-2.5 cursor-pointer flex justify-between items-center transition-colors', selectedNhapKhoViTriIndex === index ? 'bg-blue-100' : 'hover:bg-blue-50']">
-                        <span class="font-bold text-blue-700">{{ vt.maLocal }}</span>
-                        <span class="text-xs text-slate-500 truncate ml-2">{{ vt.ghiChu || (vt.hang ? `H:${vt.hang} - C:${vt.cot}` : '') }}</span>
-                      </li>
-                    </ul>
+                  <div class="flex gap-2">
+                    <div class="flex-1 border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 text-slate-800 font-bold min-h-[42px] flex items-center justify-between">
+                      <span :class="selectedNhapKhoViTri ? 'text-blue-700' : 'text-slate-400 font-normal text-sm'">
+                        {{ selectedNhapKhoViTri || 'Chưa chọn vị trí...' }}
+                      </span>
+                      <button v-if="selectedNhapKhoViTri" type="button" @click="selectedNhapKhoViTri = ''; nhapKhoViTriSearchQuery = ''" class="text-slate-400 hover:text-red-500 p-0.5" title="Xóa chọn">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                      </button>
+                    </div>
+                    <button @click="openLocationListModalFor('nhapkho')" type="button" class="px-4 py-2 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-1.5 h-[42px] shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                      Danh sách
+                    </button>
                   </div>
                 </div>
                 <div class="w-full md:w-1/2">
-                  <button @click="openLayoutModalFor('nhapkho')" class="w-full px-4 py-2 bg-blue-100 text-blue-700 hover:bg-blue-200 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[42px]">
+                  <button @click="openLayoutModalFor('nhapkho')" type="button" class="w-full px-4 py-2 bg-blue-100 text-blue-700 hover:bg-blue-200 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[42px]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
                     Mở sơ đồ kho để chọn vị trí
                   </button>
@@ -2252,18 +2514,36 @@
     <!-- Modal Layout dành cho Nhập Kho -->
     <div v-if="showNhapKhoLayoutModal" class="fixed inset-0 z-[70] flex items-center justify-center bg-black bg-opacity-70">
       <div class="bg-white rounded-xl w-[95vw] h-[95vh] shadow-2xl flex flex-col overflow-hidden relative">
-        <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
-          <h3 class="text-xl font-bold text-slate-800">Chọn vị trí từ Sơ đồ kho</h3>
-          <button @click="showNhapKhoLayoutModal = false" class="text-slate-400 hover:text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-full p-1.5 transition-colors">
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
+        <div class="px-6 py-3.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50">
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-xl font-bold text-slate-800">Chọn vị trí từ Sơ đồ kho</h3>
+            <div v-if="activeLayoutModalProduct" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold">
+              <span>SP: <b>{{ activeLayoutModalProduct.maSanPham }}</b> - {{ activeLayoutModalProduct.tenSanPham }}</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">
+                Block Stacking: {{ activeLayoutModalProduct.blockStacking || 1 }} tầng
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="hidden md:flex items-center gap-3 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded bg-emerald-100 border-2 border-emerald-500 inline-block"></span>
+                Cùng mã SP
+              </span>
+              <span class="text-slate-400">|</span>
+              <span>Chỉ số: <b>Sức chứa / Đang dùng / Còn lại</b> (PL)</span>
+            </div>
+            <button @click="showNhapKhoLayoutModal = false" class="text-slate-400 hover:text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-full p-1.5 transition-colors">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
         </div>
         
         <div class="flex-1 bg-slate-200 relative overflow-hidden flex flex-col">
           <!-- Layout container -->
           <div 
             ref="layoutContainer"
-            class="flex-1 w-full h-full relative overflow-auto"
+            class="flex-1 w-full h-full relative overflow-auto pb-24"
             :class="isDraggingLayout ? 'cursor-grabbing' : 'cursor-grab'"
             @mousedown="onLayoutMouseDown"
             @mousemove="onLayoutMouseMove"
@@ -2274,12 +2554,19 @@
               <div 
                 v-for="item in layoutItems" 
                 :key="item.id"
+                @click="selectLayoutViTriPreview(item)"
                 @dblclick.prevent="onNhapKhoLayoutElementDblClick(item)"
+                @mouseenter="onHoverLayoutModalItem(item)"
+                @mouseleave="hoveredLayoutModalItem = null"
                 :class="[
                   'absolute flex items-center justify-center select-none transition-shadow group',
                   (item.elementType === 'line' || item.maLocal.startsWith('LINE_')) ? 'bg-slate-800 shadow-sm border-0' : 
                   item.elementType === 'text' ? `bg-transparent text-slate-800 shadow-none border-0 ring-0 outline-none leading-none ${item.hang === 'bold' ? 'font-bold' : 'font-normal'}` : 
-                  selectedLayoutViTri === item.maLocal ? 'bg-blue-100 border-4 border-blue-600 shadow-xl z-10' : 'bg-white border-2 border-slate-400 hover:border-blue-400 cursor-pointer shadow-md rounded hover:shadow-lg'
+                  selectedLayoutViTri === item.maLocal
+                    ? (getLayoutLocationStats(item, activeLayoutModalProduct).hasSameProduct ? 'bg-emerald-200 border-4 border-blue-600 shadow-xl z-10 cursor-pointer' : 'bg-blue-100 border-4 border-blue-600 shadow-xl z-10 cursor-pointer')
+                    : getLayoutLocationStats(item, activeLayoutModalProduct).hasSameProduct
+                      ? 'bg-emerald-100 border-2 border-emerald-500 hover:border-emerald-700 cursor-pointer shadow-md rounded hover:shadow-lg'
+                      : 'bg-white border-2 border-slate-400 hover:border-blue-400 cursor-pointer shadow-md rounded hover:shadow-lg'
                 ]"
                 :style="{ 
                   left: item.positionX + 'px', 
@@ -2294,12 +2581,57 @@
                 }"
               >
                 <!-- Content -->
-                <div class="text-center w-full px-2 overflow-hidden" v-if="(!item.elementType && !item.maLocal.startsWith('LINE_')) || item.elementType === 'local'">
-                  <div class="font-bold truncate" :class="selectedLayoutViTri === item.maLocal ? 'text-blue-800' : 'text-slate-800'" :title="item.maLocal">{{ item.maLocal }}</div>
-                  <div class="text-[10px] truncate" :class="selectedLayoutViTri === item.maLocal ? 'text-blue-600' : 'text-slate-500'" v-if="item.hang || item.cot">H:{{item.hang}} - C:{{item.cot}}</div>
+                <div class="text-center w-full px-1.5 overflow-hidden" v-if="(!item.elementType && !item.maLocal.startsWith('LINE_')) || item.elementType === 'local'">
+                  <div class="font-bold truncate leading-tight" :class="selectedLayoutViTri === item.maLocal ? 'text-blue-800' : (getLayoutLocationStats(item, activeLayoutModalProduct).hasSameProduct ? 'text-emerald-900' : 'text-slate-800')" :title="item.maLocal">{{ item.maLocal }}</div>
+                  <div
+                    v-if="getLayoutLocationStats(item, activeLayoutModalProduct).isConfigured"
+                    class="text-[10px] font-bold truncate leading-tight mt-0.5"
+                    :class="getLayoutLocationStats(item, activeLayoutModalProduct).remaining <= 0 ? 'text-red-600' : (getLayoutLocationStats(item, activeLayoutModalProduct).hasSameProduct ? 'text-emerald-700' : 'text-indigo-700')"
+                  >
+                    {{ getLayoutLocationStats(item, activeLayoutModalProduct).capacity }}/{{ getLayoutLocationStats(item, activeLayoutModalProduct).used }}/{{ getLayoutLocationStats(item, activeLayoutModalProduct).remaining }}
+                  </div>
+                  <div v-else-if="getLayoutLocationStats(item, activeLayoutModalProduct).used > 0" class="text-[10px] font-semibold text-amber-700 truncate leading-tight mt-0.5">
+                    SD: {{ getLayoutLocationStats(item, activeLayoutModalProduct).used }} PL
+                  </div>
+                  <div class="text-[10px] truncate leading-tight" :class="selectedLayoutViTri === item.maLocal ? 'text-blue-600' : 'text-slate-500'" v-else-if="item.hang || item.cot">H:{{item.hang}} - C:{{item.cot}}</div>
                 </div>
                 <div class="w-full h-full flex items-center justify-center overflow-hidden" v-else-if="item.elementType === 'text'">
                   {{ item.maLocal }}
+                </div>
+
+                <!-- Badge số pallet còn lại khi cùng mã sản phẩm -->
+                <div
+                  v-if="((!item.elementType && !item.maLocal.startsWith('LINE_')) || item.elementType === 'local') && getLayoutLocationStats(item, activeLayoutModalProduct).hasSameProduct && getLayoutLocationStats(item, activeLayoutModalProduct).isConfigured"
+                  class="absolute -top-2.5 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-black shadow-md pointer-events-none z-20"
+                  :class="getLayoutLocationStats(item, activeLayoutModalProduct).remaining > 0 ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'"
+                >
+                  {{ getLayoutLocationStats(item, activeLayoutModalProduct).remaining > 0 ? '+' + getLayoutLocationStats(item, activeLayoutModalProduct).remaining : 'Đầy' }}
+                </div>
+              </div>
+
+              <!-- Hover Tooltip thẳng (không xoay theo hình) cho Modal Chọn vị trí -->
+              <div
+                v-if="hoveredLayoutModalItem"
+                class="absolute w-64 bg-gray-900 text-white text-xs rounded-lg py-2 px-3 pointer-events-none z-50 shadow-xl text-left"
+                :style="getFloatingTooltipStyle(hoveredLayoutModalItem)"
+              >
+                <p class="font-bold text-center text-sm">{{ hoveredLayoutModalItem.maLocal }}</p>
+                <p v-if="hoveredLayoutModalItem.hang || hoveredLayoutModalItem.cot" class="text-center text-[11px] text-slate-300">Dãy: {{ hoveredLayoutModalItem.hang || '-' }} | STT: {{ hoveredLayoutModalItem.cot || '-' }}</p>
+                <div class="mt-1.5 pt-1.5 border-t border-gray-700 space-y-0.5 text-[11px]">
+                  <p v-if="hoveredLayoutModalItem.palletWidth > 0 && hoveredLayoutModalItem.palletLength > 0" class="text-indigo-300">
+                    Kích thước: R{{ hoveredLayoutModalItem.palletWidth }} × D{{ hoveredLayoutModalItem.palletLength }} (Cao: {{ getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).blockStacking }} tầng)
+                  </p>
+                  <p>Sức chứa pallet: <b class="text-white">{{ getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).isConfigured ? getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).capacity + ' PL' : 'Chưa cấu hình' }}</b></p>
+                  <p>Sử dụng hiện tại: <b class="text-amber-300">{{ getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).used }} PL</b></p>
+                  <p v-if="getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).isConfigured">
+                    Sức chứa còn lại: <b :class="getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).remaining > 0 ? 'text-emerald-400' : 'text-red-400'">{{ getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).remaining }} PL</b>
+                  </p>
+                </div>
+                <div v-if="getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).stockItems.length > 0" class="mt-1.5 pt-1.5 border-t border-gray-700 text-[10px] text-slate-300 space-y-0.5">
+                  <div class="font-semibold text-slate-200">Hàng đang có:</div>
+                  <div v-for="(st, sIdx) in getLayoutLocationStats(hoveredLayoutModalItem, activeLayoutModalProduct).stockItems.slice(0, 4)" :key="sIdx" class="truncate">
+                    • {{ st.maHang }}: {{ st.chan }} chẵn{{ st.le > 0 ? ' / ' + st.le + ' lẻ' : '' }}
+                  </div>
                 </div>
               </div>
             </div>
@@ -2307,10 +2639,24 @@
           
           <!-- Panel Nhập liệu dưới cùng -->
           <div class="absolute bottom-0 left-0 w-full bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] p-4 z-20 flex flex-col md:flex-row items-center justify-between gap-4">
-             <div class="flex items-center gap-4">
+             <div class="flex flex-wrap items-center gap-4">
                <div class="text-slate-700">
                  <span class="block text-xs font-semibold text-slate-500 uppercase">Vị trí đang chọn</span>
                  <span class="text-2xl font-black text-blue-700">{{ selectedLayoutViTri || 'Chưa chọn' }}</span>
+               </div>
+               <div v-if="selectedLayoutViTriStats" class="flex flex-wrap items-center gap-2 text-xs">
+                 <div class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200">
+                   <span class="text-slate-500 block">Sức chứa pallet</span>
+                   <span class="font-bold text-slate-800 text-sm">{{ selectedLayoutViTriStats.isConfigured ? selectedLayoutViTriStats.capacity + ' PL' : 'Chưa cài đặt' }}</span>
+                 </div>
+                 <div class="px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200">
+                   <span class="text-amber-700 block">Sử dụng hiện tại</span>
+                   <span class="font-bold text-amber-800 text-sm">{{ selectedLayoutViTriStats.used }} PL</span>
+                 </div>
+                 <div class="px-3 py-1.5 rounded-lg border" :class="!selectedLayoutViTriStats.isConfigured ? 'bg-slate-50 border-slate-200' : (selectedLayoutViTriStats.remaining > 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200')">
+                   <span class="block" :class="!selectedLayoutViTriStats.isConfigured ? 'text-slate-500' : (selectedLayoutViTriStats.remaining > 0 ? 'text-emerald-700' : 'text-red-700')">Sức chứa còn lại</span>
+                   <span class="font-bold text-sm" :class="!selectedLayoutViTriStats.isConfigured ? 'text-slate-500' : (selectedLayoutViTriStats.remaining > 0 ? 'text-emerald-800' : 'text-red-700')">{{ selectedLayoutViTriStats.isConfigured ? selectedLayoutViTriStats.remaining + ' PL' : '-' }}</span>
+                 </div>
                </div>
              </div>
              
@@ -2325,7 +2671,338 @@
       </div>
     </div>
 
+    <!-- Modal Danh sách Vị trí kho -->
+    <div v-if="showLocationListModal" class="fixed inset-0 z-[70] flex items-center justify-center bg-black bg-opacity-70 p-3 sm:p-6">
+      <div class="bg-white rounded-xl w-full max-w-6xl h-[90vh] shadow-2xl flex flex-col overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50">
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-xl font-bold text-slate-800">Danh sách vị trí kho</h3>
+            <div v-if="activeLayoutModalProduct" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold">
+              <span>SP: <b>{{ activeLayoutModalProduct.maSanPham }}</b> - {{ activeLayoutModalProduct.tenSanPham }}</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">
+                Block Stacking: {{ activeLayoutModalProduct.blockStacking || 1 }} tầng
+              </span>
+            </div>
+          </div>
+          <button @click="showLocationListModal = false" class="text-slate-400 hover:text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-full p-1.5 transition-colors">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <!-- Filter & Sort Bar -->
+        <div class="px-6 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              v-model="locationListSearch"
+              type="text"
+              placeholder="Tìm vị trí hoặc mã/tên sản phẩm..."
+              class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm w-64 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            >
+            <label v-if="activeLayoutModalProduct" class="inline-flex items-center gap-2 text-sm text-emerald-800 font-medium cursor-pointer select-none bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+              <input type="checkbox" v-model="locationListOnlySameProduct" class="rounded text-emerald-600 focus:ring-emerald-500">
+              Chỉ hiện vị trí cùng sản phẩm
+            </label>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-500 font-semibold">Sắp xếp:</span>
+            <button
+              type="button"
+              @click="locationListSortMode = 'smart'"
+              :class="['px-3 py-1.5 rounded-lg font-semibold transition-colors', locationListSortMode === 'smart' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200']"
+            >
+              Cùng SP → DOD → Vị trí
+            </button>
+            <button
+              type="button"
+              @click="locationListSortMode = 'vitri'"
+              :class="['px-3 py-1.5 rounded-lg font-semibold transition-colors', locationListSortMode === 'vitri' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200']"
+            >
+              Chỉ theo Vị trí
+            </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="flex-1 overflow-auto relative">
+          <div v-if="loadingLayout" class="absolute inset-0 flex items-center justify-center bg-white/60 z-20">
+            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+          </div>
+
+          <table class="w-full text-sm border-collapse">
+            <thead class="bg-slate-100 text-xs text-slate-600 uppercase sticky top-0 z-10 shadow-sm">
+              <tr>
+                <th class="px-4 py-3 text-left font-bold border-b border-r border-slate-200 w-32">Vị trí</th>
+                <th class="px-3 py-3 text-center font-bold border-b border-r border-slate-200 w-24">Sức chứa</th>
+                <th class="px-3 py-3 text-center font-bold border-b border-r border-slate-200 w-28">Sử dụng hiện tại</th>
+                <th class="px-3 py-3 text-center font-bold border-b border-r border-slate-200 w-28">Sức chứa còn lại</th>
+                <th class="px-4 py-3 text-left font-bold border-b border-r border-slate-200">Chi tiết các sản phẩm đang chứa (sắp xếp theo DOD)</th>
+                <th class="px-3 py-3 text-center font-bold border-b border-slate-200 w-24">Chọn</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr
+                v-for="row in filteredLocationListRows"
+                :key="row.item.id"
+                @click="applySelectedLocation(row.item.maLocal)"
+                :class="[
+                  'cursor-pointer transition-colors',
+                  row.stats.hasSameProduct ? 'bg-emerald-50 hover:bg-emerald-100/90' : 'bg-white hover:bg-blue-50/60'
+                ]"
+              >
+                <td class="px-4 py-3 border-r border-slate-200 align-top" :class="row.stats.hasSameProduct ? 'bg-emerald-100/80' : ''">
+                  <div class="font-black text-base" :class="row.stats.hasSameProduct ? 'text-emerald-900' : 'text-slate-800'">{{ row.item.maLocal }}</div>
+                  <div v-if="row.item.hang || row.item.cot" class="text-[11px] text-slate-500">Dãy: {{ row.item.hang || '-' }} • STT: {{ row.item.cot || '-' }}</div>
+                  <div v-if="row.item.palletWidth > 0 && row.item.palletLength > 0" class="text-[11px] font-semibold text-indigo-700 mt-0.5">
+                    R{{ row.item.palletWidth }} × D{{ row.item.palletLength }} ({{ row.stats.blockStacking }} tầng)
+                  </div>
+                </td>
+                <td class="px-3 py-3 text-center border-r border-slate-200 align-top font-bold text-slate-700">
+                  {{ row.stats.isConfigured ? row.stats.capacity + ' PL' : '-' }}
+                </td>
+                <td class="px-3 py-3 text-center border-r border-slate-200 align-top font-bold text-amber-700">
+                  {{ row.stats.used }} PL
+                </td>
+                <td class="px-3 py-3 text-center border-r border-slate-200 align-top font-black">
+                  <span
+                    v-if="row.stats.isConfigured"
+                    class="inline-block px-2 py-0.5 rounded-full text-xs"
+                    :class="row.stats.remaining > 0 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-red-100 text-red-700 border border-red-300'"
+                  >
+                    {{ row.stats.remaining > 0 ? row.stats.remaining + ' PL' : 'Đầy (0)' }}
+                  </span>
+                  <span v-else class="text-slate-400 text-xs font-normal">Chưa cài đặt</span>
+                </td>
+                <td class="px-4 py-2.5 border-r border-slate-200 align-top">
+                  <div v-if="row.sortedStockItems.length === 0" class="text-xs text-slate-400 italic">Trống</div>
+                  <div v-else class="space-y-1.5">
+                    <div
+                      v-for="(st, sIdx) in row.sortedStockItems"
+                      :key="sIdx"
+                      class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs"
+                      :class="st.isSameProduct ? 'bg-emerald-100 border-emerald-400 text-emerald-950 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700'"
+                    >
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span v-if="st.isHold" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-red-600 text-white shrink-0">HOLD</span>
+                        <span class="font-bold shrink-0" :class="st.isSameProduct ? 'text-emerald-900' : 'text-blue-700'">{{ st.maHang }}</span>
+                        <span class="truncate">{{ st.tenSanPham }}</span>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-bold text-slate-800">{{ st.chan }} chẵn<span v-if="st.le > 0"> / {{ st.le }} lẻ</span></span>
+                        <span v-if="st.hanSuDung" class="text-[11px] text-slate-500">HSD: {{ formatDate(st.hanSuDung) }}</span>
+                        <span
+                          v-if="st.dodLabel"
+                          class="px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap"
+                          :style="{ backgroundColor: st.dodBgColor || '#E2E8F0', color: st.dodTextColor || '#1E293B' }"
+                        >
+                          {{ st.dodLabel }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-3 py-3 text-center align-top">
+                  <button
+                    type="button"
+                    @click.stop="applySelectedLocation(row.item.maLocal)"
+                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm transition-colors"
+                  >
+                    Chọn
+                  </button>
+                </td>
+              </tr>
+              <tr v-if="filteredLocationListRows.length === 0">
+                <td colspan="6" class="px-6 py-10 text-center text-slate-400">Không tìm thấy vị trí phù hợp</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     
+    <!-- Modal Hold / UnHold -->
+    <div v-if="showHoldUnHoldModal && selectedHoldItem" class="fixed inset-0 z-[75] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden border border-slate-200">
+        <!-- Modal Header -->
+        <div
+          class="px-6 py-4 border-b flex items-center justify-between"
+          :class="selectedHoldItem.isHold ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-xl flex items-center justify-center"
+              :class="selectedHoldItem.isHold ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'"
+            >
+              <svg v-if="selectedHoldItem.isHold" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+              </svg>
+              <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">
+                {{ selectedHoldItem.isHold ? 'UnHold sản phẩm' : 'Hold sản phẩm' }}
+              </h3>
+              <p class="text-xs text-slate-600">
+                Vị trí: <b class="text-slate-900">{{ selectedHoldItem.viTri }}</b> •
+                Trạng thái hiện tại:
+                <span v-if="selectedHoldItem.isHold" class="font-bold text-red-600">Đang Hold</span>
+                <span v-else class="font-bold text-emerald-700">Bình thường</span>
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            @click="closeHoldUnHoldModal"
+            class="text-slate-400 hover:text-slate-600 bg-white/80 hover:bg-white rounded-full p-1.5 transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-6 space-y-5">
+          <!-- Product Info -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <span class="text-slate-500 block">Mã sản phẩm</span>
+              <span class="font-bold text-blue-700 text-sm">{{ selectedHoldItem.maHang }}</span>
+            </div>
+            <div class="col-span-2">
+              <span class="text-slate-500 block">Tên sản phẩm</span>
+              <span class="font-semibold text-slate-800 text-sm">{{ selectedHoldItem.tenSanPham }}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block">NSX / HSD</span>
+              <span class="font-semibold text-slate-700">
+                {{ selectedHoldItem.ngaySanXuat ? formatDate(selectedHoldItem.ngaySanXuat) : '-' }} /
+                {{ selectedHoldItem.hanSuDung ? formatDate(selectedHoldItem.hanSuDung) : '-' }}
+              </span>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Định lượng (CS/PL)</span>
+              <span class="font-bold text-slate-800">{{ holdModalDinhLuong || 0 }}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Trạng thái DOD</span>
+              <span
+                v-if="selectedHoldItem.dodLabel"
+                class="inline-block mt-0.5 px-2 py-0.5 rounded text-[11px] font-bold"
+                :style="{ backgroundColor: selectedHoldItem.dodBgColor || '#E2E8F0', color: selectedHoldItem.dodTextColor || '#1E293B' }"
+              >
+                {{ selectedHoldItem.dodLabel }}
+              </span>
+              <span v-else class="text-slate-500">-</span>
+            </div>
+          </div>
+
+          <!-- Quantity Input & Chẵn/Lẻ Conversion Table -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-sm border-collapse">
+              <thead class="bg-slate-100 text-xs text-slate-600 uppercase">
+                <tr>
+                  <th class="px-4 py-2.5 text-center font-bold border-b border-r border-slate-200">
+                    {{ selectedHoldItem.isHold ? 'SL đang Hold' : 'Tồn hiện tại' }}
+                  </th>
+                  <th class="px-4 py-2.5 text-center font-bold border-b border-r border-slate-200 w-44">
+                    {{ selectedHoldItem.isHold ? 'SL UnHold' : 'SL Hold' }}
+                  </th>
+                  <th class="px-4 py-2.5 text-center font-bold border-b border-r border-slate-200">Số chẵn</th>
+                  <th class="px-4 py-2.5 text-center font-bold border-b border-slate-200">Số lẻ</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white">
+                <tr>
+                  <td class="px-4 py-3 text-center border-r border-slate-200">
+                    <div class="font-black text-base text-slate-800">{{ (selectedHoldItem.tong || 0).toLocaleString('vi-VN') }}</div>
+                    <div class="text-[11px] text-slate-500">{{ selectedHoldItem.chan || 0 }} chẵn / {{ selectedHoldItem.le || 0 }} lẻ</div>
+                  </td>
+                  <td class="px-4 py-3 text-center border-r border-slate-200">
+                    <div class="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        v-model.number="holdModalSoLuong"
+                        min="1"
+                        :max="selectedHoldItem.tong || 0"
+                        class="w-full text-center border border-slate-300 rounded-lg py-1.5 px-2 font-bold text-slate-900 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
+                        placeholder="Nhập SL..."
+                      />
+                      <button
+                        type="button"
+                        @click="holdModalSoLuong = selectedHoldItem.tong || 0"
+                        class="px-2 py-1.5 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg shrink-0"
+                        title="Chọn toàn bộ số lượng"
+                      >
+                        Hết
+                      </button>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-center border-r border-slate-200">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-black text-base">
+                      {{ holdModalSplit.chan }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-center">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-black text-base">
+                      {{ holdModalSplit.le }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Optional Note -->
+          <div v-if="!selectedHoldItem.isHold">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú / Lý do Hold (không bắt buộc)</label>
+            <input
+              v-model="holdModalNote"
+              type="text"
+              placeholder="Ví dụ: Chờ kiểm tra chất lượng, giữ cho đơn đặc biệt..."
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none"
+            />
+          </div>
+          <div v-else-if="selectedHoldItem.holdNote || selectedHoldItem.holdBy" class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-900">
+            <span v-if="selectedHoldItem.holdNote"><b>Lý do Hold:</b> {{ selectedHoldItem.holdNote }}</span>
+            <span v-if="selectedHoldItem.holdBy" class="ml-3"><b>Người Hold:</b> {{ selectedHoldItem.holdBy }}</span>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+          <button
+            type="button"
+            @click="closeHoldUnHoldModal"
+            :disabled="holdModalSubmitting"
+            class="px-5 py-2 bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-lg font-semibold text-sm transition-colors"
+          >
+            Đóng
+          </button>
+          <button
+            v-if="selectedHoldItem.isHold"
+            type="button"
+            @click="submitUnHoldAction"
+            :disabled="holdModalSubmitting || !holdModalSoLuong || holdModalSoLuong <= 0 || holdModalSoLuong > (selectedHoldItem.tong || 0)"
+            class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-sm shadow-sm transition-colors disabled:opacity-50 flex items-center gap-2"
+          >
+            <span>{{ holdModalSubmitting ? 'Đang xử lý...' : 'UnHold' }}</span>
+          </button>
+          <button
+            v-else
+            type="button"
+            @click="submitHoldAction"
+            :disabled="holdModalSubmitting || !holdModalSoLuong || holdModalSoLuong <= 0 || holdModalSoLuong > (selectedHoldItem.tong || 0)"
+            class="px-6 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-sm shadow-sm transition-colors disabled:opacity-50 flex items-center gap-2"
+          >
+            <span>{{ holdModalSubmitting ? 'Đang xử lý...' : 'Hold' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <GuardAuditModal 
       :show="showAuditModal" 
       :xe="selectedAuditXe" 
@@ -2627,6 +3304,193 @@ const khohangInfo = ref(null)
 const vehicles = ref([])
 const loading = ref(true)
 const layoutItems = ref([])
+const layoutTonKhoData = ref([])
+const demKhoProductFilter = ref('')
+const hoveredLayoutModalItem = ref(null)
+const hoveredDemKhoLayoutItem = ref(null)
+
+const isLayoutLocalItem = (item) => {
+  return Boolean(item && ((!item.elementType && !String(item.maLocal || '').startsWith('LINE_')) || item.elementType === 'local'))
+}
+
+const onHoverLayoutModalItem = (item) => {
+  hoveredLayoutModalItem.value = isLayoutLocalItem(item) ? item : null
+}
+
+const onHoverDemKhoLayoutItem = (item) => {
+  hoveredDemKhoLayoutItem.value = isLayoutLocalItem(item) ? item : null
+}
+
+const getFloatingTooltipStyle = (item) => {
+  if (!item) return {}
+  const centerX = (Number(item.positionX) || 0) + (Number(item.width) || 0) / 2
+  const posY = Number(item.positionY) || 0
+  const height = Number(item.height) || 0
+  const showBelow = posY < 180
+  return {
+    left: `${centerX}px`,
+    top: showBelow ? `${posY + height + 12}px` : `${posY - 12}px`,
+    transform: showBelow ? 'translate(-50%, 0)' : 'translate(-50%, -100%)'
+  }
+}
+
+const calcPalletCapacity = (palletWidth, palletLength, blockStacking = 1) => {
+  const w = Number(palletWidth)
+  const l = Number(palletLength)
+  if (!Number.isFinite(w) || !Number.isFinite(l) || w <= 0 || l <= 0) return null
+  const h = Number(blockStacking) > 0 ? Number(blockStacking) : 1
+  const fullLayers = Math.floor(h)
+  const fracLayer = h - fullLayers
+  let total = 0
+  for (let k = 0; k < fullLayers; k++) {
+    total += w * Math.max(0, l - k)
+  }
+  if (fracLayer > 0) {
+    total += fracLayer * w * Math.max(0, l - fullLayers)
+  }
+  return Math.round(total * 10) / 10
+}
+
+const productsByCodeMap = computed(() => {
+  const map = new Map()
+  for (const p of productsList.value || []) {
+    if (p.maSanPham) {
+      map.set(String(p.maSanPham).trim().toUpperCase(), p)
+    }
+  }
+  return map
+})
+
+const layoutStockByViTri = computed(() => {
+  const map = new Map()
+  for (const tk of layoutTonKhoData.value || []) {
+    const key = (tk.viTri || '').trim().toUpperCase()
+    if (!key) continue
+    if (!map.has(key)) {
+      map.set(key, { usedPallets: 0, items: [], productCodes: new Set() })
+    }
+    const entry = map.get(key)
+    const chan = Number(tk.soLuongPalletChan) || 0
+    const le = Number(tk.soThungLe) || 0
+    entry.usedPallets += chan + (le > 0 ? 1 : 0)
+    const maHang = (tk.maHang || '').trim().toUpperCase()
+    if (maHang) entry.productCodes.add(maHang)
+    entry.items.push({
+      id: tk.id,
+      viTri: tk.viTri || '',
+      maHang: tk.maHang || '',
+      tenSanPham: tk.tenSanPham || '',
+      chan,
+      le,
+      dinhLuong: Number(tk.dinhLuong) || 0,
+      tong: Number(tk.tong) || ((chan * (Number(tk.dinhLuong) || 0)) + le),
+      ngaySanXuat: tk.ngaySanXuat || null,
+      hanSuDung: tk.hanSuDung || null,
+      loaiHang: tk.loaiHang || 'Thành phẩm',
+      isHold: Boolean(tk.isHold),
+      holdAt: tk.holdAt || null,
+      holdBy: tk.holdBy || null,
+      holdNote: tk.holdNote || null,
+      ghiChu: tk.ghiChu || null,
+      dodLevel: tk.dodLevel || null,
+      dodBgColor: tk.dodBgColor || null,
+      dodTextColor: tk.dodTextColor || null,
+      dodLabel: tk.dodNhan || tk.trangThaiDOD || tk.dodLevel || ''
+    })
+  }
+  return map
+})
+
+const getDodSortRank = (dodLevel) => {
+  switch (String(dodLevel || '').toUpperCase()) {
+    case 'WRITE_OFF': return 1
+    case 'DISPOSAL': return 2
+    case 'CLEARANCE': return 3
+    case 'FOCUS': return 4
+    case 'NORMAL': return 5
+    default: return 6
+  }
+}
+
+const compareByDodAndHsd = (a, b) => {
+  const rankDiff = getDodSortRank(a.dodLevel) - getDodSortRank(b.dodLevel)
+  if (rankDiff !== 0) return rankDiff
+  const tA = a.hanSuDung ? new Date(a.hanSuDung).getTime() : Number.MAX_SAFE_INTEGER
+  const tB = b.hanSuDung ? new Date(b.hanSuDung).getTime() : Number.MAX_SAFE_INTEGER
+  return tA - tB
+}
+
+const activeLayoutModalProduct = computed(() => {
+  if (layoutModalTarget.value === 'nhapkho') {
+    return selectedProductForNhapKho.value || null
+  }
+  if (layoutModalTarget.value === 'dcnb_den' && dcnbDraftItems.value.length > 0) {
+    const firstCode = (dcnbDraftItems.value[0]?.maHang || '').trim().toUpperCase()
+    return firstCode ? (productsByCodeMap.value.get(firstCode) || { maSanPham: dcnbDraftItems.value[0].maHang, tenSanPham: dcnbDraftItems.value[0].tenSanPham, blockStacking: 1 }) : null
+  }
+  return null
+})
+
+const activeDemKhoFilterProduct = computed(() => {
+  const code = demKhoProductFilter.value.trim().toUpperCase()
+  if (!code) return null
+  return productsByCodeMap.value.get(code) || { maSanPham: code, blockStacking: 1 }
+})
+
+const getLayoutLocationStats = (item, targetProduct = null) => {
+  const key = (item?.maLocal || '').trim().toUpperCase()
+  const stock = layoutStockByViTri.value.get(key)
+  const used = stock ? stock.usedPallets : 0
+  const targetCode = targetProduct?.maSanPham ? String(targetProduct.maSanPham).trim().toUpperCase() : ''
+  const hasSameProduct = Boolean(targetCode && stock?.productCodes?.has(targetCode))
+
+  let blockStacking = 1
+  if (targetProduct && Number(targetProduct.blockStacking) > 0) {
+    blockStacking = Number(targetProduct.blockStacking)
+  } else if (stock && stock.items.length > 0) {
+    for (const st of stock.items) {
+      const prod = productsByCodeMap.value.get(String(st.maHang || '').trim().toUpperCase())
+      if (prod && Number(prod.blockStacking) > 0) {
+        blockStacking = Number(prod.blockStacking)
+        break
+      }
+    }
+  }
+
+  const capacity = calcPalletCapacity(item?.palletWidth, item?.palletLength, blockStacking)
+  const isConfigured = capacity !== null
+  const remaining = isConfigured ? Math.max(0, Math.round((capacity - used) * 10) / 10) : null
+
+  return {
+    capacity,
+    used,
+    remaining,
+    hasSameProduct,
+    blockStacking,
+    stockItems: stock ? stock.items : [],
+    isConfigured
+  }
+}
+
+const selectedLayoutViTriStats = computed(() => {
+  if (!selectedLayoutViTri.value) return null
+  const item = layoutItems.value.find(i => i.maLocal === selectedLayoutViTri.value)
+  if (!item) return null
+  return getLayoutLocationStats(item, activeLayoutModalProduct.value)
+})
+
+const fetchLayoutTonKho = async () => {
+  if (!khohangInfo.value?.id) return
+  try {
+    if (productsList.value.length === 0) {
+      await fetchProducts()
+    }
+    const res = await $fetch(`${apiBase}/TonKhoHienTais/ByKhohang/${khohangInfo.value.id}`)
+    layoutTonKhoData.value = res || []
+  } catch (err) {
+    console.error('Lỗi khi tải tồn kho cho sơ đồ layout:', err)
+  }
+}
 
 // Layout panning state
 const layoutContainer = ref(null)
@@ -2755,6 +3619,7 @@ const nhapHangVehicles = computed(() => {
   return vehicles.value.filter(v =>
     v.trangThai === 1 && (
       hasChungTuType(v, 'Nhập hàng')
+      || hasChungTuType(v, 'Nhập trung chuyển')
       || !!v.hasPhieuNhapHang
       || ((!v.chungTus || v.chungTus.length === 0) && (v.lyDoVaoKho || '').toLowerCase().includes('nhập'))
     )
@@ -2765,6 +3630,8 @@ const xuatHangVehicles = computed(() => {
   return vehicles.value.filter(v =>
     v.trangThai === 1 && (
       hasChungTuType(v, 'Xuất hàng')
+      || hasChungTuType(v, 'Xuất khách hàng')
+      || hasChungTuType(v, 'Xuất trung chuyển')
       || !!v.hasPhieuXuatHang
       || ((!v.chungTus || v.chungTus.length === 0) && (v.lyDoVaoKho || '').toLowerCase().includes('xuất'))
     )
@@ -4056,6 +4923,10 @@ const exportDemKhoExcel = () => {
 
 // Layout Nhập kho state
 const showNhapKhoLayoutModal = ref(false)
+const showLocationListModal = ref(false)
+const locationListSearch = ref('')
+const locationListOnlySameProduct = ref(false)
+const locationListSortMode = ref('smart') // 'smart' (Cùng SP -> DOD -> Vị trí) | 'vitri'
 const selectedLayoutViTri = ref('')
 const layoutModalTarget = ref('nhapkho')
 const nhapKhoQuantity = ref(0)
@@ -4064,9 +4935,92 @@ const nhapKhoHanSuDung = ref('')
 
 const openLayoutModalFor = async (target) => {
   layoutModalTarget.value = target
-  if (layoutItems.value.length === 0) fetchLayout()
+  hoveredLayoutModalItem.value = null
   showNhapKhoLayoutModal.value = true
   selectedLayoutViTri.value = ''
+  await fetchLayout()
+}
+
+const openLocationListModalFor = async (target) => {
+  layoutModalTarget.value = target
+  locationListSearch.value = ''
+  locationListOnlySameProduct.value = false
+  locationListSortMode.value = 'smart'
+  showLocationListModal.value = true
+  await fetchLayout()
+}
+
+const applySelectedLocation = (maLocal) => {
+  if (!maLocal) return
+  if (layoutModalTarget.value === 'nhapkho') {
+    selectedNhapKhoViTri.value = maLocal
+    nhapKhoViTriSearchQuery.value = maLocal
+  } else if (layoutModalTarget.value === 'dcnb_di') {
+    dcnbViTriDiInput.value = maLocal
+    fetchDcnbTonKhoList()
+  } else if (layoutModalTarget.value === 'dcnb_den') {
+    dcnbViTriDenInput.value = maLocal
+  }
+  showNhapKhoLayoutModal.value = false
+  showLocationListModal.value = false
+}
+
+const filteredLocationListRows = computed(() => {
+  const targetProd = activeLayoutModalProduct.value
+  const targetCode = targetProd?.maSanPham ? String(targetProd.maSanPham).trim().toUpperCase() : ''
+  const q = locationListSearch.value.trim().toLowerCase()
+
+  const rows = (layoutItems.value || [])
+    .filter(item => isLayoutLocalItem(item))
+    .map(item => {
+      const stats = getLayoutLocationStats(item, targetProd)
+      const sortedStockItems = [...stats.stockItems]
+        .map(st => ({
+          ...st,
+          isSameProduct: Boolean(targetCode && String(st.maHang || '').trim().toUpperCase() === targetCode)
+        }))
+        .sort((a, b) => {
+          if (a.isSameProduct !== b.isSameProduct) return a.isSameProduct ? -1 : 1
+          return compareByDodAndHsd(a, b)
+        })
+      const dodSourceItems = stats.hasSameProduct
+        ? sortedStockItems.filter(st => st.isSameProduct)
+        : sortedStockItems
+      const topDodRank = dodSourceItems.length > 0 ? getDodSortRank(dodSourceItems[0].dodLevel) : 99
+      const topHsd = dodSourceItems.length > 0 && dodSourceItems[0].hanSuDung
+        ? new Date(dodSourceItems[0].hanSuDung).getTime()
+        : Number.MAX_SAFE_INTEGER
+      return { item, stats, sortedStockItems, topDodRank, topHsd }
+    })
+    .filter(row => {
+      if (locationListOnlySameProduct.value && !row.stats.hasSameProduct) return false
+      if (!q) return true
+      if (String(row.item.maLocal || '').toLowerCase().includes(q)) return true
+      if (String(row.item.ghiChu || '').toLowerCase().includes(q)) return true
+      return row.sortedStockItems.some(st =>
+        String(st.maHang || '').toLowerCase().includes(q) ||
+        String(st.tenSanPham || '').toLowerCase().includes(q)
+      )
+    })
+
+  rows.sort((a, b) => {
+    if (locationListSortMode.value === 'smart') {
+      if (a.stats.hasSameProduct !== b.stats.hasSameProduct) {
+        return a.stats.hasSameProduct ? -1 : 1
+      }
+      if (a.topDodRank !== b.topDodRank) return a.topDodRank - b.topDodRank
+      if (a.topHsd !== b.topHsd) return a.topHsd - b.topHsd
+    }
+    return String(a.item.maLocal || '').localeCompare(String(b.item.maLocal || ''), undefined, { numeric: true, sensitivity: 'base' })
+  })
+
+  return rows
+})
+
+const selectLayoutViTriPreview = (item) => {
+  if (item.elementType !== 'line' && !item.maLocal.startsWith('LINE_') && item.elementType !== 'text') {
+    selectedLayoutViTri.value = item.maLocal
+  }
 }
 
 const confirmNhapKhoLayoutSelection = async () => {
@@ -4074,17 +5028,7 @@ const confirmNhapKhoLayoutSelection = async () => {
     alert('Vui lòng chọn vị trí')
     return
   }
-  
-  if (layoutModalTarget.value === 'nhapkho') {
-    selectedNhapKhoViTri.value = selectedLayoutViTri.value
-    nhapKhoViTriSearchQuery.value = selectedLayoutViTri.value
-  } else if (layoutModalTarget.value === 'dcnb_di') {
-    dcnbViTriDiInput.value = selectedLayoutViTri.value
-    fetchDcnbTonKhoList()
-  } else if (layoutModalTarget.value === 'dcnb_den') {
-    dcnbViTriDenInput.value = selectedLayoutViTri.value
-  }
-  showNhapKhoLayoutModal.value = false
+  applySelectedLocation(selectedLayoutViTri.value)
 }
 
 const onNhapKhoLayoutElementDblClick = async (item) => {
@@ -4441,10 +5385,22 @@ const rejectXuatKho = async () => {
 const submitFinalXuatKho = async () => {
   const docs = Object.keys(draftLoadTickets.value)
   const payload = []
+  const docTypeMap = {}
+  const groupedChungTus = groupChungTus(selectedXuatKhoXe.value?.chungTus)
+  Object.entries(groupedChungTus).forEach(([type, list]) => {
+    list.forEach(d => {
+      if (type.toLowerCase().includes('xuất')) {
+        docTypeMap[d] = type
+      }
+    })
+  })
   
   docs.forEach(doc => {
-    const isSTO = selectedXuatKhoXe.value?.stOs?.includes(doc) || selectedXuatKhoXe.value?.stos?.includes(doc)
+    const isSTO = selectedXuatKhoXe.value?.stOs?.includes(doc) || selectedXuatKhoXe.value?.stos?.includes(doc) || selectedXuatKhoXe.value?.sTOs?.includes(doc)
     const isShipment = selectedXuatKhoXe.value?.shipments?.includes(doc)
+    const mappedType = docTypeMap[doc] || currentLoaiNhapXuat.value || ''
+    const isXuatTrungChuyen = mappedType === 'Xuất trung chuyển' || (isSTO && mappedType !== 'Xuất khách hàng')
+    const resolvedLoaiXuat = isXuatTrungChuyen ? 'Xuất trung chuyển' : 'Xuất khách hàng'
     
     draftLoadTickets.value[doc].forEach(tk => {
       payload.push({
@@ -4459,11 +5415,11 @@ const submitFinalXuatKho = async () => {
         soLuongLe: tk.xuatLe || 0,
         user: nhanvienInfo.value?.mnv || '',
         tenNhanVien: nhanvienInfo.value?.tnv || '',
-        soSTO: isSTO ? doc : null,
-        soShipment: isShipment ? doc : null,
+        soSTO: isXuatTrungChuyen ? doc : (isSTO ? doc : null),
+        soShipment: !isXuatTrungChuyen ? doc : (isShipment ? doc : null),
         sothe: selectedXuatKhoXe.value?.sothe,
         khohangId: khohangInfo.value?.id,
-        loaiNhapXuat: currentLoaiNhapXuat.value
+        loaiNhapXuat: resolvedLoaiXuat
       })
     })
   })
@@ -4911,8 +5867,12 @@ const submitFinalNhapKho = async () => {
   const meta = nhapKhoModalMeta.value
   if (!xe) return
 
-  const keyPrefix = `${xe.id}::${meta.expectedLoai}::`
-  const draftKeys = Object.keys(draftNhapKhoTickets.value).filter(k => k.startsWith(keyPrefix))
+  const draftKeys = Object.keys(draftNhapKhoTickets.value).filter(k => {
+    if (mode === 'nhap') {
+      return k.startsWith(`${xe.id}::Nhập hàng::`) || k.startsWith(`${xe.id}::Nhập trung chuyển::`)
+    }
+    return k.startsWith(`${xe.id}::${meta.expectedLoai}::`)
+  })
   const payload = []
   const traVeUpdates = new Map()
   
@@ -4940,8 +5900,9 @@ const submitFinalNhapKho = async () => {
 
     tickets.forEach(tk => {
       const doc = tk.docNumber || keyDoc
-      const loai = tk.loaiNhapXuat || keyType || meta.expectedLoai
-      const isSTO = xe?.stOs?.includes(doc) || xe?.stos?.includes(doc)
+      const rawLoai = tk.loaiNhapXuat || keyType || meta.expectedLoai
+      const loai = mode === 'nhap' ? 'Nhập trung chuyển' : rawLoai
+      const isSTO = xe?.stOs?.includes(doc) || xe?.stos?.includes(doc) || xe?.sTOs?.includes(doc)
       const isShipment = xe?.shipments?.includes(doc)
       const lyDoTraVe = mode === 'trave' ? (traVeUpdates.get(doc)?.lyDoTraVe || tk.lyDoTraVe || null) : null
       payload.push({
@@ -5082,7 +6043,10 @@ const fetchLayout = async () => {
   if (!khohangInfo.value?.id) return
   loadingLayout.value = true
   try {
-    const res = await $fetch(`${apiBase}/Layoutkhos?khohangId=${khohangInfo.value.id}`)
+    const [res] = await Promise.all([
+      $fetch(`${apiBase}/Layoutkhos?khohangId=${khohangInfo.value.id}`),
+      fetchLayoutTonKho()
+    ])
     layoutItems.value = res || []
   } catch (err) {
     console.error(err)
@@ -5093,7 +6057,7 @@ const fetchLayout = async () => {
 }
 
 watch(activeMenu, (newMenu) => {
-  if (newMenu === 'demkho' && layoutItems.value.length === 0) {
+  if (newMenu === 'demkho' || newMenu === 'holdunhold') {
     fetchLayout()
   }
   // Nếu chuyển khỏi menu báo cáo thì reset report
@@ -5102,6 +6066,343 @@ watch(activeMenu, (newMenu) => {
     baocaoTonKhoLoading.value = false
   }
 })
+
+// --- Hold / UnHold State & Logic ---
+const holdProductFilter = ref('')
+const holdStatusFilter = ref('all') // 'all' | 'hold' | 'normal'
+const holdSortMode = ref('dod_vitri') // 'dod_vitri' | 'vitri'
+const showHoldUnHoldModal = ref(false)
+const selectedHoldItem = ref(null)
+const holdModalSoLuong = ref(0)
+const holdModalNote = ref('')
+const holdModalSubmitting = ref(false)
+
+const holdTotalCount = computed(() => {
+  return (layoutTonKhoData.value || []).filter(tk => Boolean(tk.isHold)).length
+})
+
+const holdModalDinhLuong = computed(() => {
+  if (!selectedHoldItem.value) return 0
+  const prod = productsByCodeMap.value.get(String(selectedHoldItem.value.maHang || '').trim().toUpperCase())
+  return (prod?.dinhLuong > 0) ? Number(prod.dinhLuong) : (Number(selectedHoldItem.value.dinhLuong) || 0)
+})
+
+const holdModalSplit = computed(() => {
+  const qty = Math.max(0, Math.trunc(Number(holdModalSoLuong.value) || 0))
+  return splitQuantityByDinhLuong(qty, holdModalDinhLuong.value)
+})
+
+const filteredHoldUnHoldRows = computed(() => {
+  const q = holdProductFilter.value.trim().toLowerCase()
+  const statusFilter = holdStatusFilter.value
+
+  const layoutByKey = new Map()
+  for (const item of layoutItems.value || []) {
+    if (!isLayoutLocalItem(item)) continue
+    const key = String(item.maLocal || '').trim().toUpperCase()
+    if (key && !layoutByKey.has(key)) {
+      layoutByKey.set(key, item)
+    }
+  }
+
+  // Collect all unique locations that have stock (from layoutStockByViTri)
+  const rows = []
+  for (const [key, stockEntry] of layoutStockByViTri.value.entries()) {
+    const layoutItem = layoutByKey.get(key) || null
+    const maLocal = layoutItem?.maLocal || stockEntry.items[0]?.viTri || key
+    const stats = layoutItem
+      ? getLayoutLocationStats(layoutItem, null)
+      : {
+          capacity: null,
+          used: stockEntry.usedPallets,
+          remaining: null,
+          hasSameProduct: false,
+          blockStacking: 1,
+          stockItems: stockEntry.items,
+          isConfigured: false
+        }
+
+    const filteredItems = [...stockEntry.items]
+      .filter(st => {
+        if (statusFilter === 'hold' && !st.isHold) return false
+        if (statusFilter === 'normal' && st.isHold) return false
+        if (!q) return true
+        return (
+          String(st.maHang || '').toLowerCase().includes(q) ||
+          String(st.tenSanPham || '').toLowerCase().includes(q) ||
+          String(maLocal || '').toLowerCase().includes(q)
+        )
+      })
+      .sort((a, b) => {
+        const dodCmp = compareByDodAndHsd(a, b)
+        if (dodCmp !== 0) return dodCmp
+        if (a.isHold !== b.isHold) return a.isHold ? -1 : 1
+        return String(a.maHang || '').localeCompare(String(b.maHang || ''), undefined, { numeric: true, sensitivity: 'base' })
+      })
+
+    if (filteredItems.length === 0) continue
+
+    const topDodRank = getDodSortRank(filteredItems[0].dodLevel)
+    const topHsd = filteredItems[0].hanSuDung
+      ? new Date(filteredItems[0].hanSuDung).getTime()
+      : Number.MAX_SAFE_INTEGER
+    const hasHold = filteredItems.some(st => st.isHold)
+
+    rows.push({
+      key,
+      maLocal,
+      item: layoutItem,
+      stats,
+      sortedStockItems: filteredItems,
+      topDodRank,
+      topHsd,
+      hasHold
+    })
+  }
+
+  rows.sort((a, b) => {
+    if (holdSortMode.value === 'dod_vitri') {
+      if (a.topDodRank !== b.topDodRank) return a.topDodRank - b.topDodRank
+      if (a.topHsd !== b.topHsd) return a.topHsd - b.topHsd
+    }
+    return String(a.maLocal || '').localeCompare(String(b.maLocal || ''), undefined, { numeric: true, sensitivity: 'base' })
+  })
+
+  return rows
+})
+
+const refreshHoldUnHoldData = async () => {
+  await fetchLayout()
+}
+
+const exportHoldUnHoldExcel = async () => {
+  if (filteredHoldUnHoldRows.value.length === 0) return
+  try {
+    const ExcelJSModule = await import('exceljs')
+    const ExcelJS = ExcelJSModule.default || ExcelJSModule
+    const wb = new ExcelJS.Workbook()
+    const ws = wb.addWorksheet('Hold_UnHold')
+
+    const headers = [
+      'VỊ TRÍ',
+      'DÃY',
+      'STT',
+      'SỨC CHỨA (PL)',
+      'SỬ DỤNG (PL)',
+      'CÒN LẠI (PL)',
+      'TRẠNG THÁI',
+      'MÃ SẢN PHẨM',
+      'TÊN SẢN PHẨM',
+      'SỐ CHẴN',
+      'SỐ LẺ',
+      'ĐỊNH LƯỢNG',
+      'TỔNG',
+      'NSX',
+      'HSD',
+      'TRẠNG THÁI D.O.D',
+      'LÝ DO HOLD',
+      'NGƯỜI HOLD'
+    ]
+
+    ws.columns = [
+      { width: 14 }, // VỊ TRÍ
+      { width: 10 }, // DÃY
+      { width: 10 }, // STT
+      { width: 14 }, // SỨC CHỨA
+      { width: 14 }, // SỬ DỤNG
+      { width: 14 }, // CÒN LẠI
+      { width: 14 }, // TRẠNG THÁI
+      { width: 14 }, // MÃ SP
+      { width: 38 }, // TÊN SP
+      { width: 11 }, // SỐ CHẴN
+      { width: 11 }, // SỐ LẺ
+      { width: 12 }, // ĐỊNH LƯỢNG
+      { width: 12 }, // TỔNG
+      { width: 14 }, // NSX
+      { width: 14 }, // HSD
+      { width: 24 }, // DOD
+      { width: 24 }, // LÝ DO HOLD
+      { width: 18 }  // NGƯỜI HOLD
+    ]
+
+    const thinBorder = {
+      top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+    }
+
+    const headerRow = ws.getRow(1)
+    headerRow.height = 28
+    headers.forEach((text, idx) => {
+      const cell = headerRow.getCell(idx + 1)
+      cell.value = text
+      cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } }
+      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
+      cell.border = thinBorder
+    })
+
+    let rowIdx = 2
+    for (const row of filteredHoldUnHoldRows.value) {
+      for (const st of row.sortedStockItems) {
+        const excelRow = ws.getRow(rowIdx++)
+        excelRow.height = 21
+
+        const values = [
+          row.maLocal || '',
+          row.item?.hang || '',
+          row.item?.cot || '',
+          row.stats.isConfigured ? Number(row.stats.capacity) : null,
+          Number(row.stats.used) || 0,
+          row.stats.isConfigured ? Number(row.stats.remaining) : null,
+          st.isHold ? 'HOLD' : 'Bình thường',
+          st.maHang || '',
+          st.tenSanPham || '',
+          Number(st.chan) || 0,
+          Number(st.le) || 0,
+          Number(st.dinhLuong) || null,
+          Number(st.tong) || 0,
+          st.ngaySanXuat ? formatDate(st.ngaySanXuat) : '',
+          st.hanSuDung ? formatDate(st.hanSuDung) : '',
+          st.dodLabel || '',
+          st.holdNote || '',
+          st.holdBy || ''
+        ]
+
+        values.forEach((val, cIdx) => {
+          const cell = excelRow.getCell(cIdx + 1)
+          cell.value = val
+          cell.border = thinBorder
+          cell.font = {
+            name: 'Calibri',
+            size: 10,
+            bold: cIdx === 0 || cIdx === 6 || cIdx === 7 || cIdx === 12,
+            color: { argb: 'FF0F172A' }
+          }
+
+          if (cIdx === 6) {
+            cell.alignment = { vertical: 'middle', horizontal: 'center' }
+            if (st.isHold) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDC2626' } }
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } }
+            } else {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD1FAE5' } }
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF047857' } }
+            }
+          } else if (cIdx === 15 && st.dodBgColor) {
+            const bgArgb = 'FF' + String(st.dodBgColor).replace('#', '').toUpperCase()
+            const textArgb = st.dodTextColor ? ('FF' + String(st.dodTextColor).replace('#', '').toUpperCase()) : 'FF000000'
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } }
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: textArgb } }
+            cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
+          } else if ([3, 4, 5, 9, 10, 11, 12].includes(cIdx)) {
+            cell.alignment = { vertical: 'middle', horizontal: 'right' }
+            cell.numFmt = '#,##0'
+          } else if ([1, 2, 13, 14].includes(cIdx)) {
+            cell.alignment = { vertical: 'middle', horizontal: 'center' }
+          } else {
+            cell.alignment = { vertical: 'middle', horizontal: 'left' }
+          }
+        })
+      }
+    }
+
+    const buffer = await wb.xlsx.writeBuffer()
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `DanhSach_Hold_UnHold_${new Date().toISOString().slice(0, 10)}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  } catch (err) {
+    console.error('Lỗi xuất Excel danh sách Hold/UnHold:', err)
+    alert('Lỗi khi xuất file Excel danh sách Hold/UnHold')
+  }
+}
+
+const openHoldUnHoldModal = (stockItem) => {
+  if (!stockItem) return
+  selectedHoldItem.value = { ...stockItem }
+  holdModalSoLuong.value = Number(stockItem.tong) || 0
+  holdModalNote.value = ''
+  showHoldUnHoldModal.value = true
+}
+
+const onHoldLocationRowDblClick = (row) => {
+  if (row?.sortedStockItems?.length > 0) {
+    openHoldUnHoldModal(row.sortedStockItems[0])
+  }
+}
+
+const closeHoldUnHoldModal = () => {
+  showHoldUnHoldModal.value = false
+  selectedHoldItem.value = null
+  holdModalSoLuong.value = 0
+  holdModalNote.value = ''
+}
+
+const submitHoldAction = async () => {
+  if (!selectedHoldItem.value || holdModalSubmitting.value) return
+  const qty = Math.trunc(Number(holdModalSoLuong.value) || 0)
+  if (qty <= 0) {
+    alert('Vui lòng nhập số lượng Hold lớn hơn 0.')
+    return
+  }
+  holdModalSubmitting.value = true
+  try {
+    const res = await $fetch(`${apiBase}/TonKhoHienTais/Hold`, {
+      method: 'POST',
+      body: {
+        tonKhoHienTaiId: selectedHoldItem.value.id,
+        soLuong: qty,
+        ghiChu: holdModalNote.value?.trim() || null,
+        nguoiThucHien: nhanvienInfo.value?.tnv || nhanvienInfo.value?.manv || ''
+      }
+    })
+    closeHoldUnHoldModal()
+    await fetchLayoutTonKho()
+    alert(res?.message || 'Hold thành công!')
+  } catch (err) {
+    console.error('Lỗi khi Hold sản phẩm:', err)
+    alert(err?.data?.message || err?.message || 'Lỗi khi Hold sản phẩm')
+  } finally {
+    holdModalSubmitting.value = false
+  }
+}
+
+const submitUnHoldAction = async () => {
+  if (!selectedHoldItem.value || holdModalSubmitting.value) return
+  const qty = Math.trunc(Number(holdModalSoLuong.value) || 0)
+  if (qty <= 0) {
+    alert('Vui lòng nhập số lượng UnHold lớn hơn 0.')
+    return
+  }
+  holdModalSubmitting.value = true
+  try {
+    const res = await $fetch(`${apiBase}/TonKhoHienTais/UnHold`, {
+      method: 'POST',
+      body: {
+        tonKhoHienTaiId: selectedHoldItem.value.id,
+        soLuong: qty,
+        nguoiThucHien: nhanvienInfo.value?.tnv || nhanvienInfo.value?.manv || ''
+      }
+    })
+    closeHoldUnHoldModal()
+    await fetchLayoutTonKho()
+    alert(res?.message || 'UnHold thành công!')
+  } catch (err) {
+    console.error('Lỗi khi UnHold sản phẩm:', err)
+    alert(err?.data?.message || err?.message || 'Lỗi khi UnHold sản phẩm')
+  } finally {
+    holdModalSubmitting.value = false
+  }
+}
 
 const fetchDemKhoTam = async () => {
   if (!khohangInfo.value?.id) return
@@ -5680,10 +6981,11 @@ const exportBaocaoTonKhoExcel = async () => {
         { width: 12 }, // I: TỔNG
         { width: 18 }, // J: GHI CHÚ
         { width: 22 }, // K: TRẠNG THÁI D.O.D
-        { width: 16 }, // L: NGÀY SẢN XUẤT
-        { width: 14 }, // M: Shelf life (ngày)
-        { width: 12 }, // N: DÃY HÀNG
-        { width: 14 }  // O: STT DÃY HÀNG
+        { width: 16 }, // L: TRẠNG THÁI HOLD
+        { width: 16 }, // M: NGÀY SẢN XUẤT
+        { width: 14 }, // N: Shelf life (ngày)
+        { width: 12 }, // O: DÃY HÀNG
+        { width: 14 }  // P: STT DÃY HÀNG
       ]
 
       const thinBlackBorder = {
@@ -5703,14 +7005,14 @@ const exportBaocaoTonKhoExcel = async () => {
         fgColor: { argb: 'FF9BC2E6' }
       }
 
-      // Row 1: Light-blue header banner (Logo A1:C1, Title D1:N1, Right box O1)
+      // Row 1: Light-blue header banner (Logo A1:C1, Title D1:O1, Right box P1)
       ws.getRow(1).height = 48
       ws.mergeCells('A1:C1')
-      ws.mergeCells('D1:N1')
+      ws.mergeCells('D1:O1')
       ws.getCell('D1').value = 'BÁO CÁO TỒN KHO'
       ws.getCell('D1').font = { name: 'Calibri', size: 18, bold: true, color: { argb: 'FF000000' } }
       ws.getCell('D1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
-      for (let col = 1; col <= 15; col++) {
+      for (let col = 1; col <= 16; col++) {
         const cell = ws.getCell(1, col)
         cell.fill = bannerBlueFill
         cell.border = thinBlackBorder
@@ -5740,16 +7042,16 @@ const exportBaocaoTonKhoExcel = async () => {
       // Row 3: Bordered date strip
       ws.getRow(3).height = 20
       ws.mergeCells('A3:D3')
-      ws.mergeCells('F3:K3')
-      ws.mergeCells('L3:O3')
-      ws.getCell('L3').value = baocaoTonKhoDateEn.value
-      ws.getCell('L3').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF000000' } }
-      ws.getCell('L3').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
-      for (let col = 1; col <= 15; col++) {
+      ws.mergeCells('F3:L3')
+      ws.mergeCells('M3:P3')
+      ws.getCell('M3').value = baocaoTonKhoDateEn.value
+      ws.getCell('M3').font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('M3').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
+      for (let col = 1; col <= 16; col++) {
         ws.getCell(3, col).border = thinBlackBorder
       }
 
-      // Row 4: Table Headers (15 columns)
+      // Row 4: Table Headers (16 columns)
       ws.getRow(4).height = 36
       const headers = [
         'VỊ TRÍ',
@@ -5763,6 +7065,7 @@ const exportBaocaoTonKhoExcel = async () => {
         'TỔNG',
         'GHI CHÚ',
         'TRẠNG THÁI D.O.D',
+        'TRẠNG THÁI HOLD',
         'NGÀY SẢN XUẤT',
         'Shelf life (ngày)',
         'DÃY HÀNG',
@@ -5795,8 +7098,9 @@ const exportBaocaoTonKhoExcel = async () => {
           item.soThungLe !== null && item.soThungLe !== undefined && Number(item.soThungLe) !== 0 ? Number(item.soThungLe) : null,
           item.dinhLuong !== null && item.dinhLuong !== undefined && Number(item.dinhLuong) !== 0 ? Number(item.dinhLuong) : null,
           item.tong !== null && item.tong !== undefined && Number(item.tong) !== 0 ? Number(item.tong) : null,
-          item.ghiChu || '',
+          item.ghiChu || (item.isHold ? item.holdNote : '') || '',
           item.trangThaiDOD || 'Normal / Bình thường',
+          item.isHold ? 'Hold' : 'UnHold',
           item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '',
           shelfLifeVal !== '' ? Number(shelfLifeVal) : null,
           day,
@@ -5813,8 +7117,8 @@ const exportBaocaoTonKhoExcel = async () => {
           cell.font = {
             name: 'Calibri',
             size: 10,
-            bold: cIdx === 0 || cIdx === 1 || cIdx === 3 || cIdx === 4 || cIdx === 10,
-            color: { argb: cIdx === 10 ? dodTextArgb : 'FF000000' }
+            bold: cIdx === 0 || cIdx === 1 || cIdx === 3 || cIdx === 4 || cIdx === 10 || (cIdx === 11 && item.isHold),
+            color: { argb: cIdx === 10 ? dodTextArgb : (cIdx === 11 && item.isHold ? 'FFFFFFFF' : 'FF000000') }
           }
           if (cIdx === 10) {
             cell.fill = {
@@ -5822,16 +7126,24 @@ const exportBaocaoTonKhoExcel = async () => {
               pattern: 'solid',
               fgColor: { argb: dodBgArgb }
             }
+          } else if (cIdx === 11 && item.isHold) {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFDC2626' }
+            }
           }
           cell.border = thinBlackBorder
           if (cIdx === 10) {
             cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
-          } else if (cIdx === 0 || cIdx === 2 || cIdx === 9 || cIdx === 13 || cIdx === 14) {
+          } else if (cIdx === 11) {
+            cell.alignment = { vertical: 'middle', horizontal: 'center' }
+          } else if (cIdx === 0 || cIdx === 2 || cIdx === 9 || cIdx === 14 || cIdx === 15) {
             cell.alignment = { vertical: 'middle', horizontal: 'left' }
           } else {
             cell.alignment = { vertical: 'middle', horizontal: 'right' }
           }
-          if (cIdx === 5 || cIdx === 6 || cIdx === 7 || cIdx === 8 || cIdx === 12) {
+          if (cIdx === 5 || cIdx === 6 || cIdx === 7 || cIdx === 8 || cIdx === 13) {
             cell.numFmt = '#,##0'
           }
         })
@@ -5872,9 +7184,10 @@ const exportBaocaoTonKhoExcel = async () => {
         { width: 12 }, // F: Định lượng
         { width: 14 }, // G: Tổng
         { width: 16 }, // H: GHI CHÚ
-        { width: 4 },  // I: Spacer
-        { width: 16 }, // J: BẢNG TỔNG - Mã hàng
-        { width: 16 }  // K: BẢNG TỔNG - Số lượng
+        { width: 16 }, // I: Trạng thái Hold
+        { width: 4 },  // J: Spacer
+        { width: 16 }, // K: BẢNG TỔNG - Mã hàng
+        { width: 16 }  // L: BẢNG TỔNG - Số lượng
       ]
 
       const thinBlackBorder = {
@@ -5889,14 +7202,14 @@ const exportBaocaoTonKhoExcel = async () => {
         fgColor: { argb: 'FF70AD47' }
       }
 
-      // Row 1: Logo (A1:B1) + Title (C1:K1)
+      // Row 1: Logo (A1:B1) + Title (C1:L1)
       ws.getRow(1).height = 50
       ws.mergeCells('A1:B1')
-      ws.mergeCells('C1:K1')
+      ws.mergeCells('C1:L1')
       ws.getCell('C1').value = 'BÁO CÁO TỒN KHO'
       ws.getCell('C1').font = { name: 'Calibri', size: 16, bold: true, color: { argb: 'FF000000' } }
       ws.getCell('C1').alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }
-      for (let col = 1; col <= 11; col++) {
+      for (let col = 1; col <= 12; col++) {
         ws.getCell(1, col).border = thinBlackBorder
       }
 
@@ -5916,9 +7229,9 @@ const exportBaocaoTonKhoExcel = async () => {
 
       // Row 2: Form code TM.WH.FO.04
       ws.getRow(2).height = 20
-      ws.getCell('K2').value = 'TM.WH.FO.04'
-      ws.getCell('K2').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
-      ws.getCell('K2').alignment = { vertical: 'middle', horizontal: 'right' }
+      ws.getCell('L2').value = 'TM.WH.FO.04'
+      ws.getCell('L2').font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
+      ws.getCell('L2').alignment = { vertical: 'middle', horizontal: 'right' }
 
       // Row 3: Ngày báo cáo
       ws.getRow(3).height = 20
@@ -5931,14 +7244,14 @@ const exportBaocaoTonKhoExcel = async () => {
 
       // Row 4: BẢNG TỔNG title
       ws.getRow(4).height = 22
-      ws.mergeCells('J4:K4')
-      ws.getCell('J4').value = 'BẢNG TỔNG'
-      ws.getCell('J4').font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFC00000' } }
-      ws.getCell('J4').alignment = { vertical: 'middle', horizontal: 'left' }
+      ws.mergeCells('K4:L4')
+      ws.getCell('K4').value = 'BẢNG TỔNG'
+      ws.getCell('K4').font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFC00000' } }
+      ws.getCell('K4').alignment = { vertical: 'middle', horizontal: 'left' }
 
       // Row 5: Table Headers
       ws.getRow(5).height = 30
-      const mainHeaders = ['Vị trí', 'Mã hàng', 'Tên hàng', 'Chẵn', 'Lẻ', 'Định lượng', 'Tổng', 'GHI CHÚ']
+      const mainHeaders = ['Vị trí', 'Mã hàng', 'Tên hàng', 'Chẵn', 'Lẻ', 'Định lượng', 'Tổng', 'GHI CHÚ', 'Trạng thái Hold']
       mainHeaders.forEach((text, idx) => {
         const cell = ws.getCell(5, idx + 1)
         cell.value = text
@@ -5950,7 +7263,7 @@ const exportBaocaoTonKhoExcel = async () => {
 
       const summaryHeaders = ['Mã hàng', 'Số lượng']
       summaryHeaders.forEach((text, idx) => {
-        const cell = ws.getCell(5, 10 + idx)
+        const cell = ws.getCell(5, 11 + idx)
         cell.value = text
         cell.fill = greenHeaderFill
         cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
@@ -5985,7 +7298,8 @@ const exportBaocaoTonKhoExcel = async () => {
           leVal,
           dinhLuongVal,
           tongVal,
-          item.ghiChu || ''
+          item.ghiChu || (item.isHold ? item.holdNote : '') || '',
+          item.isHold ? 'Hold' : 'UnHold'
         ]
 
         values.forEach((val, cIdx) => {
@@ -5994,12 +7308,21 @@ const exportBaocaoTonKhoExcel = async () => {
           cell.font = {
             name: 'Calibri',
             size: 11,
-            bold: cIdx === 1,
-            color: { argb: 'FF000000' }
+            bold: cIdx === 1 || (cIdx === 8 && item.isHold),
+            color: { argb: cIdx === 8 && item.isHold ? 'FFFFFFFF' : 'FF000000' }
+          }
+          if (cIdx === 8 && item.isHold) {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFDC2626' }
+            }
           }
           cell.border = thinBlackBorder
           if (cIdx === 0 || cIdx === 2 || cIdx === 7) {
             cell.alignment = { vertical: 'middle', horizontal: 'left' }
+          } else if (cIdx === 8) {
+            cell.alignment = { vertical: 'middle', horizontal: 'center' }
           } else {
             cell.alignment = { vertical: 'middle', horizontal: 'right' }
           }
@@ -6020,15 +7343,15 @@ const exportBaocaoTonKhoExcel = async () => {
           ws.getRow(rowNum).height = 20
         }
 
-        const codeCell = ws.getCell(rowNum, 10)
+        const codeCell = ws.getCell(rowNum, 11)
         codeCell.value = sumItem.maHang
         codeCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
         codeCell.alignment = { vertical: 'middle', horizontal: 'right' }
         codeCell.border = thinBlackBorder
 
-        const qtyCell = ws.getCell(rowNum, 11)
+        const qtyCell = ws.getCell(rowNum, 12)
         qtyCell.value = {
-          formula: `SUMIF($B$${dataStartRow}:$B$${dataEndRow}, J${rowNum}, $G$${dataStartRow}:$G$${dataEndRow})`,
+          formula: `SUMIF($B$${dataStartRow}:$B$${dataEndRow}, K${rowNum}, $G$${dataStartRow}:$G$${dataEndRow})`,
           result: sumItem.soLuong
         }
         qtyCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } }
@@ -6068,8 +7391,9 @@ const exportBaocaoTonKhoExcel = async () => {
       'SỐ THÙNG LẺ': item.soThungLe !== null && item.soThungLe !== 0 ? item.soThungLe : '',
       'ĐỊNH LƯỢNG (CS/PL)': item.dinhLuong !== null && item.dinhLuong !== 0 ? item.dinhLuong : '',
       'TỔNG': item.tong !== null && item.tong !== 0 ? item.tong : '',
-      'GHI CHÚ': '',
+      'GHI CHÚ': item.ghiChu || (item.isHold ? item.holdNote : '') || '',
       'TRẠNG THÁI D.O.D': item.trangThaiDOD || 'NORMAL-BÌNH THƯỜNG',
+      'TRẠNG THÁI HOLD': item.isHold ? 'Hold' : 'UnHold',
       'NGÀY SẢN XUẤT': item.ngaySanXuat ? new Date(item.ngaySanXuat).toLocaleDateString('vi-VN') : '',
       'Shelf life (ngày)': getProductShelfLife(item),
       'DÃY HÀNG': day,
@@ -6139,8 +7463,8 @@ const formatDate = (dateStr, includeTime = false) => {
 
 const updateStatus = async (id, newStatus, xe = null) => {
   if (newStatus === 2 && xe) {
-    const hasXuat = hasChungTuType(xe, 'Xuất hàng')
-    const hasNhap = hasChungTuType(xe, 'Nhập hàng')
+    const hasXuat = hasChungTuType(xe, 'Xuất hàng') || hasChungTuType(xe, 'Xuất khách hàng') || hasChungTuType(xe, 'Xuất trung chuyển')
+    const hasNhap = hasChungTuType(xe, 'Nhập hàng') || hasChungTuType(xe, 'Nhập trung chuyển')
     const hasVo = hasChungTuType(xe, 'Nhập vỏ')
     const hasTraVe = hasChungTuType(xe, 'Nhập hàng trả về')
 

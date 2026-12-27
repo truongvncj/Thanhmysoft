@@ -103,6 +103,7 @@ public class InventoryUpdateService
         bool allowFallbackWithoutBatch)
     {
         var exact = await _context.TonKhoHienTais.FirstOrDefaultAsync(t =>
+            !t.IsHold &&
             t.MaHang == maHang &&
             t.ViTri == viTri &&
             (!khohangId.HasValue || t.KhohangId == khohangId.Value) &&
@@ -116,6 +117,7 @@ public class InventoryUpdateService
         }
 
         var batchOnly = await _context.TonKhoHienTais.FirstOrDefaultAsync(t =>
+            !t.IsHold &&
             t.MaHang == maHang &&
             t.ViTri == viTri &&
             (!khohangId.HasValue || t.KhohangId == khohangId.Value) &&
@@ -125,6 +127,7 @@ public class InventoryUpdateService
         if (batchOnly != null) return batchOnly;
 
         return await _context.TonKhoHienTais.FirstOrDefaultAsync(t =>
+            !t.IsHold &&
             t.MaHang == maHang &&
             t.ViTri == viTri &&
             (!khohangId.HasValue || t.KhohangId == khohangId.Value));
@@ -215,10 +218,33 @@ public class InventoryUpdateService
         int delta = ComputeDelta(loaiPhatSinh, computedQty, request.SoLuongChan, request.SoLuongLe, dinhLuong);
         var (chan, le) = InventoryQuantityHelper.SplitQuantity(computedQty, dinhLuong);
 
+        // Giữ nguyên phân loại nghiệp vụ (Xuất khách hàng / Xuất trung chuyển / Nhập trung chuyển) trên PhatSinhSanPham
+        // trong khi TonKhoHienTai vẫn dùng targetLoaiHang ("Thành phẩm" / "Vỏ" / "Hàng đổi 1-1" / ...) để đồng bộ sổ cái tồn kho.
+        string preservedLoaiNhapXuat = targetLoaiHang;
+        if (string.Equals(targetLoaiHang, "Thành phẩm", StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(request.LoaiNhapXuat))
+        {
+            var rawLoai = request.LoaiNhapXuat.Trim();
+            if (string.Equals(rawLoai, "Xuất khách hàng", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(rawLoai, "Xuất trung chuyển", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(rawLoai, "Nhập trung chuyển", StringComparison.OrdinalIgnoreCase))
+            {
+                preservedLoaiNhapXuat = rawLoai;
+            }
+            else if (isXuat)
+            {
+                preservedLoaiNhapXuat = !string.IsNullOrWhiteSpace(request.SoSTO) ? "Xuất trung chuyển" : "Xuất khách hàng";
+            }
+            else if (isNhap)
+            {
+                preservedLoaiNhapXuat = "Nhập trung chuyển";
+            }
+        }
+
         // Reset/enforce all server-computed fields (ignore any client-tampered values)
         request.Id = 0;
         request.LoaiPhatSinh = loaiPhatSinh;
-        request.LoaiNhapXuat = targetLoaiHang;
+        request.LoaiNhapXuat = preservedLoaiNhapXuat;
         request.TenSanPham = !string.IsNullOrWhiteSpace(request.TenSanPham) ? request.TenSanPham : productInfo?.TenSanPham;
         request.SoLuong = computedQty;
         request.DonViTinh = donViTinh;
@@ -560,6 +586,17 @@ public class InventoryUpdateService
             var bucketKey = BuildBucketKey(ps.ViTri, ps.MaSanPham, ps.NgaySanXuat, ps.HanSuDung, targetLoaiHang);
             int expectedLedgerTotal = ledgerBalances.GetValueOrDefault(bucketKey, 0);
 
+            var holdRowsInBucket = await _context.TonKhoHienTais
+                .AsNoTracking()
+                .Where(t => t.IsHold &&
+                            t.KhohangId == khohangId &&
+                            t.MaHang == ps.MaSanPham &&
+                            t.ViTri == ps.ViTri &&
+                            t.NgaySanXuat == ps.NgaySanXuat &&
+                            t.HanSuDung == ps.HanSuDung &&
+                            (t.LoaiHang == targetLoaiHang || (targetLoaiHang == "Thành phẩm" && t.LoaiHang == null)))
+                .ToListAsync();
+
             var tonKho = await FindMatchingTonKhoAsync(
                 khohangId,
                 ps.MaSanPham,
@@ -570,6 +607,8 @@ public class InventoryUpdateService
                 allowFallbackWithoutBatch: false);
 
             int effectiveDinhLuong = dinhLuong > 0 ? dinhLuong : (tonKho?.DinhLuong ?? 0);
+            int currentHoldTotal = holdRowsInBucket.Sum(h => InventoryQuantityHelper.GetTonKhoTotal(h, effectiveDinhLuong));
+            int expectedNormalTotal = Math.Max(0, expectedLedgerTotal - currentHoldTotal);
             int tonKhoTruoc = tonKho != null ? InventoryQuantityHelper.GetTonKhoTotal(tonKho, effectiveDinhLuong) : 0;
 
             if (expectedLedgerTotal < 0)
@@ -605,13 +644,13 @@ public class InventoryUpdateService
             int? targetTonKhoId = tonKho?.Id;
             if (tonKho != null)
             {
-                InventoryQuantityHelper.ApplyTotalToTonKho(tonKho, expectedLedgerTotal, effectiveDinhLuong);
+                InventoryQuantityHelper.ApplyTotalToTonKho(tonKho, expectedNormalTotal, effectiveDinhLuong);
                 tonKho.LoaiHang = targetLoaiHang;
                 _context.Entry(tonKho).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
                 targetTonKhoId = tonKho.Id;
             }
-            else if (expectedLedgerTotal > 0)
+            else if (expectedNormalTotal > 0)
             {
                 tonKho = new TonKhoHienTai
                 {
@@ -625,7 +664,7 @@ public class InventoryUpdateService
                     LoaiHang = targetLoaiHang,
                     ThoiDiemGhiNhan = now
                 };
-                InventoryQuantityHelper.ApplyTotalToTonKho(tonKho, expectedLedgerTotal, effectiveDinhLuong);
+                InventoryQuantityHelper.ApplyTotalToTonKho(tonKho, expectedNormalTotal, effectiveDinhLuong);
                 _context.TonKhoHienTais.Add(tonKho);
                 await _context.SaveChangesAsync();
                 targetTonKhoId = tonKho.Id;
@@ -640,9 +679,9 @@ public class InventoryUpdateService
                     .FirstOrDefaultAsync(t => t.Id == targetTonKhoId.Value);
             }
 
-            int tonKhoSau = verifiedRow != null ? InventoryQuantityHelper.GetTonKhoTotal(verifiedRow, effectiveDinhLuong) : 0;
+            int tonKhoSau = (verifiedRow != null ? InventoryQuantityHelper.GetTonKhoTotal(verifiedRow, effectiveDinhLuong) : 0) + currentHoldTotal;
             int chenhLech = tonKhoSau - expectedLedgerTotal;
-            bool isExact = (verifiedRow != null || expectedLedgerTotal == 0) && chenhLech == 0;
+            bool isExact = (verifiedRow != null || expectedNormalTotal == 0) && chenhLech == 0;
 
             string note = isExact
                 ? $"Reupdate thành công theo sổ cái tồn kho (trước: {tonKhoTruoc} -> sau: {tonKhoSau}, khớp 100%)."

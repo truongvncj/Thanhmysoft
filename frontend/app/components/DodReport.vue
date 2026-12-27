@@ -9,7 +9,7 @@
         <div>
           <h2 class="text-xl font-bold text-slate-800">DOD</h2>
           <p class="text-sm text-slate-500 mt-0.5">
-            Kiểm soát hạn sử dụng theo DOD Rules — Đánh dấu nhãn &amp; Lập đề xuất xử lý
+            Kiểm soát hạn sử dụng Thành phẩm theo DOD Rules — Đánh dấu nhãn &amp; Lập đề xuất xử lý
             <span class="font-bold text-blue-600 ml-2" v-if="khohangName">Mã Kho: {{ khohangName }}</span>
           </p>
         </div>
@@ -559,7 +559,7 @@ const loadDodInventory = async () => {
   try {
     const params = new URLSearchParams({
       reportDate: reportDate.value,
-      loaiHang: 'ALL'
+      loaiHang: 'Thành phẩm'
     })
     const res = await fetch(`${apiBase}/DodActions/Inventory/${props.khohangId}?${params.toString()}`)
     if (res.ok) {

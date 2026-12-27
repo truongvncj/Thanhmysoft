@@ -38,6 +38,7 @@ public class AppDbContext : DbContext
     public DbSet<DodRule> DodRules { get; set; }
     public DbSet<DodAction> DodActions { get; set; }
     public DbSet<DodStatusConfig> DodStatusConfigs { get; set; }
+    public DbSet<TaiLieuDinhKem> TaiLieuDinhKems { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -47,6 +48,21 @@ public class AppDbContext : DbContext
             .WithMany()
             .HasForeignKey(s => s.DodRuleId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<TaiLieuDinhKem>()
+            .HasOne(t => t.Danhsachxetrongkho)
+            .WithMany(d => d.TaiLieuDinhKems)
+            .HasForeignKey(t => t.DanhsachxetrongkhoId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<TaiLieuDinhKem>()
+            .HasIndex(t => t.DanhsachxetrongkhoId);
+
+        modelBuilder.Entity<TaiLieuDinhKem>()
+            .HasIndex(t => t.SoChungTu);
+
+        modelBuilder.Entity<TaiLieuDinhKem>()
+            .HasIndex(t => t.LoaiNguoiDinhKem);
         
         // Seed some initial data
         modelBuilder.Entity<Product>().HasData(

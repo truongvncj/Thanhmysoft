@@ -25,7 +25,7 @@ public class DieuChuyenNoiBoController : ControllerBase
     public async Task<ActionResult<IEnumerable<TonKhoHienTai>>> GetTonKhoByViTri(int khohangId, string viTri)
     {
         return await _context.TonKhoHienTais
-            .Where(t => t.KhohangId == khohangId && t.ViTri == viTri && (t.SoLuongPalletChan > 0 || t.SoThungLe > 0))
+            .Where(t => t.KhohangId == khohangId && t.ViTri == viTri && !t.IsHold && (t.SoLuongPalletChan > 0 || t.SoThungLe > 0 || t.Tong > 0))
             .OrderBy(t => t.MaHang)
             .ThenBy(t => t.TenSanPham)
             .ThenBy(t => t.HanSuDung ?? DateTime.MaxValue)
@@ -111,6 +111,7 @@ public class DieuChuyenNoiBoController : ControllerBase
         foreach (var chiTiet in lenh.ChiTiets)
         {
             var sourceTonKho = await _context.TonKhoHienTais.AsNoTracking().FirstOrDefaultAsync(t =>
+                !t.IsHold &&
                 t.KhohangId == lenh.KhohangId &&
                 t.MaHang == chiTiet.MaSanPham &&
                 t.ViTri == chiTiet.ViTriDi &&

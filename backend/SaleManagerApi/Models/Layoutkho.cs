@@ -49,6 +49,18 @@ public class Layoutkho
     [Column("rotation")]
     public double Rotation { get; set; } = 0;
 
+    /// <summary>
+    /// Số pallet có thể xếp theo chiều rộng của vị trí
+    /// </summary>
+    [Column("pallet_width")]
+    public int? PalletWidth { get; set; }
+
+    /// <summary>
+    /// Số pallet có thể xếp theo chiều dài của vị trí
+    /// </summary>
+    [Column("pallet_length")]
+    public int? PalletLength { get; set; }
+
     [ForeignKey("KhohangId")]
     public virtual Khohang? Khohang { get; set; }
 }

@@ -129,10 +129,10 @@ public class DangTaisController : ControllerBase
         };
         _context.DangTais.Add(dangTai);
 
-        await SyncDanhsachxetrongkho(dangTai, sothe, driver);
+        var dsXe = await SyncDanhsachxetrongkho(dangTai, sothe, driver);
 
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Đăng tài thành công" });
+        return Ok(new { message = "Đăng tài thành công", danhsachxetrongkhoId = dsXe?.Id });
     }
 
     public class VesinhSubmitRequest
@@ -313,7 +313,7 @@ public class DangTaisController : ControllerBase
         return Ok(new { message = "Cập nhật trạng thái thành công." });
     }
 
-    private async Task SyncDanhsachxetrongkho(DangTai dangTai, string sothe, Thenhathau driver)
+    private async Task<Danhsachxetrongkho?> SyncDanhsachxetrongkho(DangTai dangTai, string sothe, Thenhathau? driver)
     {
         if (dangTai.DaDangTai)
         {
@@ -337,10 +337,10 @@ public class DangTaisController : ControllerBase
                 {
                     Id = Guid.NewGuid(),
                     Sothe = sothe,
-                    TenLaiXe = driver.Ten,
-                    MaNhanVienLaiXe = driver.MaLx,
+                    TenLaiXe = driver?.Ten ?? "",
+                    MaNhanVienLaiXe = driver?.MaLx ?? "",
                     BienSo = dangTai.BienSo,
-                    TenNhaThauVanTai = driver.TenNvt,
+                    TenNhaThauVanTai = driver?.TenNvt ?? "",
                     GioDangKy = dangTai.NgayDangTai,
                     LyDoVaoKho = dangTai.LyDo,
                     KhohangId = dangTai.KhohangId,
@@ -363,7 +363,11 @@ public class DangTaisController : ControllerBase
                 
                 _context.Entry(record).State = EntityState.Modified;
             }
+
+            return record;
         }
+
+        return null;
     }
 
     [HttpGet("history/pre-trip")]
@@ -428,7 +432,9 @@ public class DangTaisController : ControllerBase
 
             var docList = ct.Select(c => 
             {
-                var docStr = c.LyDo == "Nhập hàng" ? (
+                bool isStoDoc = c.LyDo == "Nhập hàng" || c.LyDo == "Nhập trung chuyển" || c.LyDo == "Xuất trung chuyển"
+                    || !string.IsNullOrWhiteSpace(c.SoTransferOut) || !string.IsNullOrWhiteSpace(c.SoSTO);
+                var docStr = isStoDoc ? (
                     !string.IsNullOrWhiteSpace(c.SoTransferOut) && !string.IsNullOrWhiteSpace(c.SoSTO) ? $"{c.SoTransferOut} - {c.SoSTO}" :
                     !string.IsNullOrWhiteSpace(c.SoTransferOut) ? c.SoTransferOut : c.SoSTO
                 ) : c.SoShipment;
@@ -514,9 +520,9 @@ public class DangTaisController : ControllerBase
         dangTai.DaDangKyChungTu = true;
         _context.Entry(dangTai).State = EntityState.Modified;
 
-        await SyncDanhsachxetrongkho(dangTai, sothe, driver);
+        var dsXe = await SyncDanhsachxetrongkho(dangTai, sothe, driver);
 
         await _context.SaveChangesAsync();
-        return Ok(new { message = "Đăng ký chứng từ thành công." });
+        return Ok(new { message = "Đăng ký chứng từ thành công.", danhsachxetrongkhoId = dsXe?.Id });
     }
 }

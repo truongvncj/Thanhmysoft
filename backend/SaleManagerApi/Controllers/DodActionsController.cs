@@ -118,27 +118,35 @@ public class DodActionsController : ControllerBase
         _dodService = dodService;
     }
 
+    private static bool IsVoOrPallet(string? loaiHang, Sanpham? prod)
+    {
+        if (!string.IsNullOrWhiteSpace(loaiHang)
+            && (loaiHang.Contains("vỏ", StringComparison.OrdinalIgnoreCase)
+                || loaiHang.Contains("pallet", StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        if (prod != null && !string.IsNullOrWhiteSpace(prod.LoaiSanPham))
+        {
+            return !string.Equals(prod.LoaiSanPham, "Thành phẩm", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return false;
+    }
+
     [HttpGet("Inventory/{khohangId}")]
     public async Task<ActionResult<IEnumerable<DodInventoryItemDto>>> GetDodInventory(
         int khohangId,
         [FromQuery] DateTime? reportDate = null,
         [FromQuery] string? loaiHang = "Thành phẩm")
     {
+        // Báo cáo DOD chỉ theo dõi Thành phẩm (không theo dõi Vỏ và Pallet)
         var query = _context.TonKhoHienTais
             .AsNoTracking()
-            .Where(t => t.KhohangId == khohangId && (t.SoLuongPalletChan > 0 || t.SoThungLe > 0 || t.Tong > 0));
-
-        if (!string.IsNullOrWhiteSpace(loaiHang) && !string.Equals(loaiHang, "ALL", StringComparison.OrdinalIgnoreCase))
-        {
-            if (string.Equals(loaiHang, "Thành phẩm", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.Where(t => string.IsNullOrEmpty(t.LoaiHang) || t.LoaiHang == "Thành phẩm");
-            }
-            else
-            {
-                query = query.Where(t => t.LoaiHang == loaiHang);
-            }
-        }
+            .Where(t => t.KhohangId == khohangId
+                     && (t.SoLuongPalletChan > 0 || t.SoThungLe > 0 || t.Tong > 0)
+                     && (string.IsNullOrEmpty(t.LoaiHang) || t.LoaiHang == "Thành phẩm"));
 
         var tonKhoList = await query.ToListAsync();
         var activeRules = await _context.DodRules.AsNoTracking().Where(r => r.IsActive).ToListAsync();
@@ -184,6 +192,12 @@ public class DodActionsController : ControllerBase
             if (!string.IsNullOrWhiteSpace(tk.MaHang))
             {
                 productsByCode.TryGetValue(tk.MaHang, out prod);
+            }
+
+            // Loại bỏ hoàn toàn Vỏ và Pallet dựa theo danh mục sản phẩm & loại hàng
+            if (IsVoOrPallet(tk.LoaiHang, prod))
+            {
+                continue;
             }
 
             var tenSp = !string.IsNullOrWhiteSpace(tk.TenSanPham) ? tk.TenSanPham : prod?.TenSanPham;
@@ -280,12 +294,40 @@ public class DodActionsController : ControllerBase
     [HttpGet("History/{khohangId}")]
     public async Task<ActionResult<IEnumerable<DodAction>>> GetActionHistory(int khohangId)
     {
-        return await _context.DodActions
+        var history = await _context.DodActions
             .AsNoTracking()
             .Where(a => a.KhohangId == khohangId)
             .OrderByDescending(a => a.UpdatedAt)
             .Take(500)
             .ToListAsync();
+
+        var codes = history
+            .Where(h => !string.IsNullOrWhiteSpace(h.MaHang))
+            .Select(h => h.MaHang)
+            .Distinct()
+            .ToList();
+
+        if (!codes.Any()) return history;
+
+        var products = await _context.Sanphams
+            .AsNoTracking()
+            .Where(p => codes.Contains(p.MaSanPham))
+            .ToListAsync();
+
+        var prodMap = products
+            .GroupBy(p => p.MaSanPham)
+            .ToDictionary(
+                g => g.Key,
+                g => g.FirstOrDefault(p => p.KhohangId == khohangId) ?? g.First(),
+                StringComparer.OrdinalIgnoreCase);
+
+        return history
+            .Where(h =>
+            {
+                prodMap.TryGetValue(h.MaHang, out var prod);
+                return !IsVoOrPallet(null, prod);
+            })
+            .ToList();
     }
 
     [HttpPost("Upsert")]

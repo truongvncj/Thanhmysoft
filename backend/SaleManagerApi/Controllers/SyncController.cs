@@ -20,10 +20,6 @@ public class SyncController : ControllerBase
     [HttpPost("TonKho/{khohangId}")]
     public async Task<IActionResult> SyncTonKho(int khohangId)
     {
-        // 1. Delete current TonKhoHienTai for this khohang
-        var current = await _context.TonKhoHienTais.Where(t => t.KhohangId == khohangId).ToListAsync();
-        _context.TonKhoHienTais.RemoveRange(current);
-
         // Load Sanphams for DinhLuong and TenSanPham resolution
         var allSanphams = await _context.Sanphams.ToListAsync();
         var sanphamByCode = allSanphams
@@ -31,6 +27,37 @@ public class SyncController : ControllerBase
             .ToDictionary(
                 g => g.Key,
                 g => g.FirstOrDefault(p => p.KhohangId == khohangId) ?? g.First());
+
+        // 1. Capture existing Hold rows before deleting current TonKhoHienTai
+        var current = await _context.TonKhoHienTais.Where(t => t.KhohangId == khohangId).ToListAsync();
+        var savedHolds = new Dictionary<string, (int Total, DateTime? HoldAt, string? HoldBy, string? HoldNote)>();
+        foreach (var tk in current.Where(t => t.IsHold))
+        {
+            string nsx = tk.NgaySanXuat?.ToString("yyyyMMdd") ?? "";
+            string hsd = tk.HanSuDung?.ToString("yyyyMMdd") ?? "";
+            string loaiHang = string.IsNullOrWhiteSpace(tk.LoaiHang) ? "Thành phẩm" : tk.LoaiHang.Trim();
+            var sp = !string.IsNullOrWhiteSpace(tk.MaHang) && sanphamByCode.TryGetValue(tk.MaHang, out var foundSp) ? foundSp : null;
+            int dinhLuong = (sp?.DinhLuong > 0) ? sp.DinhLuong.Value : (tk.DinhLuong ?? 0);
+            int holdQty = InventoryQuantityHelper.GetTonKhoTotal(tk, dinhLuong);
+            if (holdQty <= 0) continue;
+
+            var holdKey = $"{tk.ViTri}_{tk.MaHang}_{nsx}_{hsd}_{loaiHang}";
+            if (savedHolds.TryGetValue(holdKey, out var existing))
+            {
+                savedHolds[holdKey] = (
+                    existing.Total + holdQty,
+                    tk.HoldAt ?? existing.HoldAt,
+                    !string.IsNullOrWhiteSpace(tk.HoldBy) ? tk.HoldBy : existing.HoldBy,
+                    !string.IsNullOrWhiteSpace(tk.HoldNote) ? tk.HoldNote : existing.HoldNote
+                );
+            }
+            else
+            {
+                savedHolds[holdKey] = (holdQty, tk.HoldAt, tk.HoldBy, tk.HoldNote);
+            }
+        }
+
+        _context.TonKhoHienTais.RemoveRange(current);
 
         // 2. Get all TonKhoDauKy for this khohang
         var dauKy = await _context.TonKhoDauKies.Where(t => t.KhohangId == khohangId).ToListAsync();
@@ -181,8 +208,54 @@ public class SyncController : ControllerBase
             }
         }
 
-        // 5. Save
-        _context.TonKhoHienTais.AddRange(hienTaiDict.Values);
+        // 5. Re-apply preserved Hold splits so SyncTonKho never loses Hold rows
+        var finalRows = new List<TonKhoHienTai>();
+        foreach (var kv in hienTaiDict)
+        {
+            var normalEntry = kv.Value;
+            if (savedHolds.TryGetValue(kv.Key, out var holdInfo) && holdInfo.Total > 0)
+            {
+                var sp = !string.IsNullOrWhiteSpace(normalEntry.MaHang) && sanphamByCode.TryGetValue(normalEntry.MaHang, out var foundSp) ? foundSp : null;
+                int dinhLuong = (sp?.DinhLuong > 0) ? sp.DinhLuong.Value : (normalEntry.DinhLuong ?? 0);
+                int totalInBucket = InventoryQuantityHelper.GetTonKhoTotal(normalEntry, dinhLuong);
+                int effectiveHold = Math.Min(holdInfo.Total, Math.Max(0, totalInBucket));
+
+                if (effectiveHold > 0)
+                {
+                    int remainingNormal = totalInBucket - effectiveHold;
+                    InventoryQuantityHelper.ApplyTotalToTonKho(normalEntry, remainingNormal, dinhLuong);
+
+                    var holdEntry = new TonKhoHienTai
+                    {
+                        KhohangId = normalEntry.KhohangId,
+                        ViTri = normalEntry.ViTri,
+                        MaHang = normalEntry.MaHang,
+                        TenSanPham = normalEntry.TenSanPham,
+                        HanSuDung = normalEntry.HanSuDung,
+                        PhanTramHanSuDung = normalEntry.PhanTramHanSuDung,
+                        DinhLuong = dinhLuong,
+                        GhiChu = normalEntry.GhiChu,
+                        TrangThaiDOD = normalEntry.TrangThaiDOD,
+                        NgaySanXuat = normalEntry.NgaySanXuat,
+                        DayHang = normalEntry.DayHang,
+                        SttDayHang = normalEntry.SttDayHang,
+                        ThoiDiemGhiNhan = normalEntry.ThoiDiemGhiNhan,
+                        LoaiHang = normalEntry.LoaiHang,
+                        IsHold = true,
+                        HoldAt = holdInfo.HoldAt,
+                        HoldBy = holdInfo.HoldBy,
+                        HoldNote = holdInfo.HoldNote
+                    };
+                    InventoryQuantityHelper.ApplyTotalToTonKho(holdEntry, effectiveHold, dinhLuong);
+                    finalRows.Add(holdEntry);
+                }
+            }
+
+            finalRows.Add(normalEntry);
+        }
+
+        // 6. Save
+        _context.TonKhoHienTais.AddRange(finalRows);
         await _context.SaveChangesAsync();
         
         return Ok(new { message = "Đồng bộ tồn kho thành công." });
