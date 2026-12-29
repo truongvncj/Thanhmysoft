@@ -15,4 +15,7 @@ public class NhaVanTai
 
     [Column("password")]
     public string Password { get; set; } = string.Empty;
+
+    [Column("islocked")]
+    public bool IsLocked { get; set; } = false;
 }

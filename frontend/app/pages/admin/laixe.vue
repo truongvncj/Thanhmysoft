@@ -4,22 +4,37 @@
       <!-- Header -->
       <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
-          <h1 class="text-2xl font-bold text-slate-800">Quản lý Lái xe (Thẻ nhà thầu)</h1>
-          <p class="text-slate-500 mt-1">Danh sách tất cả lái xe do các nhà vận tải đăng ký</p>
+          <div class="flex items-center gap-3 flex-wrap">
+            <h1 class="text-2xl font-bold text-slate-800">
+              Quản lý Lái xe{{ currentNvt?.tenNvt ? ` - ${currentNvt.tenNvt}` : (selectedMaNvt ? ` (${selectedMaNvt})` : '') }}
+            </h1>
+            <span v-if="currentNvt?.isLocked" class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold border border-red-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Nhà vận tải đang bị khóa
+            </span>
+          </div>
+          <p class="text-slate-500 mt-1">
+            Danh sách lái xe (thẻ nhà thầu) thuộc nhà vận tải <strong class="text-slate-700">{{ currentNvt?.tenNvt || selectedMaNvt }}</strong>
+            <span v-if="selectedMaNvt"> (Mã: {{ selectedMaNvt }})</span>
+          </p>
         </div>
-        <NuxtLink to="/admin" class="flex items-center gap-2 text-blue-600 bg-blue-50 px-4 py-2 rounded-xl font-semibold hover:bg-blue-100 transition-colors">
+        <NuxtLink to="/nhavantais" class="flex items-center gap-2 text-blue-600 bg-blue-50 px-4 py-2 rounded-xl font-semibold hover:bg-blue-100 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
           </svg>
-          Quay lại Admin
+          Quay lại Nhà Vận Tải
         </NuxtLink>
+      </div>
+
+      <div v-if="currentNvt?.isLocked" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium flex items-center gap-2">
+        <svg class="w-5 h-5 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        Nhà vận tải này hiện đang bị khóa. Toàn bộ xe của nhà vận tải này sẽ không thể đăng ký vào kho cho đến khi được mở khóa.
       </div>
 
       <!-- Main Content -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
           <div class="relative w-full max-w-md">
-            <input v-model="searchQuery" type="text" placeholder="Tìm kiếm theo tên, số thẻ, SĐT..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white shadow-sm text-sm">
+            <input v-model="searchQuery" type="text" placeholder="Tìm kiếm theo tên, Username, SĐT..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white shadow-sm text-sm">
             <svg class="w-5 h-5 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </div>
         </div>
@@ -51,7 +66,7 @@
               </div>
               <div class="space-y-2 mt-2 text-sm">
                 <div class="flex justify-between items-center">
-                  <span class="text-slate-500">Số thẻ:</span>
+                  <span class="text-slate-500">Username:</span>
                   <span class="inline-block px-3 py-1 bg-slate-100 text-slate-800 rounded-lg font-mono text-sm shadow-sm border border-slate-200">
                     {{ driver.sothe || 'Chưa cấp' }}
                   </span>
@@ -98,7 +113,7 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 text-slate-600 text-sm border-b border-slate-200">
-                  <th class="p-4 font-semibold whitespace-nowrap">Số thẻ</th>
+                  <th class="p-4 font-semibold whitespace-nowrap">Username</th>
                   <th class="p-4 font-semibold">Tên Lái Xe</th>
                   <th class="p-4 font-semibold">Nhà Vận Tải</th>
                   <th class="p-4 font-semibold whitespace-nowrap">Hạn thẻ</th>
@@ -172,7 +187,7 @@
           <h3 class="text-lg font-bold text-blue-800">Gia hạn thẻ Lái Xe</h3>
         </div>
         <div class="px-6 py-6">
-          <p class="text-sm text-slate-600 mb-4">Gia hạn thẻ cho lái xe <strong class="text-slate-800">{{ selectedDriver?.ten }}</strong> (Thẻ: {{ selectedDriver?.sothe }})</p>
+          <p class="text-sm text-slate-600 mb-4">Gia hạn thẻ cho lái xe <strong class="text-slate-800">{{ selectedDriver?.ten }}</strong> (Username: {{ selectedDriver?.sothe }})</p>
           <div class="space-y-2">
             <label class="text-sm font-semibold text-slate-700">Ngày hết hạn mới</label>
             <input v-model="newDate" type="date" class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
@@ -206,7 +221,7 @@
             <input v-model="editForm.ten" type="text" class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Số thẻ</label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Username</label>
             <input v-model="editForm.sothe" type="text" class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
           </div>
           <div>
@@ -219,10 +234,7 @@
           </div>
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1">Nhà Vận Tải</label>
-            <select v-model="editForm.maNvt" class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
-              <option value="">-- Chọn Nhà Vận Tải --</option>
-              <option v-for="nvt in nhaVanTais" :key="nvt.maNvt" :value="nvt.maNvt">{{ nvt.tenNvt }}</option>
-            </select>
+            <input :value="currentNvt?.tenNvt || editForm.tenNvt || selectedMaNvt" type="text" disabled class="w-full px-4 py-2 border border-slate-200 rounded-xl bg-slate-100 text-slate-600 cursor-not-allowed">
           </div>
         </div>
         <div class="px-6 py-4 bg-slate-50 flex justify-end gap-3 border-t border-slate-100">
@@ -240,15 +252,20 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 
 definePageMeta({
   layout: false,
   title: 'Quản lý Lái Xe'
 })
 
+const route = useRoute()
+const router = useRouter()
 const config = useRuntimeConfig()
 const apiBase = config.public.apiBaseUrl
+
+const selectedMaNvt = computed(() => String(route.query.maNvt || '').trim())
+const currentNvt = ref(null)
 
 const drivers = ref([])
 const loading = ref(true)
@@ -261,7 +278,6 @@ const extending = ref(false)
 
 const showEditModal = ref(false)
 const saving = ref(false)
-const nhaVanTais = ref([])
 const editForm = ref({
   maLx: '',
   ten: '',
@@ -274,12 +290,14 @@ const editForm = ref({
   trangThai: 1
 })
 
-const fetchNhaVanTais = async () => {
+const fetchCurrentNhaVanTai = async () => {
+  if (!selectedMaNvt.value) return
   try {
-    const res = await $fetch(`${apiBase}/NhaVanTais`)
-    nhaVanTais.value = res || []
+    const res = await $fetch(`${apiBase}/NhaVanTais/${encodeURIComponent(selectedMaNvt.value)}`)
+    currentNvt.value = res || null
   } catch (err) {
-    console.error("Lỗi khi tải nhà vận tải:", err)
+    console.error("Lỗi khi tải thông tin nhà vận tải:", err)
+    currentNvt.value = null
   }
 }
 
@@ -311,9 +329,14 @@ const formatDate = (dateString) => {
 }
 
 const fetchDrivers = async () => {
+  if (!selectedMaNvt.value) {
+    drivers.value = []
+    loading.value = false
+    return
+  }
   try {
     loading.value = true
-    const res = await $fetch(`${apiBase}/Thenhathaus`)
+    const res = await $fetch(`${apiBase}/Thenhathaus?maNvt=${encodeURIComponent(selectedMaNvt.value)}`)
     drivers.value = res || []
   } catch (err) {
     console.error("Lỗi khi tải danh sách:", err)
@@ -387,19 +410,20 @@ const openEditModal = async (driver) => {
 const submitEdit = async () => {
   try {
     saving.value = true
-    await $fetch(`${apiBase}/Thenhathaus/${editForm.value.maLx}`, {
+    const payload = {
+      ...editForm.value,
+      maNvt: selectedMaNvt.value || editForm.value.maNvt,
+      tenNvt: currentNvt.value?.tenNvt || editForm.value.tenNvt
+    }
+    await $fetch(`${apiBase}/Thenhathaus/${payload.maLx}`, {
       method: 'PUT',
-      body: editForm.value
+      body: payload
     })
     
     // Update local state
-    const index = drivers.value.findIndex(d => d.maLx === editForm.value.maLx)
+    const index = drivers.value.findIndex(d => d.maLx === payload.maLx)
     if (index !== -1) {
-      if (editForm.value.maNvt) {
-        const nvt = nhaVanTais.value.find(n => n.maNvt === editForm.value.maNvt)
-        if (nvt) editForm.value.tenNvt = nvt.tenNvt
-      }
-      drivers.value[index] = { ...editForm.value }
+      drivers.value[index] = { ...payload }
     }
     
     showEditModal.value = false
@@ -410,8 +434,19 @@ const submitEdit = async () => {
   }
 }
 
+const loadPageData = async () => {
+  if (!selectedMaNvt.value) {
+    router.replace('/nhavantais')
+    return
+  }
+  await Promise.all([fetchCurrentNhaVanTai(), fetchDrivers()])
+}
+
+watch(selectedMaNvt, () => {
+  loadPageData()
+})
+
 onMounted(() => {
-  fetchDrivers()
-  fetchNhaVanTais()
+  loadPageData()
 })
 </script>

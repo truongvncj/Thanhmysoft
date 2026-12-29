@@ -21,11 +21,6 @@
             </NuxtLink>
           </li>
           <li>
-            <NuxtLink to="/admin/laixe" class="block px-6 py-3 hover:bg-slate-800 transition-colors" active-class="bg-blue-600 hover:bg-blue-600">
-              Lái xe
-            </NuxtLink>
-          </li>
-          <li>
             <NuxtLink to="/admin/nhanvien" class="block px-6 py-3 hover:bg-slate-800 transition-colors" active-class="bg-blue-600 hover:bg-blue-600">
               Nhân viên
             </NuxtLink>
@@ -48,6 +43,11 @@
           <li>
             <NuxtLink to="/admin/qrcode" class="block px-6 py-3 hover:bg-slate-800 transition-colors" active-class="bg-blue-600 hover:bg-blue-600">
               Tạo QR Code
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/admin/system-logs" class="block px-6 py-3 hover:bg-slate-800 transition-colors" active-class="bg-blue-600 hover:bg-blue-600">
+              Log Hệ Thống
             </NuxtLink>
           </li>
         </ul>

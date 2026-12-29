@@ -85,6 +85,9 @@ public class PhatSinhSanPham
     [MaxLength(1000)]
     public string? UpdateTonKhoNote { get; set; }
 
+    [MaxLength(1000)]
+    public string? GhiChu { get; set; }
+
     [NotMapped]
     public string? LyDoTraVe { get; set; }
 }

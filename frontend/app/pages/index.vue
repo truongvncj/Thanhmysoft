@@ -48,16 +48,16 @@
         <!-- Form cho Lái xe -->
         <template v-if="selectedRole === 'driver'">
           <div class="flex flex-col gap-2">
-            <label class="text-sm font-semibold text-slate-600">Số thẻ</label>
-            <input v-model="driverSothe" @keyup.enter="handleDriverAuth" type="text" class="px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors" placeholder="Nhập số thẻ">
+            <label class="text-sm font-semibold text-slate-600">Username</label>
+            <input v-model="driverSothe" @keyup.enter="handleDriverAuth" type="text" class="px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors" placeholder="Nhập Username">
           </div>
         </template>
         
         <!-- Form cho Nhân viên -->
         <template v-if="selectedRole === 'employee'">
           <div class="flex flex-col gap-2">
-            <label class="text-sm font-semibold text-slate-600">Mã nhân viên</label>
-            <input v-model="employeeMnv" type="text" class="px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors" placeholder="Nhập mã nhân viên">
+            <label class="text-sm font-semibold text-slate-600">Username</label>
+            <input v-model="employeeMnv" type="text" class="px-4 py-3 bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors" placeholder="Nhập username">
           </div>
           <div class="flex flex-col gap-2 mt-2">
             <label class="text-sm font-semibold text-slate-600">Mật khẩu</label>
@@ -167,9 +167,9 @@ const handleDriverAuth = async () => {
       localStorage.setItem('driver_tenNvt', res.driver.tenNvt || '')
     }
     
-    router.push('/driver')
+    router.push('/driver/dangky')
   } catch (err) {
-    alert(err.response?._data?.message || 'Số thẻ không hợp lệ hoặc không tồn tại.')
+    alert(err.response?._data?.message || 'Username không hợp lệ hoặc không tồn tại.')
   }
 }
 
@@ -184,10 +184,12 @@ const handleLogin = async () => {
           password: adminPassword.value
         }
       })
-      // Save info if needed, then redirect
+      if (process.client && res.admin) {
+        localStorage.setItem('admin_info', JSON.stringify(res.admin))
+      }
       router.push('/admin')
     } catch (err) {
-      alert(err.response?._data?.message || 'Tên đăng nhập hoặc mật khẩu không đúng.')
+      alert(err.response?._data?.message || 'Username hoặc mật khẩu không đúng.')
     }
   } else if (selectedRole.value === 'carrier') {
     try {
@@ -228,8 +230,8 @@ const handleLogin = async () => {
         localStorage.setItem('employee_info', JSON.stringify(res.nhanvien))
         localStorage.setItem('employee_khohang', JSON.stringify(res.khohang))
         
-        const perms = res.nhanvien.permissions || ''
-        if (!perms.includes('Dashboard') && perms.includes('Admin_')) {
+        const perms = (res.nhanvien.permissions || '').split(',').map(p => p.trim())
+        if (!res.nhanvien.isAdmin && !perms.includes('Dashboard') && (perms.includes('Admin') || perms.some(p => p.startsWith('Admin_')))) {
           // Nếu không có quyền màn hình điều độ nhưng có quyền Admin, thì vào Admin
           router.push('/admin')
         } else {
@@ -237,7 +239,7 @@ const handleLogin = async () => {
         }
       }
     } catch (err) {
-      alert(err.response?._data?.message || 'Mã nhân viên hoặc mật khẩu không đúng.')
+      alert(err.response?._data?.message || 'Username hoặc mật khẩu không đúng.')
     }
   } else {
     alert('Chức năng đang được phát triển')

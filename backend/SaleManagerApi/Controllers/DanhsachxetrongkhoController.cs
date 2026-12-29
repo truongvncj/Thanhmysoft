@@ -82,6 +82,12 @@ public class DanhsachxetrongkhoController : ControllerBase
         var allPhatSinhs = await phatSinhQuery.ToListAsync();
 
         var xeIds = list.Select(d => d.Id).ToList();
+        var allPickerTickets = await _context.PickerTickets
+            .AsNoTracking()
+            .Include(p => p.Participants)
+            .Where(p => xeIds.Contains(p.DanhsachxetrongkhoId))
+            .ToListAsync();
+
         var allTaiLieuDinhKems = await _context.TaiLieuDinhKems
             .Where(t => xeIds.Contains(t.DanhsachxetrongkhoId))
             .OrderByDescending(t => t.GioDinhKem)
@@ -124,6 +130,66 @@ public class DanhsachxetrongkhoController : ControllerBase
             var hasPhieuNhapHang = phatSinhs.Any(p => p.LoaiPhatSinh == "Nhập" && IsNhapHangLoai(p.LoaiNhapXuat));
             var hasPhieuVo = phatSinhs.Any(p => IsVoLoai(p.LoaiNhapXuat));
             var hasPhieuTraVe = phatSinhs.Any(p => IsTraVeLoai(p.LoaiNhapXuat));
+
+            var xePickerTickets = allPickerTickets.Where(p => p.DanhsachxetrongkhoId == dt.Id).ToList();
+            object? BuildPickerStatusInfo(bool hasPhieu, string ticketType)
+            {
+                if (!hasPhieu) return null;
+                var pt = xePickerTickets.FirstOrDefault(p => string.Equals(p.TicketType, ticketType, StringComparison.OrdinalIgnoreCase));
+                if (pt == null)
+                {
+                    return new
+                    {
+                        status = "Waiting",
+                        label = "Chờ xe nâng nhận",
+                        pickers = Array.Empty<string>(),
+                        completedAt = (DateTime?)null
+                    };
+                }
+
+                var pickerNames = pt.Participants
+                    .OrderByDescending(x => x.IsPrimary)
+                    .ThenBy(x => x.JoinedAt)
+                    .Select(x => string.IsNullOrWhiteSpace(x.PickerName) ? x.PickerMnv : x.PickerName)
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct()
+                    .ToList();
+                if (pickerNames.Count == 0 && (!string.IsNullOrWhiteSpace(pt.PickerName) || !string.IsNullOrWhiteSpace(pt.PickerMnv)))
+                {
+                    pickerNames.Add(string.IsNullOrWhiteSpace(pt.PickerName) ? pt.PickerMnv : pt.PickerName);
+                }
+
+                var isDone = string.Equals(pt.Status, "Completed", StringComparison.OrdinalIgnoreCase);
+                return new
+                {
+                    status = isDone ? "Completed" : "InProgress",
+                    label = isDone ? "Hoàn thành" : "Đang thực hiện",
+                    pickers = pickerNames,
+                    completedAt = pt.CompletedAt
+                };
+            }
+
+            var pickerStatuses = new
+            {
+                xuat = BuildPickerStatusInfo(hasPhieuXuatHang, "xuat"),
+                nhap = BuildPickerStatusInfo(hasPhieuNhapHang, "nhap"),
+                vo = BuildPickerStatusInfo(hasPhieuVo, "vo"),
+                trave = BuildPickerStatusInfo(hasPhieuTraVe, "trave")
+            };
+
+            List<string> ExtractChuY(IEnumerable<PhatSinhSanPham> list) => list
+                .Select(p => (p.GhiChu ?? string.Empty).Trim())
+                .Where(s => !string.IsNullOrEmpty(s))
+                .Distinct()
+                .ToList();
+
+            var chuYByTicketType = new
+            {
+                xuat = ExtractChuY(phatSinhs.Where(p => p.LoaiPhatSinh == "Xuất")),
+                nhap = ExtractChuY(phatSinhs.Where(p => p.LoaiPhatSinh == "Nhập" && IsNhapHangLoai(p.LoaiNhapXuat))),
+                vo = ExtractChuY(phatSinhs.Where(p => IsVoLoai(p.LoaiNhapXuat))),
+                trave = ExtractChuY(phatSinhs.Where(p => IsTraVeLoai(p.LoaiNhapXuat)))
+            };
 
             var chungTuList = chungTus.Select(c => 
             {
@@ -186,6 +252,8 @@ public class DanhsachxetrongkhoController : ControllerBase
                 HasPhieuNhapHang = hasPhieuNhapHang,
                 HasPhieuVo = hasPhieuVo,
                 HasPhieuTraVe = hasPhieuTraVe,
+                PickerStatuses = pickerStatuses,
+                ChuYByTicketType = chuYByTicketType,
                 TaiLieuDinhKems = allTaiLieuDinhKems.Where(t => t.DanhsachxetrongkhoId == dt.Id).ToList(),
                 ThoiGianTrongSan = GetThoiGianTrongSan(dt)
             });
@@ -505,6 +573,67 @@ public class DanhsachxetrongkhoController : ControllerBase
         if (record == null) return NotFound(new { message = "Không tìm thấy chuyến xe." });
 
         if (newStatus < 0 || newStatus > 3) return BadRequest(new { message = "Trạng thái không hợp lệ." });
+
+        // Thủ kho chỉ được xác nhận hoàn thành (newStatus == 2) khi xe nâng đã hoàn thành cẩu toàn bộ các phiếu của xe này
+        if (newStatus == 2)
+        {
+            var nextTrip = await _context.Danhsachxetrongkhos
+                .AsNoTracking()
+                .Where(d => d.Sothe == record.Sothe && d.GioDangKy > record.GioDangKy)
+                .OrderBy(d => d.GioDangKy)
+                .FirstOrDefaultAsync();
+
+            var phatSinhsQuery = _context.PhatSinhSanPhams
+                .AsNoTracking()
+                .Where(p => p.Sothe == record.Sothe
+                         && p.ThoiGian >= record.GioDangKy
+                         && (nextTrip == null || p.ThoiGian < nextTrip.GioDangKy));
+            if (record.KhohangId.HasValue)
+            {
+                phatSinhsQuery = phatSinhsQuery.Where(p => p.KhohangId == record.KhohangId.Value);
+            }
+            var tripPhatSinhs = await phatSinhsQuery.ToListAsync();
+
+            var requiredTypes = new List<(string Code, string Label)>();
+            if (tripPhatSinhs.Any(p => p.LoaiPhatSinh == "Xuất"))
+                requiredTypes.Add(("xuat", "Phiếu cẩu hàng xuất"));
+            if (tripPhatSinhs.Any(p => p.LoaiPhatSinh == "Nhập" && IsNhapHangLoai(p.LoaiNhapXuat)))
+                requiredTypes.Add(("nhap", "Phiếu cẩu hàng nhập"));
+            if (tripPhatSinhs.Any(p => IsVoLoai(p.LoaiNhapXuat)))
+                requiredTypes.Add(("vo", "Phiếu cẩu vỏ"));
+            if (tripPhatSinhs.Any(p => IsTraVeLoai(p.LoaiNhapXuat)))
+                requiredTypes.Add(("trave", "Phiếu cẩu hàng trả về"));
+
+            if (requiredTypes.Count > 0)
+            {
+                var pickerTickets = await _context.PickerTickets
+                    .AsNoTracking()
+                    .Where(p => p.DanhsachxetrongkhoId == record.Id)
+                    .ToListAsync();
+
+                var notCompleted = new List<string>();
+                foreach (var reqType in requiredTypes)
+                {
+                    var pt = pickerTickets.FirstOrDefault(p => string.Equals(p.TicketType, reqType.Code, StringComparison.OrdinalIgnoreCase));
+                    if (pt == null)
+                    {
+                        notCompleted.Add($"{reqType.Label} (Chờ xe nâng nhận)");
+                    }
+                    else if (!string.Equals(pt.Status, "Completed", StringComparison.OrdinalIgnoreCase))
+                    {
+                        notCompleted.Add($"{reqType.Label} (Đang thực hiện)");
+                    }
+                }
+
+                if (notCompleted.Count > 0)
+                {
+                    return BadRequest(new
+                    {
+                        message = $"Chưa thể xác nhận hoàn thành! Xe nâng chưa hoàn thành cẩu: {string.Join(", ", notCompleted)}."
+                    });
+                }
+            }
+        }
 
         record.TrangThai = newStatus;
         

@@ -58,25 +58,42 @@ public class NhaVanTaisController : ControllerBase
             return BadRequest();
         }
 
-        _context.Entry(nvt).State = EntityState.Modified;
+        var existing = await _context.NhaVanTais.FindAsync(id);
+        if (existing == null)
+        {
+            return NotFound();
+        }
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!NhaVanTaiExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
+        existing.TenNvt = nvt.TenNvt;
+        existing.Password = nvt.Password;
+
+        await _context.SaveChangesAsync();
 
         return NoContent();
+    }
+
+    public class LockNhaVanTaiRequest
+    {
+        public bool IsLocked { get; set; }
+    }
+
+    [HttpPut("{id}/lock")]
+    public async Task<IActionResult> ToggleLockNhaVanTai(string id, [FromBody] LockNhaVanTaiRequest request)
+    {
+        var nvt = await _context.NhaVanTais.FindAsync(id);
+        if (nvt == null)
+        {
+            return NotFound(new { message = "Không tìm thấy nhà vận tải" });
+        }
+
+        nvt.IsLocked = request.IsLocked;
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            message = nvt.IsLocked ? "Đã khóa nhà vận tải" : "Đã mở khóa nhà vận tải",
+            isLocked = nvt.IsLocked
+        });
     }
 
     [HttpDelete("{id}")]

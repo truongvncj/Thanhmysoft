@@ -34,20 +34,50 @@
           <tr>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mã NVT</th>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên Nhà Vận Tải</th>
+            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Trạng thái</th>
             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Thao tác</th>
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
           <tr v-for="nvt in nhaVanTais" :key="nvt.maNvt" class="hover:bg-gray-50 transition-colors">
             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ nvt.maNvt }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ nvt.tenNvt }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-medium">{{ nvt.tenNvt }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-center">
+              <span v-if="nvt.isLocked" class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold border border-red-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Đã khóa
+              </span>
+              <span v-else class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hoạt động
+              </span>
+            </td>
             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-              <button @click="openModal(nvt)" class="text-blue-600 hover:text-blue-900 mr-4">Sửa</button>
-              <button @click="deleteNhaVanTai(nvt.maNvt)" class="text-red-600 hover:text-red-900">Xóa</button>
+              <div class="flex justify-end items-center gap-2">
+                <NuxtLink
+                  :to="`/admin/laixe?maNvt=${encodeURIComponent(nvt.maNvt)}`"
+                  class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white rounded-lg font-semibold text-sm transition-colors border border-emerald-200"
+                >
+                  Quản lý lái xe
+                </NuxtLink>
+                <button
+                  @click="openModal(nvt)"
+                  class="px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg font-semibold text-sm transition-colors border border-blue-200"
+                >
+                  Sửa
+                </button>
+                <button
+                  @click="toggleLockNhaVanTai(nvt)"
+                  :class="nvt.isLocked
+                    ? 'bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border-amber-200'
+                    : 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border-red-200'"
+                  class="px-3 py-1.5 rounded-lg font-semibold text-sm transition-colors border"
+                >
+                  {{ nvt.isLocked ? 'Mở khóa' : 'Khóa' }}
+                </button>
+              </div>
             </td>
           </tr>
           <tr v-if="nhaVanTais && nhaVanTais.length === 0">
-            <td colspan="3" class="px-6 py-8 text-center text-gray-500">Chưa có nhà vận tải nào</td>
+            <td colspan="4" class="px-6 py-8 text-center text-gray-500">Chưa có nhà vận tải nào</td>
           </tr>
         </tbody>
       </table>
@@ -148,16 +178,21 @@ const saveNhaVanTai = async () => {
   }
 }
 
-const deleteNhaVanTai = async (id) => {
-  if (!await confirm('Bạn có chắc chắn muốn xóa nhà vận tải này?')) return
-  
+const toggleLockNhaVanTai = async (nvt) => {
+  const nextLocked = !nvt.isLocked
+  const msg = nextLocked
+    ? `Bạn có chắc chắn muốn khóa nhà vận tải "${nvt.tenNvt}"? Toàn bộ xe thuộc nhà vận tải này sẽ không thể đăng ký vào kho.`
+    : `Bạn có chắc chắn muốn mở khóa nhà vận tải "${nvt.tenNvt}"?`
+  if (!await confirm(msg)) return
+
   try {
-    await $fetch(`${apiBase}/NhaVanTais/${id}`, {
-      method: 'DELETE'
+    await $fetch(`${apiBase}/NhaVanTais/${encodeURIComponent(nvt.maNvt)}/lock`, {
+      method: 'PUT',
+      body: { isLocked: nextLocked }
     })
     await refresh()
   } catch (err) {
-    alert('Có lỗi xảy ra khi xóa nhà vận tải')
+    alert(err.response?._data?.message || 'Có lỗi xảy ra khi cập nhật trạng thái khóa nhà vận tải')
     console.error(err)
   }
 }

@@ -33,12 +33,15 @@
           <div v-for="item in nhanviens" :key="'mob-'+item.mnv" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3 relative">
             <div class="flex justify-between items-start">
               <div>
-                <h3 class="font-bold text-lg text-gray-900">{{ item.tnv }}</h3>
-                <p class="text-sm font-medium text-amber-600">{{ item.mnv }}</p>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-lg text-gray-900">{{ item.tnv }}</h3>
+                  <span v-if="isDefaultAdmin(item)" class="px-2 py-0.5 bg-purple-100 text-purple-700 text-[11px] font-bold rounded-full">Mặc định</span>
+                </div>
+                <p class="text-sm font-medium text-amber-600">Username: {{ item.mnv }}</p>
               </div>
               <div class="flex gap-2">
                 <button @click="openModal(item)" class="text-blue-600 bg-blue-50 p-2 rounded-lg hover:bg-blue-100">Sửa</button>
-                <button @click="deleteItem(item.mnv)" class="text-red-600 bg-red-50 p-2 rounded-lg hover:bg-red-100">Xóa</button>
+                <button v-if="!isDefaultAdmin(item)" @click="deleteItem(item.mnv)" class="text-red-600 bg-red-50 p-2 rounded-lg hover:bg-red-100">Xóa</button>
               </div>
             </div>
             <div class="space-y-1 mt-2 text-sm">
@@ -69,7 +72,7 @@
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mã NV</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên nhân viên</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chức danh</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mật khẩu</th>
@@ -78,7 +81,12 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
               <tr v-for="item in nhanviens" :key="item.mnv" class="hover:bg-gray-50 transition-colors">
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">{{ item.mnv }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                  <div class="flex items-center gap-2">
+                    <span>{{ item.mnv }}</span>
+                    <span v-if="isDefaultAdmin(item)" class="px-2 py-0.5 bg-purple-100 text-purple-700 text-[11px] font-bold rounded-full">Admin mặc định</span>
+                  </div>
+                </td>
                 <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ item.tnv }}</td>
                 <td class="px-6 py-4 text-sm text-gray-500">{{ item.chucdanh }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -93,7 +101,7 @@
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <button @click="openModal(item)" class="text-blue-600 hover:text-blue-900 mr-4">Sửa</button>
-                  <button @click="deleteItem(item.mnv)" class="text-red-600 hover:text-red-900">Xóa</button>
+                  <button v-if="!isDefaultAdmin(item)" @click="deleteItem(item.mnv)" class="text-red-600 hover:text-red-900">Xóa</button>
                 </td>
               </tr>
               <tr v-if="nhanviens.length === 0">
@@ -111,8 +119,8 @@
         <h3 class="text-lg font-bold text-gray-900 mb-4">{{ isEdit ? 'Cập nhật' : 'Thêm mới' }} Nhân Viên</h3>
         <form @submit.prevent="saveItem" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Mã nhân viên (MNV)</label>
-            <input v-model="form.mnv" type="text" required :disabled="isEdit" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-shadow disabled:bg-gray-100" placeholder="Nhập mã nhân viên..." />
+            <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+            <input v-model="form.mnv" type="text" required :disabled="isEdit" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-shadow disabled:bg-gray-100" placeholder="Nhập username..." />
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu</label>
@@ -126,10 +134,8 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">Chức danh</label>
             <select v-model="form.chucdanh" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-shadow bg-white">
               <option value="" disabled>-- Chọn chức danh --</option>
-              <option value="Thủ kho">Thủ kho</option>
-              <option value="Bảo vệ">Bảo vệ</option>
-              <option value="Quản lý">Quản lý / Giám đốc</option>
-              <option value="Nhân viên">Nhân viên khác</option>
+              <option v-for="role in chucDanhOptions" :key="role" :value="role">{{ role }}</option>
+              <option v-if="form.chucdanh && !chucDanhOptions.includes(form.chucdanh)" :value="form.chucdanh">{{ form.chucdanh }}</option>
             </select>
           </div>
           <div class="flex justify-end gap-3 mt-6">
@@ -171,11 +177,26 @@ const form = reactive({
   permissions: ''
 })
 
+const chucDanhOptions = ['Thủ kho', 'Bảo Vệ', 'Sup Kho', 'Data Kho', 'Lái xe nâng', 'Admin']
+
+const isDefaultAdmin = (item) => (item?.mnv || '').trim().toLowerCase() === 'tr'
+
+const normalizeChucDanh = (value) => {
+  if (!value) return ''
+  const lower = value.trim().toLowerCase()
+  if (lower === 'sub' || lower === 'sup') return 'Sup Kho'
+  const matched = chucDanhOptions.find(opt => opt.toLowerCase() === lower)
+  return matched || value
+}
+
 const fetchList = async () => {
   loading.value = true
   try {
     const res = await $fetch(`${apiBase}/Nhanviens`)
-    nhanviens.value = res || []
+    const list = res || []
+    // Show default admin "Tr" first
+    list.sort((a, b) => (isDefaultAdmin(b) ? 1 : 0) - (isDefaultAdmin(a) ? 1 : 0))
+    nhanviens.value = list
   } catch (err) {
     console.error(err)
     nhanviens.value = []
@@ -184,12 +205,12 @@ const fetchList = async () => {
   }
 }
 
-const openModal = async (item = null) => {
+const openModal = (item = null) => {
   if (item) {
     isEdit.value = true
     form.mnv = item.mnv
     form.tnv = item.tnv
-    form.chucdanh = item.chucdanh
+    form.chucdanh = normalizeChucDanh(item.chucdanh)
     form.password = item.password || ''
     form.permissions = item.permissions || ''
   } else {
@@ -204,7 +225,7 @@ const openModal = async (item = null) => {
   isModalOpen.value = true
 }
 
-const closeModal = async () => {
+const closeModal = () => {
   isModalOpen.value = false
 }
 
@@ -213,12 +234,19 @@ const saveItem = async () => {
   try {
     // Tự động cấp quyền mặc định khi thêm mới
     if (!isEdit.value && !form.permissions) {
-      if (form.chucdanh === 'Thủ kho') {
+      const roleLower = (form.chucdanh || '').toLowerCase()
+      if (roleLower === 'thủ kho') {
         form.permissions = 'Dashboard,ThuKho'
-      } else if (form.chucdanh === 'Bảo vệ') {
+      } else if (roleLower === 'bảo vệ') {
         form.permissions = 'Dashboard,BaoVe'
-      } else if (form.chucdanh === 'Quản lý') {
-        form.permissions = 'Dashboard,ThuKho,BaoVe,Admin_NhanVien,Admin_PhanQuyen,Admin_KhoHang,Admin_BieuMau'
+      } else if (roleLower === 'sup kho' || roleLower === 'sub' || roleLower === 'sup') {
+        form.permissions = 'Dashboard,SupKho,ThuKho'
+      } else if (roleLower === 'data kho') {
+        form.permissions = 'Dashboard,DataKho,ThuKho'
+      } else if (roleLower === 'lái xe nâng') {
+        form.permissions = 'Dashboard,LaiXeNang,BaoVe'
+      } else if (roleLower === 'admin') {
+        form.permissions = 'Admin,Dashboard,ThuKho,SupKho,DataKho,LaiXeNang,LaiXe,BaoVe,Admin_NhaVanTai,Admin_LaiXe,Admin_NhanVien,Admin_PhanQuyen,Admin_KhoHang,Admin_BieuMau'
       }
     }
 

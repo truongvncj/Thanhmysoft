@@ -12,17 +12,17 @@
       <nav class="flex-none md:flex-1 py-3 md:py-6 overflow-x-auto md:overflow-y-auto hide-scrollbar">
         <ul class="flex flex-row md:flex-col space-x-2 md:space-x-0 md:space-y-2 px-4 w-max md:w-auto mx-auto">
           <li>
-            <NuxtLink to="/driver" class="flex items-center gap-3 px-4 py-2 md:py-3 rounded-xl transition-all duration-200 hover:bg-blue-600 hover:text-white whitespace-nowrap" exactActiveClass="bg-blue-600 text-white shadow-md">
+            <div aria-disabled="true" class="flex items-center gap-3 px-4 py-2 md:py-3 rounded-xl opacity-50 cursor-not-allowed select-none whitespace-nowrap">
               <span class="font-medium text-sm md:text-base">Pre-Trip Checklist</span>
-            </NuxtLink>
+            </div>
           </li>
           <li>
-            <NuxtLink :to="state.daDangTai ? '/driver/vesinh' : undefined" :class="['flex items-center gap-3 px-4 py-2 md:py-3 rounded-xl transition-all duration-200 whitespace-nowrap', state.daDangTai ? 'hover:bg-blue-600 hover:text-white' : 'opacity-50 cursor-not-allowed']" exactActiveClass="bg-blue-600 text-white shadow-md">
+            <div aria-disabled="true" class="flex items-center gap-3 px-4 py-2 md:py-3 rounded-xl opacity-50 cursor-not-allowed select-none whitespace-nowrap">
               <span class="font-medium text-sm md:text-base">Kiểm tra vệ sinh</span>
-            </NuxtLink>
+            </div>
           </li>
           <li>
-            <NuxtLink :to="state.daVeSinh ? '/driver/dangky' : undefined" :class="['flex items-center gap-3 px-4 py-2 md:py-3 rounded-xl transition-all duration-200 whitespace-nowrap', state.daVeSinh ? 'hover:bg-blue-600 hover:text-white' : 'opacity-50 cursor-not-allowed']" exactActiveClass="bg-blue-600 text-white shadow-md">
+            <NuxtLink to="/driver/dangky" class="flex items-center gap-3 px-4 py-2 md:py-3 rounded-xl transition-all duration-200 hover:bg-blue-600 hover:text-white whitespace-nowrap" exactActiveClass="bg-blue-600 text-white shadow-md">
               <span class="font-medium text-sm md:text-base">Đăng ký xe vào kho</span>
             </NuxtLink>
           </li>
@@ -53,7 +53,7 @@
         <div class="flex-1 flex justify-center items-center gap-2 flex-wrap text-center w-full">
           <span class="text-slate-800 font-bold text-base md:text-lg">{{ driverTen || 'Tài xế' }}</span>
           <span class="text-slate-300 font-medium hidden sm:inline">|</span>
-          <span class="text-slate-600 font-medium text-sm md:text-base whitespace-nowrap">Số thẻ: {{ driverSothe }}</span>
+          <span class="text-slate-600 font-medium text-sm md:text-base whitespace-nowrap">Username: {{ driverSothe }}</span>
         </div>
 
         <div class="flex items-center gap-4 w-full sm:w-1/3 justify-center sm:justify-end">

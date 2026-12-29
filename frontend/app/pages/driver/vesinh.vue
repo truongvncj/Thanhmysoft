@@ -207,8 +207,7 @@ onMounted(() => {
   if (process.client) {
     sothe.value = localStorage.getItem('driver_sothe') || ''
     if (sothe.value) {
-      fetchState()
-      fetchParams()
+      router.replace('/driver/dangky')
     } else {
       router.push('/')
     }

@@ -39,6 +39,11 @@ public class AppDbContext : DbContext
     public DbSet<DodAction> DodActions { get; set; }
     public DbSet<DodStatusConfig> DodStatusConfigs { get; set; }
     public DbSet<TaiLieuDinhKem> TaiLieuDinhKems { get; set; }
+    public DbSet<PickerTicket> PickerTickets { get; set; }
+    public DbSet<PickerTicketItem> PickerTicketItems { get; set; }
+    public DbSet<PickerTicketConfirmLog> PickerTicketConfirmLogs { get; set; }
+    public DbSet<PickerTicketParticipant> PickerTicketParticipants { get; set; }
+    public DbSet<SystemLog> SystemLogs { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -63,6 +68,57 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<TaiLieuDinhKem>()
             .HasIndex(t => t.LoaiNguoiDinhKem);
+
+        modelBuilder.Entity<PickerTicket>()
+            .HasMany(p => p.Items)
+            .WithOne(i => i.PickerTicket)
+            .HasForeignKey(i => i.PickerTicketId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<PickerTicket>()
+            .HasMany(p => p.ConfirmLogs)
+            .WithOne(c => c.PickerTicket)
+            .HasForeignKey(c => c.PickerTicketId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<PickerTicket>()
+            .HasMany(p => p.Participants)
+            .WithOne(pt => pt.PickerTicket)
+            .HasForeignKey(pt => pt.PickerTicketId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<PickerTicketParticipant>()
+            .HasIndex(pt => new { pt.PickerTicketId, pt.PickerMnv });
+
+        modelBuilder.Entity<PickerTicket>()
+            .HasIndex(p => p.LenhDieuChuyenNoiBoId);
+
+        modelBuilder.Entity<PickerTicketConfirmLog>()
+            .HasOne(c => c.PickerTicketItem)
+            .WithMany()
+            .HasForeignKey(c => c.PickerTicketItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<PickerTicketConfirmLog>()
+            .HasIndex(c => new { c.PickerTicketId, c.PickerTicketItemId });
+
+        modelBuilder.Entity<PickerTicket>()
+            .HasIndex(p => new { p.DanhsachxetrongkhoId, p.TicketType });
+
+        modelBuilder.Entity<SystemLog>()
+            .HasIndex(l => l.CreatedAt);
+
+        modelBuilder.Entity<SystemLog>()
+            .HasIndex(l => new { l.LogCategory, l.CreatedAt });
+
+        modelBuilder.Entity<SystemLog>()
+            .HasIndex(l => new { l.Module, l.CreatedAt });
+
+        modelBuilder.Entity<SystemLog>()
+            .HasIndex(l => l.Username);
+
+        modelBuilder.Entity<SystemLog>()
+            .HasIndex(l => l.DocId);
         
         // Seed some initial data
         modelBuilder.Entity<Product>().HasData(

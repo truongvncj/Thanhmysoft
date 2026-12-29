@@ -895,6 +895,10 @@ namespace SaleManagerApi.Migrations
                         .HasColumnType("text")
                         .HasColumnName("manvt");
 
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("islocked");
+
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("text")
@@ -985,6 +989,10 @@ namespace SaleManagerApi.Migrations
                     b.Property<string>("DonViTinh")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<DateTime?>("HanSuDung")
                         .HasColumnType("timestamp without time zone");
@@ -1127,6 +1135,251 @@ namespace SaleManagerApi.Migrations
                     b.HasIndex("KhohangId");
 
                     b.ToTable("PhieuDemKhos");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.PickerTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BienSo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid>("DanhsachxetrongkhoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("KhohangId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("LenhDieuChuyenNoiBoId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("PickedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("PickerMnv")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PickerName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Sothe")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TenLaiXe")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("TenNhaThauVanTai")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("TicketType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LenhDieuChuyenNoiBoId");
+
+                    b.HasIndex("DanhsachxetrongkhoId", "TicketType");
+
+                    b.ToTable("picker_tickets");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.PickerTicketConfirmLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ConfirmedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("ConfirmedByMnv")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ConfirmedByName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("DonViTinh")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("MaSanPham")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTime?>("NgaySanXuat")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("PickerTicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PickerTicketItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SoLuongDaCau")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TenSanPham")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ViTriDi")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ViTriThucTe")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ViTriYeuCau")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PickerTicketItemId");
+
+                    b.HasIndex("PickerTicketId", "PickerTicketItemId");
+
+                    b.ToTable("picker_ticket_confirm_logs");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.PickerTicketItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DonViTinh")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("MaSanPham")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTime?>("NgaySanXuat")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("PickerTicketId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SoLuongChanYeuCau")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SoLuongLeYeuCau")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SoLuongThucTe")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SoLuongYeuCau")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TenSanPham")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ViTriDi")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ViTriThucTe")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ViTriYeuCau")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PickerTicketId");
+
+                    b.ToTable("picker_ticket_items");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.PickerTicketParticipant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("PickerMnv")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PickerName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("PickerTicketId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PickerTicketId", "PickerMnv");
+
+                    b.ToTable("picker_ticket_participants");
                 });
 
             modelBuilder.Entity("SaleManagerApi.Models.PreTripChecklistParam", b =>
@@ -1297,6 +1550,130 @@ namespace SaleManagerApi.Migrations
                     b.HasIndex("KhohangId");
 
                     b.ToTable("sanpham");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.SystemLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("action_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DetailJson")
+                        .HasColumnType("text")
+                        .HasColumnName("detail_json");
+
+                    b.Property<string>("DeviceInfo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("device_info");
+
+                    b.Property<string>("DocId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("doc_id");
+
+                    b.Property<string>("HttpMethod")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("http_method");
+
+                    b.Property<string>("IpAddress")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("ip_address");
+
+                    b.Property<bool>("IsSuccess")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_success");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("location");
+
+                    b.Property<string>("LogCategory")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("log_category");
+
+                    b.Property<string>("MacAddress")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("mac_address");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("module");
+
+                    b.Property<string>("RequestPath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("request_path");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_code");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("summary");
+
+                    b.Property<string>("UserDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("user_display_name");
+
+                    b.Property<string>("UserRole")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("user_role");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("username");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("DocId");
+
+                    b.HasIndex("Username");
+
+                    b.HasIndex("LogCategory", "CreatedAt");
+
+                    b.HasIndex("Module", "CreatedAt");
+
+                    b.ToTable("system_logs");
                 });
 
             modelBuilder.Entity("SaleManagerApi.Models.TaiLieuDinhKem", b =>
@@ -1689,6 +2066,10 @@ namespace SaleManagerApi.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<DateTime?>("HanSuDung")
                         .HasColumnType("timestamp without time zone");
 
@@ -1809,6 +2190,47 @@ namespace SaleManagerApi.Migrations
                     b.Navigation("Khohang");
                 });
 
+            modelBuilder.Entity("SaleManagerApi.Models.PickerTicketConfirmLog", b =>
+                {
+                    b.HasOne("SaleManagerApi.Models.PickerTicket", "PickerTicket")
+                        .WithMany("ConfirmLogs")
+                        .HasForeignKey("PickerTicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SaleManagerApi.Models.PickerTicketItem", "PickerTicketItem")
+                        .WithMany()
+                        .HasForeignKey("PickerTicketItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PickerTicket");
+
+                    b.Navigation("PickerTicketItem");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.PickerTicketItem", b =>
+                {
+                    b.HasOne("SaleManagerApi.Models.PickerTicket", "PickerTicket")
+                        .WithMany("Items")
+                        .HasForeignKey("PickerTicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PickerTicket");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.PickerTicketParticipant", b =>
+                {
+                    b.HasOne("SaleManagerApi.Models.PickerTicket", "PickerTicket")
+                        .WithMany("Participants")
+                        .HasForeignKey("PickerTicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PickerTicket");
+                });
+
             modelBuilder.Entity("SaleManagerApi.Models.Sanpham", b =>
                 {
                     b.HasOne("SaleManagerApi.Models.DodRule", "DodRule")
@@ -1878,6 +2300,15 @@ namespace SaleManagerApi.Migrations
             modelBuilder.Entity("SaleManagerApi.Models.PhieuDemKho", b =>
                 {
                     b.Navigation("ChiTiets");
+                });
+
+            modelBuilder.Entity("SaleManagerApi.Models.PickerTicket", b =>
+                {
+                    b.Navigation("ConfirmLogs");
+
+                    b.Navigation("Items");
+
+                    b.Navigation("Participants");
                 });
 #pragma warning restore 612, 618
         }

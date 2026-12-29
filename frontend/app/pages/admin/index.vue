@@ -31,19 +31,7 @@
               <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
             </div>
             <h2 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">Nhà Vận Tải</h2>
-            <p class="text-slate-500 text-sm leading-relaxed">Quản lý danh sách, thông tin và hợp đồng các nhà vận tải đối tác.</p>
-          </div>
-        </NuxtLink>
-
-        <!-- Lái xe Card -->
-        <NuxtLink to="/admin/laixe" class="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:border-emerald-200 transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
-          <div class="absolute -right-6 -top-6 w-24 h-24 bg-emerald-50 rounded-full group-hover:scale-150 transition-transform duration-500 ease-out z-0"></div>
-          <div class="relative z-10">
-            <div class="w-14 h-14 bg-emerald-100 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-inner">
-              <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
-            </div>
-            <h2 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-emerald-600 transition-colors">Lái Xe</h2>
-            <p class="text-slate-500 text-sm leading-relaxed">Quản lý hồ sơ tài xế, bằng lái xe, phương tiện và trạng thái hoạt động.</p>
+            <p class="text-slate-500 text-sm leading-relaxed">Quản lý danh sách nhà vận tải, khóa/mở khóa và quản lý lái xe theo từng nhà vận tải.</p>
           </div>
         </NuxtLink>
 
@@ -167,6 +155,18 @@
           </div>
         </NuxtLink>
 
+        <!-- Log Hệ Thống Card -->
+        <NuxtLink to="/admin/system-logs" class="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-xl hover:border-slate-300 transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-24 h-24 bg-slate-100 rounded-full group-hover:scale-150 transition-transform duration-500 ease-out z-0"></div>
+          <div class="relative z-10">
+            <div class="w-14 h-14 bg-slate-800 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-inner">
+              <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            </div>
+            <h2 class="text-xl font-bold text-slate-800 mb-2 group-hover:text-slate-900 transition-colors">Log Hệ Thống</h2>
+            <p class="text-slate-500 text-sm leading-relaxed">Báo cáo lịch sử đăng nhập (IP, MAC, vị trí) và nhật ký thêm, sửa, xóa theo từng phần hành trong 30 ngày.</p>
+          </div>
+        </NuxtLink>
+
       </div>
     </main>
   </div>
@@ -182,7 +182,9 @@ definePageMeta({
 const router = useRouter()
 
 const logout = () => {
-  // Can add clear token / state logic here later
+  if (process.client) {
+    localStorage.removeItem('admin_info')
+  }
   router.push('/')
 }
 </script>

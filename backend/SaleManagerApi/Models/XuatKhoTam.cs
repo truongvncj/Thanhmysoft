@@ -42,4 +42,7 @@ public class XuatKhoTam
     public DateTime? HanSuDung { get; set; }
 
     public int? KhohangId { get; set; }
+
+    [MaxLength(1000)]
+    public string? GhiChu { get; set; }
 }

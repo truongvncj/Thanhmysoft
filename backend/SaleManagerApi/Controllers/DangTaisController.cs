@@ -18,7 +18,7 @@ public class DangTaisController : ControllerBase
 
     // Lấy trạng thái trong ngày của 1 thẻ
     [HttpGet("state")]
-    public async Task<IActionResult> GetState([FromQuery] string sothe)
+    public IActionResult GetState([FromQuery] string sothe)
     {
         if (string.IsNullOrEmpty(sothe))
         {
@@ -26,29 +26,8 @@ public class DangTaisController : ControllerBase
         }
 
         sothe = sothe.Trim();
-        var today = DateTime.UtcNow.AddHours(7).Date;
-
-        var hasPreTrip = await _context.DailyPreTripChecklists
-            .AnyAsync(p => p.Sothe == sothe && p.Date.Date == today);
-
-        var lastVeSinh = await _context.DailyKiemtravesinhxes
-            .Where(v => v.Sothe == sothe && v.NgayKiemTra.Date == today)
-            .OrderByDescending(v => v.NgayKiemTra)
-            .FirstOrDefaultAsync();
-
-        var lastDangTai = await _context.DangTais
-            .Where(d => d.Sothe == sothe && d.NgayDangTai.Date == today)
-            .OrderByDescending(d => d.NgayDangTai)
-            .FirstOrDefaultAsync();
-
-        bool daVeSinh = false;
-        if (lastVeSinh != null)
-        {
-            if (lastDangTai == null) daVeSinh = true;
-            else if (lastVeSinh.NgayKiemTra > lastDangTai.NgayDangTai) daVeSinh = true;
-        }
-
-        return Ok(new { sothe, daDangTai = hasPreTrip, daVeSinh });
+        // Ngầm coi như lái xe đã hoàn thành Pre-Trip Checklist và Kiểm tra vệ sinh xe
+        return Ok(new { sothe, daDangTai = true, daVeSinh = true });
     }
 
     [HttpGet("pre-trip-result")]
@@ -80,13 +59,72 @@ public class DangTaisController : ControllerBase
         return Ok(result);
     }
 
+    private async Task<Thenhathau?> ResolveDriverOrAdminAsync(string sothe)
+    {
+        var driver = await _context.Thenhathaus.FirstOrDefaultAsync(t => t.Sothe.Trim() == sothe);
+        if (driver != null) return driver;
+
+        var lower = sothe.ToLower();
+        var adminRecord = await _context.Admins.FirstOrDefaultAsync(a => a.Name.ToLower() == lower);
+        if (adminRecord != null)
+        {
+            return new Thenhathau
+            {
+                MaLx = $"ADMIN_{adminRecord.Name}",
+                MaNvt = "ADMIN",
+                TenNvt = "Admin",
+                Ten = $"Admin ({adminRecord.Name})",
+                Sothe = adminRecord.Name,
+                TrangThai = 1,
+                Thoihanthe = DateTime.UtcNow.AddYears(10)
+            };
+        }
+
+        var adminNv = await _context.Nhanviens.FirstOrDefaultAsync(n => n.Mnv.ToLower() == lower);
+        if (adminNv != null && (
+            adminNv.Mnv.Equals("tr", StringComparison.OrdinalIgnoreCase) ||
+            (adminNv.Chucdanh ?? "").Trim().Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+            (adminNv.Permissions ?? "").Split(',').Any(p => p.Trim().Equals("Admin", StringComparison.OrdinalIgnoreCase))))
+        {
+            return new Thenhathau
+            {
+                MaLx = $"ADMIN_{adminNv.Mnv}",
+                MaNvt = "ADMIN",
+                TenNvt = "Admin",
+                Ten = string.IsNullOrWhiteSpace(adminNv.Tnv) ? adminNv.Mnv : adminNv.Tnv,
+                Sothe = adminNv.Mnv,
+                TrangThai = 1,
+                Thoihanthe = DateTime.UtcNow.AddYears(10)
+            };
+        }
+
+        return null;
+    }
+
+    private async Task<bool> IsCarrierLockedAsync(Thenhathau? driver)
+    {
+        if (driver == null || string.IsNullOrWhiteSpace(driver.MaNvt) || driver.MaNvt == "ADMIN") return false;
+        return await _context.NhaVanTais.AnyAsync(n => n.MaNvt == driver.MaNvt && n.IsLocked);
+    }
+
     [HttpPost("dangtai")]
     public async Task<IActionResult> DangTai([FromBody] DangTaiRequest request)
     {
         var sothe = request.Sothe?.Trim();
         if (string.IsNullOrEmpty(sothe)) return BadRequest();
 
-        var today = DateTime.UtcNow.AddHours(7).Date;
+        var driver = await ResolveDriverOrAdminAsync(sothe);
+        if (driver == null) return NotFound(new { message = "Không tìm thấy thẻ nhà thầu." });
+
+        if (driver.TrangThai != 1)
+        {
+            return StatusCode(403, new { message = "Thẻ nhà thầu chưa được duyệt hoặc đã bị khóa." });
+        }
+
+        if (await IsCarrierLockedAsync(driver))
+        {
+            return StatusCode(403, new { message = "Nhà vận tải đang bị khóa, toàn bộ xe của nhà vận tải này không thể đăng ký vào kho." });
+        }
 
         var activeTrip = await _context.Danhsachxetrongkhos
             .FirstOrDefaultAsync(x => x.Sothe == sothe && x.TrangThai < 3);
@@ -96,23 +134,7 @@ public class DangTaisController : ControllerBase
             return Conflict(new { message = "Bạn đang có một chuyến xe chưa hoàn thành! Vui lòng hoàn tất chuyến hiện tại trước khi đăng ký chuyến mới." });
         }
 
-        var lastDangTai = await _context.DangTais
-            .Where(d => d.Sothe == sothe && d.NgayDangTai.Date == today)
-            .OrderByDescending(d => d.NgayDangTai)
-            .FirstOrDefaultAsync();
-
-        var lastVeSinh = await _context.DailyKiemtravesinhxes
-            .Where(v => v.Sothe == sothe && v.NgayKiemTra.Date == today)
-            .OrderByDescending(v => v.NgayKiemTra)
-            .FirstOrDefaultAsync();
-
-        if (lastVeSinh == null || (lastDangTai != null && lastVeSinh.NgayKiemTra < lastDangTai.NgayDangTai))
-        {
-            return Conflict(new { message = "Bạn cần thực hiện kiểm tra vệ sinh xe mới cho chuyến đi này!" });
-        }
-
-        var driver = await _context.Thenhathaus.FirstOrDefaultAsync(t => t.Sothe.Trim() == sothe);
-        string tenNvt = driver != null ? driver.TenNvt : "";
+        string tenNvt = driver.TenNvt;
 
         var dangTai = new DangTai
         {
@@ -157,8 +179,10 @@ public class DangTaisController : ControllerBase
         var today = DateTime.UtcNow.AddHours(7).Date;
 
 
-        var driver = await _context.Thenhathaus.FirstOrDefaultAsync(t => t.Sothe.Trim() == sothe);
+        var driver = await ResolveDriverOrAdminAsync(sothe);
         if (driver == null) return NotFound(new { message = "Không tìm thấy thẻ nhà thầu" });
+        if (await IsCarrierLockedAsync(driver))
+            return StatusCode(403, new { message = "Nhà vận tải đang bị khóa, toàn bộ xe của nhà vận tải này không thể đăng ký vào kho." });
 
         var activeParams = await _context.KiemtravesinhxeParams.Where(p => p.IsActive).ToListAsync();
         
@@ -240,8 +264,10 @@ public class DangTaisController : ControllerBase
             return Conflict(new { message = "Bạn đã hoàn thành Pre-Trip Checklist hôm nay rồi!" });
         }
 
-        var driver = await _context.Thenhathaus.FirstOrDefaultAsync(t => t.Sothe.Trim() == sothe);
+        var driver = await ResolveDriverOrAdminAsync(sothe);
         if (driver == null) return NotFound(new { message = "Không tìm thấy thẻ nhà thầu" });
+        if (await IsCarrierLockedAsync(driver))
+            return StatusCode(403, new { message = "Nhà vận tải đang bị khóa, toàn bộ xe của nhà vận tải này không thể đăng ký vào kho." });
 
         var checklistRecord = new DailyPreTripChecklist
         {
@@ -318,18 +344,22 @@ public class DangTaisController : ControllerBase
         if (dangTai.DaDangTai)
         {
             var today = DateTime.UtcNow.AddHours(7).Date;
+            var tomorrow = today.AddDays(1);
             var record = await _context.Danhsachxetrongkhos
                 .FirstOrDefaultAsync(x => x.Sothe == sothe && x.GioDangKy == dangTai.NgayDangTai);
                 
             var preTrip = await _context.DailyPreTripChecklists
-                .Where(p => p.Sothe == sothe && p.Date.Date == today)
+                .Where(p => p.Sothe == sothe && p.Date >= today && p.Date < tomorrow)
                 .OrderByDescending(p => p.Date)
                 .FirstOrDefaultAsync();
                 
             var veSinh = await _context.DailyKiemtravesinhxes
-                .Where(v => v.Sothe == sothe && v.NgayKiemTra.Date == today)
+                .Where(v => v.Sothe == sothe && v.NgayKiemTra >= today && v.NgayKiemTra < tomorrow)
                 .OrderByDescending(v => v.NgayKiemTra)
                 .FirstOrDefaultAsync();
+
+            var effectivePreTripTime = preTrip?.Date ?? dangTai.NgayDangTai;
+            var effectiveVeSinhTime = veSinh?.NgayKiemTra ?? dangTai.NgayDangTai;
 
             if (record == null)
             {
@@ -344,19 +374,19 @@ public class DangTaisController : ControllerBase
                     GioDangKy = dangTai.NgayDangTai,
                     LyDoVaoKho = dangTai.LyDo,
                     KhohangId = dangTai.KhohangId,
-                    Pre_Tripchecklist_Time = preTrip?.Date,
-                    KiemTraVeSinh_Time = veSinh?.NgayKiemTra,
+                    Pre_Tripchecklist_Time = effectivePreTripTime,
+                    KiemTraVeSinh_Time = effectiveVeSinhTime,
                     TrangThai = 0
                 };
                 _context.Danhsachxetrongkhos.Add(record);
             }
             else
             {
-                if (record.Pre_Tripchecklist_Time == null && preTrip != null)
-                    record.Pre_Tripchecklist_Time = preTrip.Date;
+                if (record.Pre_Tripchecklist_Time == null)
+                    record.Pre_Tripchecklist_Time = effectivePreTripTime;
                     
-                if (record.KiemTraVeSinh_Time == null && veSinh != null)
-                    record.KiemTraVeSinh_Time = veSinh.NgayKiemTra;
+                if (record.KiemTraVeSinh_Time == null)
+                    record.KiemTraVeSinh_Time = effectiveVeSinhTime;
                     
                 record.KhohangId = dangTai.KhohangId;
                 if (!string.IsNullOrEmpty(dangTai.LyDo)) record.LyDoVaoKho = dangTai.LyDo;
@@ -495,8 +525,10 @@ public class DangTaisController : ControllerBase
             return BadRequest(new { message = "Xe chưa hoàn thành Pre-Trip hoặc Kiểm tra vệ sinh." });
         }
 
-        var driver = await _context.Thenhathaus.FirstOrDefaultAsync(t => t.Sothe.Trim() == sothe);
+        var driver = await ResolveDriverOrAdminAsync(sothe);
         if (driver == null) return NotFound(new { message = "Không tìm thấy thẻ nhà thầu" });
+        if (await IsCarrierLockedAsync(driver))
+            return StatusCode(403, new { message = "Nhà vận tải đang bị khóa, toàn bộ xe của nhà vận tải này không thể đăng ký vào kho." });
 
         foreach (var item in request.ChungTus)
         {

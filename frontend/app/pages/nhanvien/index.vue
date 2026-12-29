@@ -78,6 +78,30 @@
                 <span class="truncate">Đếm kho</span>
               </button>
             </li>
+            <li v-if="canDuyetDemKho">
+              <button @click="openDuyetDemKhoMenu" :class="[activeMenu === 'baocao' && activeReport === 'demkho' ? 'bg-emerald-50 text-emerald-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center justify-between px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
+                <span class="flex items-center min-w-0">
+                  <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'baocao' && activeReport === 'demkho' ? 'text-emerald-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span class="truncate">Duyệt đếm kho</span>
+                </span>
+                <span v-if="pendingDemKhoReports.length > 0" class="ml-2 py-0.5 px-2 rounded-full text-xs font-bold bg-amber-100 text-amber-700">{{ pendingDemKhoReports.length }}</span>
+              </button>
+            </li>
+            <li v-if="isLaiXeNang">
+              <button @click="openPickerListMenu" :class="[activeMenu === 'pickerlist' ? 'bg-teal-50 text-teal-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center justify-between px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
+                <span class="flex items-center min-w-0">
+                  <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'pickerlist' ? 'text-teal-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  </svg>
+                  <span class="truncate">Picker list</span>
+                </span>
+                <span v-if="pickerInProgress.length > 0 || pickerAvailable.length > 0" class="ml-2 py-0.5 px-2 rounded-full text-xs font-bold" :class="pickerInProgress.length > 0 ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-700'">
+                  {{ pickerInProgress.length > 0 ? pickerInProgress.length : pickerAvailable.length }}
+                </span>
+              </button>
+            </li>
             <li v-if="isThuKho">
               <button @click="activeMenu = 'dieuchuyen'" :class="[activeMenu === 'dieuchuyen' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900', 'group flex items-center px-3 py-2.5 text-sm rounded-lg w-full text-left transition-colors']">
                 <svg class="mr-3 h-5 w-5 flex-shrink-0" :class="activeMenu === 'dieuchuyen' ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -134,6 +158,8 @@
           <button v-if="isThuKho" @click="activeMenu = 'nhapvo'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'nhapvo' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Nhập vỏ</button>
           <button v-if="isThuKho" @click="activeMenu = 'nhaptrave'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'nhaptrave' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Nhập hàng trả về</button>
           <button v-if="isThuKho" @click="activeMenu = 'demkho'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'demkho' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Đếm kho</button>
+          <button v-if="canDuyetDemKho" @click="openDuyetDemKhoMenu" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'baocao' && activeReport === 'demkho' ? 'text-emerald-600 border-emerald-600' : 'text-slate-500 border-transparent']">Duyệt đếm kho</button>
+          <button v-if="isLaiXeNang" @click="openPickerListMenu" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'pickerlist' ? 'text-teal-600 border-teal-600' : 'text-slate-500 border-transparent']">Picker list</button>
           <button v-if="isThuKho" @click="activeMenu = 'dieuchuyen'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'dieuchuyen' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Điều chuyển nội bộ</button>
           <button v-if="isThuKho" @click="activeMenu = 'holdunhold'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'holdunhold' ? 'text-amber-600 border-amber-600' : 'text-slate-500 border-transparent']">Hold/ UnHold</button>
           <button v-if="isThuKho" @click="activeMenu = 'scanchungtu'" :class="['px-4 py-3 whitespace-nowrap text-sm font-medium border-b-2 transition-colors', activeMenu === 'scanchungtu' ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent']">Scan chứng từ</button>
@@ -235,9 +261,23 @@
                 </div>
               </template>
               <template v-else-if="activeTab === 1 && isThuKho">
-                <button @click="updateStatus(xe.id, 2, xe)" :class="['w-full text-white font-bold py-2.5 rounded-xl transition-colors', (xe.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-orange-500 hover:bg-orange-600']">
-                  {{ (xe.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'Hoàn tất Nhập hàng' : 'Hoàn tất Xuất hàng' }}
-                </button>
+                <div class="space-y-2">
+                  <div v-if="getXeOverallPickerStatus(xe)" class="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg border" :class="getXeOverallPickerStatus(xe).boxClass">
+                    <span class="font-semibold">Trạng thái xe nâng:</span>
+                    <span class="font-bold">{{ getXeOverallPickerStatus(xe).label }}</span>
+                  </div>
+                  <button
+                    @click="updateStatus(xe.id, 2, xe)"
+                    :disabled="!canThuKhoConfirmCompleteXe(xe)"
+                    :title="canThuKhoConfirmCompleteXe(xe) ? 'Xác nhận hoàn thành' : getThuKhoCompleteBlockedHint(xe)"
+                    :class="[
+                      'w-full text-white font-bold py-2.5 rounded-xl transition-colors disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed',
+                      (xe.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-orange-500 hover:bg-orange-600'
+                    ]"
+                  >
+                    {{ (xe.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'Hoàn tất Nhập hàng' : 'Hoàn tất Xuất hàng' }}
+                  </button>
+                </div>
               </template>
               <template v-else-if="activeTab === 1 && isBaoVe">
                 <button v-if="!xe.baoVeKiemTraTrongKho_Time" @click="updateChangBuoc(xe.id)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition-colors">
@@ -320,9 +360,26 @@
                     </div>
                   </template>
                   <template v-else-if="activeTab === 1 && isThuKho">
-                    <button @click="updateStatus(xe.id, 2, xe)" :class="['inline-block text-white text-sm font-bold px-5 py-2 rounded-lg transition-colors shadow-sm', (xe.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-orange-500 hover:bg-orange-600']">
-                      {{ (xe.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'Hoàn tất Nhập hàng' : 'Hoàn tất Xuất hàng' }}
-                    </button>
+                    <div class="flex flex-col items-end gap-1.5">
+                      <span
+                        v-if="getXeOverallPickerStatus(xe)"
+                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
+                        :class="getXeOverallPickerStatus(xe).boxClass"
+                      >
+                        Xe nâng: {{ getXeOverallPickerStatus(xe).label }}
+                      </span>
+                      <button
+                        @click="updateStatus(xe.id, 2, xe)"
+                        :disabled="!canThuKhoConfirmCompleteXe(xe)"
+                        :title="canThuKhoConfirmCompleteXe(xe) ? 'Xác nhận hoàn thành' : getThuKhoCompleteBlockedHint(xe)"
+                        :class="[
+                          'inline-block text-white text-sm font-bold px-5 py-2 rounded-lg transition-colors shadow-sm disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed',
+                          (xe.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-orange-500 hover:bg-orange-600'
+                        ]"
+                      >
+                        {{ (xe.lyDoVaoKho || '').toLowerCase().includes('nhập') ? 'Hoàn tất Nhập hàng' : 'Hoàn tất Xuất hàng' }}
+                      </button>
+                    </div>
                   </template>
                   <template v-else-if="activeTab === 1 && isBaoVe">
                     <button v-if="!xe.baoVeKiemTraTrongKho_Time" @click="updateChangBuoc(xe.id)" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-5 py-2 rounded-lg transition-colors shadow-sm">
@@ -389,7 +446,12 @@
                 v-for="xe in currentTicketMenu.activeVehicles"
                 :key="xe.id"
                 @click="handleTicketMenuCardClick(xe, currentTicketMenu.menuKey)"
-                :class="['bg-white rounded-2xl shadow-sm border p-5 hover:shadow-md transition-shadow relative overflow-hidden cursor-pointer flex flex-col', currentTicketMenu.theme.cardBorder]"
+                :class="[
+                  'rounded-2xl shadow-sm p-5 hover:shadow-md transition-shadow relative overflow-hidden cursor-pointer flex flex-col',
+                  currentTicketMenu.activeTab === 1 && getTicketMenuChuYList(xe, currentTicketMenu.ticketType).length > 0
+                    ? 'bg-yellow-50 border-2 border-red-400 ring-2 ring-red-200/70'
+                    : ['bg-white border', currentTicketMenu.theme.cardBorder]
+                ]"
               >
                 <div :class="['absolute top-0 right-0 w-16 h-16 rounded-bl-full -z-0', currentTicketMenu.theme.cardCorner]"></div>
                 <div class="relative z-10 flex-1 flex flex-col">
@@ -419,9 +481,55 @@
                     </div>
                   </div>
 
-                  <div v-if="currentTicketMenu.activeTab === 1" :class="['mt-4 pt-3 border-t border-slate-100 flex items-center justify-end gap-1.5 text-xs font-semibold', currentTicketMenu.theme.printHint]">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span>Nhấn để xem &amp; in phiếu</span>
+                  <!-- Trạng thái xe nâng + nút Thủ kho xác nhận hoàn thành (ở Tab Phiếu cẩu hàng) -->
+                  <div v-if="currentTicketMenu.activeTab === 1" class="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-semibold text-slate-500">Trạng thái cẩu:</span>
+                      <span
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border"
+                        :class="getTicketMenuPickerBadgeClass(xe, currentTicketMenu.ticketType)"
+                      >
+                        <span class="w-1.5 h-1.5 rounded-full" :class="getTicketMenuPickerDotClass(xe, currentTicketMenu.ticketType)"></span>
+                        {{ getTicketMenuPickerStatusInfo(xe, currentTicketMenu.ticketType).label }}
+                      </span>
+                    </div>
+                    <div
+                      v-if="(getTicketMenuPickerStatusInfo(xe, currentTicketMenu.ticketType).pickers || []).length > 0"
+                      class="text-[11px] text-slate-500 flex items-center justify-between gap-2"
+                    >
+                      <span>Xe nâng:</span>
+                      <strong class="text-slate-700 text-right">{{ getTicketMenuPickerStatusInfo(xe, currentTicketMenu.ticketType).pickers.join(', ') }}</strong>
+                    </div>
+
+                    <div
+                      v-if="getTicketMenuChuYList(xe, currentTicketMenu.ticketType).length > 0"
+                      class="p-2.5 rounded-xl bg-red-50/90 border border-red-300 text-xs"
+                    >
+                      <span class="font-extrabold text-red-600 uppercase">Chú ý: </span>
+                      <span class="font-bold text-red-600 break-words">{{ getTicketMenuChuYList(xe, currentTicketMenu.ticketType).join(' | ') }}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                      <div :class="['flex items-center gap-1 text-xs font-semibold', currentTicketMenu.theme.printHint]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span>Xem &amp; in</span>
+                      </div>
+                      <button
+                        v-if="xe.trangThai === 1"
+                        @click.stop="updateStatus(xe.id, 2, xe)"
+                        :disabled="!canThuKhoConfirmCompleteXe(xe)"
+                        :title="canThuKhoConfirmCompleteXe(xe) ? 'Xác nhận hoàn thành' : getThuKhoCompleteBlockedHint(xe)"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition-colors bg-emerald-600 hover:bg-emerald-700 text-white disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
+                      >
+                        Xác nhận hoàn thành
+                      </button>
+                      <span
+                        v-else-if="xe.trangThai >= 2"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      >
+                        ✓ Đã xác nhận
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -661,27 +769,53 @@
           <div v-if="activeDieuChuyenTab === 'taolenh'" class="flex-1 overflow-y-auto">
             <!-- Chọn Vị trí đi -->
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-6">
-              <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-4">
+              <div class="flex flex-col sm:flex-row sm:items-start gap-3 mb-4">
                 <div class="flex-1">
                   <label class="block text-sm font-semibold text-slate-700 mb-2">Vị trí chuyển đi</label>
-                  <div class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-900 min-h-[46px] flex items-center justify-between">
-                    <span :class="dcnbViTriDiInput ? 'text-blue-700 text-base' : 'text-slate-400 font-normal text-sm'">
-                      {{ dcnbViTriDiInput || 'Chưa chọn vị trí (chọn từ Danh sách hoặc Sơ đồ)' }}
-                    </span>
-                    <button v-if="dcnbViTriDiInput" type="button" @click="dcnbViTriDiInput = ''; dcnbViTriDi = ''; dcnbTonKhoList = []" class="text-slate-400 hover:text-red-500 p-1" title="Xóa chọn">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                      <input
+                        v-model="dcnbViTriDiInput"
+                        @focus="openSharedViTriSuggestions('dcnb_di', $event)"
+                        @input="onSharedViTriInput('dcnb_di', $event)"
+                        @blur="closeSharedViTriSuggestionsDelayed()"
+                        @keydown.down.prevent="onSharedViTriArrowDown()"
+                        @keydown.up.prevent="onSharedViTriArrowUp()"
+                        @keydown.enter.prevent="onSharedViTriEnter('dcnb_di')"
+                        @keydown.escape="activeSharedSuggestTarget = null"
+                        type="text"
+                        autocomplete="off"
+                        :disabled="dcnbLoadingTonKho"
+                        placeholder="Gõ vị trí layout..."
+                        class="w-full px-4 py-2.5 pr-9 rounded-lg border-2 font-bold uppercase text-base focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                        :class="getSharedViTriInputClass(dcnbViTriDiInput)"
+                      />
+                      <button
+                        v-if="dcnbViTriDiInput"
+                        type="button"
+                        @click="dcnbViTriDiInput = ''; dcnbViTriDi = ''; dcnbTonKhoList = []"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 p-1"
+                        title="Xóa chọn"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      @click="openLocationListModalFor('dcnb_di')"
+                      :disabled="dcnbLoadingTonKho"
+                      class="px-3.5 h-[46px] bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg shadow-sm disabled:opacity-50 transition-colors shrink-0"
+                      title="Tìm vị trí theo Danh sách hoặc Sơ đồ Layout kho"
+                    >
+                      &gt;&gt;
                     </button>
                   </div>
-                </div>
-                <div class="flex gap-2">
-                  <button @click="openLocationListModalFor('dcnb_di')" :disabled="dcnbLoadingTonKho" class="px-5 py-2.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-lg shadow-sm disabled:opacity-50 transition-colors flex items-center justify-center gap-2 h-[46px]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                    Danh sách
-                  </button>
-                  <button @click="openLayoutModalFor('dcnb_di')" :disabled="dcnbLoadingTonKho" class="px-5 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-lg shadow-sm disabled:opacity-50 transition-colors flex items-center justify-center gap-2 h-[46px]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
-                    Sơ đồ kho
-                  </button>
+                  <p
+                    v-if="String(dcnbViTriDiInput || '').trim() && !isValidPickerLayoutLocation(dcnbViTriDiInput)"
+                    class="text-xs text-red-600 font-semibold mt-1"
+                  >
+                    Vị trí không có trong layout kho
+                  </p>
                 </div>
               </div>
 
@@ -732,27 +866,51 @@
 
             <!-- Vị trí đến & Danh sách lệnh -->
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-6">
+              <div class="flex flex-col sm:flex-row sm:items-start gap-3 mb-6">
                 <div class="flex-1">
                   <label class="block text-sm font-semibold text-slate-700 mb-2">Vị trí chuyển đến (Đích)</label>
-                  <div class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-900 min-h-[46px] flex items-center justify-between">
-                    <span :class="dcnbViTriDenInput ? 'text-blue-700 text-base' : 'text-slate-400 font-normal text-sm'">
-                      {{ dcnbViTriDenInput || 'Chưa chọn vị trí (chọn từ Danh sách hoặc Sơ đồ)' }}
-                    </span>
-                    <button v-if="dcnbViTriDenInput" type="button" @click="dcnbViTriDenInput = ''" class="text-slate-400 hover:text-red-500 p-1" title="Xóa chọn">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                      <input
+                        v-model="dcnbViTriDenInput"
+                        @focus="openSharedViTriSuggestions('dcnb_den', $event)"
+                        @input="onSharedViTriInput('dcnb_den', $event)"
+                        @blur="closeSharedViTriSuggestionsDelayed()"
+                        @keydown.down.prevent="onSharedViTriArrowDown()"
+                        @keydown.up.prevent="onSharedViTriArrowUp()"
+                        @keydown.enter.prevent="onSharedViTriEnter('dcnb_den')"
+                        @keydown.escape="activeSharedSuggestTarget = null"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="Gõ vị trí layout..."
+                        class="w-full px-4 py-2.5 pr-9 rounded-lg border-2 font-bold uppercase text-base focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                        :class="getSharedViTriInputClass(dcnbViTriDenInput)"
+                      />
+                      <button
+                        v-if="dcnbViTriDenInput"
+                        type="button"
+                        @click="dcnbViTriDenInput = ''"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 p-1"
+                        title="Xóa chọn"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      @click="openLocationListModalFor('dcnb_den')"
+                      class="px-3.5 h-[46px] bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg shadow-sm transition-colors shrink-0"
+                      title="Tìm vị trí theo Danh sách hoặc Sơ đồ Layout kho"
+                    >
+                      &gt;&gt;
                     </button>
                   </div>
-                </div>
-                <div class="flex gap-2">
-                  <button @click="openLocationListModalFor('dcnb_den')" class="px-5 py-2.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[46px]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                    Danh sách
-                  </button>
-                  <button @click="openLayoutModalFor('dcnb_den')" class="px-5 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[46px]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
-                    Sơ đồ kho
-                  </button>
+                  <p
+                    v-if="String(dcnbViTriDenInput || '').trim() && !isValidPickerLayoutLocation(dcnbViTriDenInput)"
+                    class="text-xs text-red-600 font-semibold mt-1"
+                  >
+                    Vị trí không có trong layout kho
+                  </p>
                 </div>
               </div>
 
@@ -1163,6 +1321,15 @@
                 <h3 class="font-bold text-lg text-slate-800 mb-2">DOD</h3>
                 <p class="text-sm text-slate-500">Báo cáo hạn sử dụng theo DOD Rules, đánh dấu nhãn, đề xuất xử lý và xuất Excel DOD.</p>
               </div>
+
+              <!-- Báo cáo cẩu hàng Card -->
+              <div @click="openReport('cauhang')" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-teal-300 transition-all cursor-pointer group flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                </div>
+                <h3 class="font-bold text-lg text-slate-800 mb-2">Báo cáo cẩu hàng</h3>
+                <p class="text-sm text-slate-500">Xem sản lượng CS, Pallet đã cẩu theo ngày, lái xe nâng, biển số xe và sản phẩm.</p>
+              </div>
             </div>
           </div>
 
@@ -1518,8 +1685,10 @@
                       <td class="py-3 px-4 border-r border-slate-100 truncate max-w-[200px]" :title="item.ghiChu">{{ item.ghiChu }}</td>
                       <td class="py-2 px-4 text-center">
                         <button @click.stop="openDemKhoReportDetail(item)" class="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 text-xs font-semibold mr-2 transition-colors">Chi tiết</button>
-                        <button @click.stop="duyetDemKho(item.id)" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-xs font-bold mr-2 transition-colors shadow-sm">Duyệt</button>
-                        <button @click.stop="khongDuyetDemKho(item.id)" class="px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 text-xs font-semibold transition-colors">Không Duyệt</button>
+                        <template v-if="canDuyetDemKho">
+                          <button @click.stop="duyetDemKho(item.id)" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-xs font-bold mr-2 transition-colors shadow-sm">Duyệt</button>
+                          <button @click.stop="khongDuyetDemKho(item.id)" class="px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 text-xs font-semibold transition-colors">Không Duyệt</button>
+                        </template>
                       </td>
                     </tr>
                   </tbody>
@@ -1876,8 +2045,1402 @@
             :operator-name="nhanvienInfo?.tnv"
             @close="closeReport"
           />
+
+          <!-- Báo Cáo Cẩu Hàng View (Báo cáo chung cho toàn bộ lái xe nâng) -->
+          <div v-else-if="activeReport === 'cauhang'" class="flex flex-col h-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-3">
+                <button @click="closeReport" class="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-200 rounded-full transition-colors" title="Quay lại danh mục báo cáo">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </button>
+                <div>
+                  <h2 class="text-xl font-bold text-slate-800">Báo cáo cẩu hàng</h2>
+                  <p class="text-xs sm:text-sm text-slate-500">
+                    Tổng hợp sản lượng CS &amp; Pallet đã cẩu của toàn bộ đội xe nâng
+                    <span v-if="khohangInfo" class="font-bold text-teal-700 ml-1">• Kho: {{ khohangInfo.name }}</span>
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs text-slate-400 mr-1">Nhanh:</span>
+                <button @click="applyBaocaoCauHangPreset(0)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:text-teal-700">Hôm nay</button>
+                <button @click="applyBaocaoCauHangPreset(7)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:text-teal-700">7 ngày</button>
+                <button @click="applyBaocaoCauHangPreset(15)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:text-teal-700">15 ngày</button>
+                <button @click="applyBaocaoCauHangPreset(30)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:text-teal-700">30 ngày</button>
+              </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 bg-slate-50 space-y-5">
+              <!-- Bộ lọc Báo cáo cẩu hàng -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Từ ngày</label>
+                    <input v-model="baocaoCauHangFilters.fromDate" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Đến ngày</label>
+                    <input v-model="baocaoCauHangFilters.toDate" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Loại phiếu</label>
+                    <select v-model="baocaoCauHangFilters.ticketCategory" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                      <option value="all">-- Tất cả --</option>
+                      <option value="nhap">Phiếu nhập</option>
+                      <option value="xuat">Phiếu xuất</option>
+                      <option value="dcnb">Điều chuyển nội bộ</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Lái xe nâng</label>
+                    <select v-model="baocaoCauHangFilters.pickerMnv" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                      <option value="All">-- Tất cả lái xe nâng --</option>
+                      <option v-for="drv in baocaoCauHangDrivers" :key="'ch-drv-' + drv.pickerMnv" :value="drv.pickerMnv">
+                        {{ drv.pickerName || drv.pickerMnv }} ({{ drv.pickerMnv }})
+                      </option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Biển số xe / Mã lệnh</label>
+                    <input v-model="baocaoCauHangFilters.bienSo" @keyup.enter="fetchBaocaoCauHang()" type="text" placeholder="VD: 29C..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Sản phẩm</label>
+                    <input v-model="baocaoCauHangFilters.sanPham" @keyup.enter="fetchBaocaoCauHang()" type="text" placeholder="Mã / Tên SP..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  <button @click="fetchBaocaoCauHang()" :disabled="baocaoCauHangLoading" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors">
+                    {{ baocaoCauHangLoading ? 'Đang tải...' : 'Xem báo cáo' }}
+                  </button>
+                  <button @click="exportBaocaoCauHangExcel()" :disabled="baocaoCauHangDetails.length === 0" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors">
+                    Xuất Excel
+                  </button>
+                </div>
+              </div>
+
+              <!-- KPI tổng -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border-2 border-indigo-200 p-4 shadow-sm">
+                  <p class="text-xs font-bold text-indigo-600 uppercase">Tổng số CS đã thực hiện</p>
+                  <p class="text-3xl font-black text-indigo-900 mt-1">{{ (baocaoCauHangSummary.totalCS || 0).toLocaleString('vi-VN') }} <span class="text-sm font-semibold text-indigo-500">CS</span></p>
+                </div>
+                <div class="bg-white rounded-2xl border-2 border-emerald-200 p-4 shadow-sm">
+                  <p class="text-xs font-bold text-emerald-600 uppercase">Tổng số Pallet đã thực hiện</p>
+                  <p class="text-3xl font-black text-emerald-800 mt-1">{{ (baocaoCauHangSummary.totalPallets || 0).toLocaleString('vi-VN') }} <span class="text-sm font-semibold text-emerald-500">PL</span></p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <p class="text-xs font-bold text-slate-500 uppercase">Tổng số xe / phiếu</p>
+                  <p class="text-3xl font-black text-slate-800 mt-1">{{ baocaoCauHangSummary.totalTickets || 0 }}</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <p class="text-xs font-bold text-slate-500 uppercase">Tổng lượt xác nhận cẩu</p>
+                  <p class="text-3xl font-black text-slate-800 mt-1">{{ baocaoCauHangSummary.totalConfirmations || 0 }}</p>
+                </div>
+              </div>
+
+              <div v-if="baocaoCauHangLoading" class="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
+                Đang tổng hợp báo cáo cẩu hàng...
+              </div>
+
+              <div v-else class="space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  <!-- Theo Lái xe nâng -->
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3 bg-indigo-50 border-b border-indigo-100 font-extrabold text-sm text-indigo-900 uppercase">
+                      Bảng tổng CS &amp; Pallet theo Lái xe nâng
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-sm text-left border-collapse">
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+                          <tr>
+                            <th class="py-2.5 px-4 font-bold">Lái xe nâng</th>
+                            <th class="py-2.5 px-3 font-bold text-center">Số phiếu</th>
+                            <th class="py-2.5 px-3 font-bold text-right">Tổng CS</th>
+                            <th class="py-2.5 px-4 font-bold text-right">Tổng Pallet</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          <tr v-if="baocaoCauHangByDriver.length === 0">
+                            <td colspan="4" class="py-6 text-center text-slate-400 text-xs">Chưa có dữ liệu</td>
+                          </tr>
+                          <tr v-for="row in baocaoCauHangByDriver" :key="'ch-d-' + row.pickerMnv" class="hover:bg-slate-50">
+                            <td class="py-2.5 px-4 font-bold text-slate-800">{{ row.pickerName || row.pickerMnv }} <span class="text-xs text-slate-400 font-normal">({{ row.pickerMnv }})</span></td>
+                            <td class="py-2.5 px-3 text-center text-slate-600">{{ row.ticketCount }}</td>
+                            <td class="py-2.5 px-3 text-right font-extrabold text-indigo-700">{{ (row.totalCS || 0).toLocaleString('vi-VN') }}</td>
+                            <td class="py-2.5 px-4 text-right font-extrabold text-emerald-700">{{ (row.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                          </tr>
+                        </tbody>
+                        <tfoot v-if="baocaoCauHangByDriver.length > 0" class="bg-indigo-50/70 border-t-2 border-indigo-200 font-extrabold text-sm">
+                          <tr>
+                            <td class="py-2.5 px-4 text-indigo-950">TỔNG CỘNG</td>
+                            <td class="py-2.5 px-3 text-center text-indigo-900">{{ baocaoCauHangSummary.totalTickets }}</td>
+                            <td class="py-2.5 px-3 text-right text-indigo-900">{{ (baocaoCauHangSummary.totalCS || 0).toLocaleString('vi-VN') }} CS</td>
+                            <td class="py-2.5 px-4 text-right text-emerald-800">{{ (baocaoCauHangSummary.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- Theo Ngày -->
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3 bg-emerald-50 border-b border-emerald-100 font-extrabold text-sm text-emerald-900 uppercase">
+                      Bảng tổng CS &amp; Pallet theo Ngày
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-sm text-left border-collapse">
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+                          <tr>
+                            <th class="py-2.5 px-4 font-bold">Ngày</th>
+                            <th class="py-2.5 px-3 font-bold text-center">Số xe/phiếu</th>
+                            <th class="py-2.5 px-3 font-bold text-right">Tổng CS</th>
+                            <th class="py-2.5 px-4 font-bold text-right">Tổng Pallet</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          <tr v-if="baocaoCauHangByDate.length === 0">
+                            <td colspan="4" class="py-6 text-center text-slate-400 text-xs">Chưa có dữ liệu</td>
+                          </tr>
+                          <tr v-for="row in baocaoCauHangByDate" :key="'ch-dt-' + row.ngay" class="hover:bg-slate-50">
+                            <td class="py-2.5 px-4 font-bold text-slate-800">{{ formatDate(row.ngay) }}</td>
+                            <td class="py-2.5 px-3 text-center text-slate-600">{{ row.ticketCount }}</td>
+                            <td class="py-2.5 px-3 text-right font-extrabold text-indigo-700">{{ (row.totalCS || 0).toLocaleString('vi-VN') }}</td>
+                            <td class="py-2.5 px-4 text-right font-extrabold text-emerald-700">{{ (row.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                          </tr>
+                        </tbody>
+                        <tfoot v-if="baocaoCauHangByDate.length > 0" class="bg-emerald-50/70 border-t-2 border-emerald-200 font-extrabold text-sm">
+                          <tr>
+                            <td class="py-2.5 px-4 text-emerald-950">TỔNG CỘNG</td>
+                            <td class="py-2.5 px-3 text-center text-emerald-900">{{ baocaoCauHangSummary.totalTickets }}</td>
+                            <td class="py-2.5 px-3 text-right text-indigo-900">{{ (baocaoCauHangSummary.totalCS || 0).toLocaleString('vi-VN') }} CS</td>
+                            <td class="py-2.5 px-4 text-right text-emerald-900">{{ (baocaoCauHangSummary.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Theo Xe & Theo Sản phẩm -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 font-extrabold text-sm text-slate-800 uppercase">
+                      Tổng hợp theo Xe / Phiếu
+                    </div>
+                    <div class="overflow-x-auto max-h-80">
+                      <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200 sticky top-0">
+                          <tr>
+                            <th class="py-2.5 px-4 font-bold">Biển số / Mã lệnh</th>
+                            <th class="py-2.5 px-3 font-bold">Loại phiếu</th>
+                            <th class="py-2.5 px-3 font-bold text-right">Tổng CS</th>
+                            <th class="py-2.5 px-4 font-bold text-right">Tổng Pallet</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          <tr v-if="baocaoCauHangByVehicle.length === 0">
+                            <td colspan="4" class="py-6 text-center text-slate-400 text-xs">Chưa có dữ liệu</td>
+                          </tr>
+                          <tr v-for="(row, idx) in baocaoCauHangByVehicle" :key="'ch-v-' + idx" class="hover:bg-slate-50">
+                            <td class="py-2 px-4 font-bold text-slate-800">{{ row.bienSo }}</td>
+                            <td class="py-2 px-3">
+                              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="getPickerCategoryBadgeClass(row.ticketCategory)">{{ row.ticketTypeLabel }}</span>
+                            </td>
+                            <td class="py-2 px-3 text-right font-bold text-indigo-700">{{ (row.totalCS || 0).toLocaleString('vi-VN') }}</td>
+                            <td class="py-2 px-4 text-right font-bold text-emerald-700">{{ (row.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 font-extrabold text-sm text-slate-800 uppercase">
+                      Tổng hợp theo Sản phẩm
+                    </div>
+                    <div class="overflow-x-auto max-h-80">
+                      <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                        <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200 sticky top-0">
+                          <tr>
+                            <th class="py-2.5 px-4 font-bold">Sản phẩm</th>
+                            <th class="py-2.5 px-3 font-bold text-center">Định lượng</th>
+                            <th class="py-2.5 px-3 font-bold text-right">Tổng CS</th>
+                            <th class="py-2.5 px-4 font-bold text-right">Tổng Pallet</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          <tr v-if="baocaoCauHangByProduct.length === 0">
+                            <td colspan="4" class="py-6 text-center text-slate-400 text-xs">Chưa có dữ liệu</td>
+                          </tr>
+                          <tr v-for="(row, idx) in baocaoCauHangByProduct" :key="'ch-p-' + idx" class="hover:bg-slate-50">
+                            <td class="py-2 px-4">
+                              <div class="font-bold text-slate-800">{{ row.maSanPham }}</div>
+                              <div class="text-xs text-slate-500 truncate max-w-[220px]">{{ row.tenSanPham }}</div>
+                            </td>
+                            <td class="py-2 px-3 text-center text-slate-500">{{ row.dinhLuong || '-' }}</td>
+                            <td class="py-2 px-3 text-right font-bold text-indigo-700">{{ (row.totalCS || 0).toLocaleString('vi-VN') }}</td>
+                            <td class="py-2 px-4 text-right font-bold text-emerald-700">{{ (row.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Chi tiết từng lượt cẩu -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                  <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 font-extrabold text-sm text-slate-800 uppercase">
+                    Chi tiết từng lượt cẩu hàng ({{ baocaoCauHangDetails.length }} dòng)
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                      <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                        <tr>
+                          <th class="py-2.5 px-3 font-bold whitespace-nowrap">Ngày / Giờ cẩu</th>
+                          <th class="py-2.5 px-3 font-bold whitespace-nowrap">Biển số / Mã lệnh</th>
+                          <th class="py-2.5 px-3 font-bold whitespace-nowrap">Loại phiếu</th>
+                          <th class="py-2.5 px-3 font-bold whitespace-nowrap">Lái xe nâng</th>
+                          <th class="py-2.5 px-3 font-bold">Sản phẩm</th>
+                          <th class="py-2.5 px-3 font-bold whitespace-nowrap">Khu / Vị trí xếp</th>
+                          <th class="py-2.5 px-3 font-bold text-right whitespace-nowrap">Số CS</th>
+                          <th class="py-2.5 px-3 font-bold text-right whitespace-nowrap">Số Pallet</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        <tr v-if="baocaoCauHangDetails.length === 0">
+                          <td colspan="8" class="py-8 text-center text-slate-400">Không có dữ liệu cẩu hàng trong khoảng thời gian đã chọn.</td>
+                        </tr>
+                        <tr v-for="row in baocaoCauHangDetails" :key="'ch-det-' + row.id" class="hover:bg-slate-50">
+                          <td class="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">{{ formatDate(row.confirmedAt, true) }}</td>
+                          <td class="py-2.5 px-3 font-extrabold text-slate-800 whitespace-nowrap">{{ row.bienSo }}</td>
+                          <td class="py-2.5 px-3 whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="getPickerCategoryBadgeClass(row.ticketCategory)">{{ row.ticketTypeLabel }}</span>
+                          </td>
+                          <td class="py-2.5 px-3 font-bold text-indigo-700 whitespace-nowrap">{{ row.pickerName || row.pickerMnv }}</td>
+                          <td class="py-2.5 px-3">
+                            <div class="font-bold text-slate-800">{{ row.maSanPham }} — <span class="font-normal text-slate-600">{{ row.tenSanPham }}</span></div>
+                            <div v-if="row.ngaySanXuat" class="text-[11px] font-semibold text-indigo-600">NSX: {{ formatDate(row.ngaySanXuat) }}</div>
+                          </td>
+                          <td class="py-2.5 px-3 font-bold text-emerald-700 whitespace-nowrap">{{ row.viTriThucTe }}</td>
+                          <td class="py-2.5 px-3 text-right font-extrabold text-indigo-800 whitespace-nowrap">{{ (row.soCS || 0).toLocaleString('vi-VN') }}</td>
+                          <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700 whitespace-nowrap">{{ (row.soPallet || 0).toLocaleString('vi-VN') }} PL</td>
+                        </tr>
+                      </tbody>
+                      <tfoot v-if="baocaoCauHangDetails.length > 0" class="bg-slate-100 border-t-2 border-slate-300 font-extrabold text-xs sm:text-sm">
+                        <tr>
+                          <td colspan="6" class="py-3 px-3 text-right text-slate-800 uppercase">TỔNG CỘNG:</td>
+                          <td class="py-3 px-3 text-right text-indigo-900 whitespace-nowrap">{{ (baocaoCauHangSummary.totalCS || 0).toLocaleString('vi-VN') }} CS</td>
+                          <td class="py-3 px-3 text-right text-emerald-800 whitespace-nowrap">{{ (baocaoCauHangSummary.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menu: Picker list (Lái xe nâng / Admin) -->
+        <div v-else-if="activeMenu === 'pickerlist' && isLaiXeNang" class="space-y-6">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="text-xl font-bold text-slate-800">Picker List — Phiếu cẩu hàng</h2>
+                <span
+                  v-if="pickerRealtimeOnline"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  title="Tự động đồng bộ trực tiếp khi lái xe nâng khác thao tác cùng phiếu"
+                >
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Online — Đồng bộ trực tiếp
+                </span>
+              </div>
+              <p class="text-sm text-slate-500 mt-1">Tìm phiếu cẩu hàng theo biển số xe, chọn phiếu để thực hiện và xác nhận đủ vị trí, số lượng pallet.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div class="relative">
+                <input
+                  v-model="pickerSearchBienSo"
+                  @keyup.enter="fetchPickerList(true)"
+                  type="text"
+                  placeholder="Tìm theo biển số xe..."
+                  class="w-full sm:w-64 pl-9 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <button @click="fetchPickerList(true)" class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors">
+                Tìm / Làm mới
+              </button>
+            </div>
+          </div>
+
+          <!-- Thông báo đồng bộ online trực tiếp từ người thực hiện cùng -->
+          <div
+            v-if="pickerRealtimeNotice"
+            class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs sm:text-sm font-semibold shadow-sm"
+          >
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping shrink-0"></span>
+              <span>{{ pickerRealtimeNotice }}</span>
+            </div>
+            <button @click="pickerRealtimeNotice = ''" class="text-blue-500 hover:text-blue-800 text-xs font-bold px-2 py-0.5 rounded">Đóng</button>
+          </div>
+
+          <!-- Picker Tabs -->
+          <div class="flex gap-1 sm:gap-2 border-b border-slate-200 overflow-x-auto">
+            <button
+              @click="activePickerTab = 'available'"
+              :class="activePickerTab === 'available' ? 'border-b-2 border-teal-600 text-teal-700 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'"
+              class="px-3.5 py-3 text-sm whitespace-nowrap flex items-center gap-2 transition-colors"
+            >
+              Phiếu chờ chọn
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-700">{{ filteredPickerAvailable.length }}</span>
+            </button>
+            <button
+              @click="activePickerTab = 'activeAll'"
+              :class="activePickerTab === 'activeAll' ? 'border-b-2 border-blue-600 text-blue-700 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'"
+              class="px-3.5 py-3 text-sm whitespace-nowrap flex items-center gap-2 transition-colors"
+            >
+              Phiếu đang cẩu hàng
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">{{ filteredPickerInProgress.length }}</span>
+            </button>
+            <button
+              @click="activePickerTab = 'inprogress'"
+              :class="activePickerTab === 'inprogress' ? 'border-b-2 border-amber-600 text-amber-700 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'"
+              class="px-3.5 py-3 text-sm whitespace-nowrap flex items-center gap-2 transition-colors"
+            >
+              Đang thực hiện
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">{{ myPickerInProgressTickets.length }}</span>
+            </button>
+            <button
+              @click="activePickerTab = 'completed'"
+              :class="activePickerTab === 'completed' ? 'border-b-2 border-emerald-600 text-emerald-700 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'"
+              class="px-3.5 py-3 text-sm whitespace-nowrap flex items-center gap-2 transition-colors"
+            >
+              Đã hoàn thành
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">{{ filteredPickerCompleted.length }}</span>
+            </button>
+            <button
+              @click="openPickerReportTab()"
+              :class="activePickerTab === 'report' ? 'border-b-2 border-indigo-600 text-indigo-700 font-bold' : 'text-slate-500 font-medium hover:text-slate-700'"
+              class="px-3.5 py-3 text-sm whitespace-nowrap flex items-center gap-2 transition-colors"
+            >
+              Báo cáo
+            </button>
+          </div>
+
+          <div v-if="pickerLoading && activePickerTab !== 'report'" class="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
+            Đang tải danh sách phiếu cẩu hàng...
+          </div>
+
+          <!-- Tab 1: Phiếu chờ chọn (phân rõ Phiếu nhập / Phiếu xuất / Phiếu điều chuyển nội bộ) -->
+          <div v-else-if="activePickerTab === 'available'" class="space-y-5">
+            <!-- Cảnh báo nếu lái xe nâng đang có 1 phiếu chưa hoàn thành -->
+            <div v-if="myInProgressPickerTicket" class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-amber-900">
+                    Bạn đang thực hiện {{ myInProgressPickerTicket.ticketTypeLabel }} ({{ myInProgressPickerTicket.bienSo }})
+                  </p>
+                  <p class="text-xs text-amber-700 mt-0.5">
+                    Mỗi lần chỉ được thực hiện tối đa 1 phiếu. Vui lòng cẩu hết và xác nhận hoàn thành phiếu hiện tại trước khi chọn phiếu mới.
+                  </p>
+                </div>
+              </div>
+              <button
+                @click="activePickerTab = 'inprogress'"
+                class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors whitespace-nowrap shrink-0"
+              >
+                Mở phiếu đang thực hiện →
+              </button>
+            </div>
+
+            <!-- Thanh phân loại Phiếu chờ chọn -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                @click="pickerAvailableCategoryFilter = 'all'"
+                :class="pickerAvailableCategoryFilter === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2"
+              >
+                Tất cả
+                <span class="px-1.5 py-0.5 rounded-full text-[11px]" :class="pickerAvailableCategoryFilter === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'">{{ filteredPickerAvailable.length }}</span>
+              </button>
+              <button
+                @click="pickerAvailableCategoryFilter = 'nhap'"
+                :class="pickerAvailableCategoryFilter === 'nhap' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50'"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2"
+              >
+                Phiếu nhập
+                <span class="px-1.5 py-0.5 rounded-full text-[11px]" :class="pickerAvailableCategoryFilter === 'nhap' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'">{{ pickerAvailableNhap.length }}</span>
+              </button>
+              <button
+                @click="pickerAvailableCategoryFilter = 'xuat'"
+                :class="pickerAvailableCategoryFilter === 'xuat' ? 'bg-orange-600 text-white shadow-sm' : 'bg-white text-orange-700 border border-orange-200 hover:bg-orange-50'"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2"
+              >
+                Phiếu xuất
+                <span class="px-1.5 py-0.5 rounded-full text-[11px]" :class="pickerAvailableCategoryFilter === 'xuat' ? 'bg-white/20 text-white' : 'bg-orange-100 text-orange-800'">{{ pickerAvailableXuat.length }}</span>
+              </button>
+              <button
+                @click="pickerAvailableCategoryFilter = 'dcnb'"
+                :class="pickerAvailableCategoryFilter === 'dcnb' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-purple-700 border border-purple-200 hover:bg-purple-50'"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors flex items-center gap-2"
+              >
+                Phiếu điều chuyển nội bộ
+                <span class="px-1.5 py-0.5 rounded-full text-[11px]" :class="pickerAvailableCategoryFilter === 'dcnb' ? 'bg-white/20 text-white' : 'bg-purple-100 text-purple-800'">{{ pickerAvailableDcnb.length }}</span>
+              </button>
+            </div>
+
+            <div v-if="pickerAvailableSections.length === 0" class="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
+              Không có phiếu cẩu hàng nào chờ chọn.
+            </div>
+
+            <div v-else class="space-y-6">
+              <div v-for="section in pickerAvailableSections" :key="section.key" class="space-y-3">
+                <div class="flex items-center gap-2.5 pb-1.5 border-b-2" :class="section.borderClass">
+                  <span class="w-3 h-3 rounded-full" :class="section.dotClass"></span>
+                  <h3 class="text-base font-extrabold uppercase tracking-wide" :class="section.titleClass">
+                    {{ section.title }}
+                  </h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold" :class="section.badgeClass">
+                    {{ section.tickets.length }} phiếu
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div
+                    v-for="ticket in section.tickets"
+                    :key="`${ticket.danhsachxetrongkhoId}-${ticket.lenhDieuChuyenNoiBoId || 0}-${ticket.ticketType}`"
+                    class="rounded-2xl border-2 shadow-sm p-5 flex flex-col gap-4"
+                    :class="(ticket.chuYList && ticket.chuYList.length > 0) ? 'bg-yellow-50 border-red-400 ring-2 ring-red-200/70' : ['bg-white', section.cardBorderClass]"
+                  >
+                    <div class="flex justify-between items-start gap-3 border-b border-slate-100 pb-3">
+                      <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-lg font-extrabold text-slate-800">{{ ticket.bienSo || 'Chưa có biển số' }}</span>
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border" :class="section.badgeClass">{{ ticket.ticketTypeLabel }}</span>
+                        </div>
+                        <p v-if="ticket.ticketCategory !== 'dcnb'" class="text-xs text-slate-500 mt-1">
+                          Lái xe: <strong class="text-slate-700">{{ ticket.tenLaiXe }}</strong> ({{ ticket.sothe }}) — {{ ticket.tenNhaThauVanTai }}
+                        </p>
+                        <p v-if="ticket.nguoiTao" class="text-xs text-slate-400 mt-0.5">Người tạo: {{ ticket.nguoiTao }}</p>
+                        <div v-if="ticket.chuYList && ticket.chuYList.length > 0" class="mt-2 p-2 rounded-lg bg-red-50 border border-red-300 text-xs">
+                          <span class="font-extrabold text-red-600 uppercase">Chú ý: </span>
+                          <span class="font-bold text-red-600">{{ ticket.chuYList.join(' | ') }}</span>
+                        </div>
+                      </div>
+                      <button
+                        @click="selectPickerTicket(ticket)"
+                        :disabled="pickerActionLoading || !!myInProgressPickerTicket"
+                        :title="myInProgressPickerTicket ? 'Vui lòng hoàn thành phiếu đang thực hiện trước khi chọn phiếu mới' : 'Chọn phiếu này để thực hiện'"
+                        class="px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors shrink-0"
+                      >
+                        {{ myInProgressPickerTicket ? 'Đang có phiếu' : 'Chọn phiếu' }}
+                      </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                          <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <th class="py-2 px-2.5 font-semibold">Mã hàng</th>
+                            <th class="py-2 px-2.5 font-semibold">Tên sản phẩm</th>
+                            <th class="py-2 px-2.5 font-semibold">Vị trí YC</th>
+                            <th class="py-2 px-2.5 font-semibold text-right">SL YC</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          <tr v-for="(it, idx) in ticket.items" :key="idx">
+                            <td class="py-2 px-2.5 font-bold text-slate-800">{{ it.maSanPham }}</td>
+                            <td class="py-2 px-2.5 text-slate-600">
+                              <div>{{ it.tenSanPham }}</div>
+                              <div v-if="it.ngaySanXuat" class="text-[11px] font-semibold text-indigo-600 mt-0.5">
+                                NSX: {{ formatDate(it.ngaySanXuat) }}
+                              </div>
+                            </td>
+                            <td class="py-2 px-2.5 font-semibold text-blue-700 whitespace-nowrap">
+                              <span v-if="it.viTriDi">{{ it.viTriDi }} → </span>{{ it.viTriYeuCau }}
+                            </td>
+                            <td class="py-2 px-2.5 text-right font-bold text-slate-800 whitespace-nowrap">
+                              {{ it.soLuongYeuCau }} <span class="text-slate-400 font-normal">{{ it.donViTinh }}</span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Phiếu đang cẩu hàng (Tất cả phiếu đang có xe nâng thực hiện — View + Thực hiện cùng) -->
+          <div v-else-if="activePickerTab === 'activeAll'" class="space-y-4">
+            <div v-if="filteredPickerInProgress.length === 0" class="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
+              Hiện chưa có phiếu nào đang được xe nâng thực hiện.
+            </div>
+            <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div
+                v-for="ticket in filteredPickerInProgress"
+                :key="'active-' + ticket.id"
+                class="bg-white rounded-2xl border-2 shadow-sm overflow-hidden flex flex-col"
+                :class="isCurrentUserParticipatingInTicket(ticket) ? 'border-amber-400' : 'border-blue-200'"
+              >
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 space-y-2.5">
+                  <div class="flex justify-between items-start gap-2">
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-lg font-extrabold text-slate-900">{{ ticket.bienSo }}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" :class="getPickerCategoryBadgeClass(ticket.ticketCategory)">{{ ticket.ticketTypeLabel }}</span>
+                        <span v-if="isCurrentUserParticipatingInTicket(ticket)" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Phiếu của bạn</span>
+                      </div>
+                      <p v-if="ticket.ticketCategory !== 'dcnb'" class="text-xs text-slate-500 mt-1">
+                        Lái xe tải: <strong class="text-slate-700">{{ ticket.tenLaiXe }}</strong> ({{ ticket.sothe }}) — {{ ticket.tenNhaThauVanTai }}
+                      </p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="text-xs font-extrabold text-blue-700">{{ getPickerProgressPercent(ticket) }}%</span>
+                      <div class="text-[11px] text-slate-500">{{ ticket.totalDaCau || 0 }}/{{ ticket.totalYeuCau || 0 }}</div>
+                    </div>
+                  </div>
+
+                  <!-- Thanh tiến độ -->
+                  <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div
+                      class="h-2 rounded-full transition-all duration-300"
+                      :class="isPickerTicketReadyToComplete(ticket) ? 'bg-emerald-500' : 'bg-blue-600'"
+                      :style="{ width: `${getPickerProgressPercent(ticket)}%` }"
+                    ></div>
+                  </div>
+
+                  <!-- Danh sách xe nâng đang thực hiện -->
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span class="text-xs font-semibold text-slate-500">Xe nâng đang cẩu:</span>
+                    <span
+                      v-for="p in (ticket.participants || [])"
+                      :key="p.id + '-' + p.pickerMnv"
+                      class="px-2.5 py-0.5 rounded-full text-xs font-bold border"
+                      :class="p.isPrimary ? 'bg-blue-50 text-blue-800 border-blue-200' : 'bg-teal-50 text-teal-800 border-teal-200'"
+                    >
+                      {{ p.pickerName || p.pickerMnv }}<span v-if="p.isPrimary" class="text-[10px] opacity-75"> (Chính)</span>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Tóm tắt nhanh các dòng hàng -->
+                <div class="p-4 flex-1 text-xs space-y-1.5">
+                  <div class="flex justify-between text-slate-600">
+                    <span>Còn lại cần cẩu: <strong class="text-amber-700">{{ getPickerRemainingItems(ticket).length }} dòng ({{ ticket.totalConLai || 0 }} CS)</strong></span>
+                    <span>Đã cẩu: <strong class="text-emerald-700">{{ getPickerConfirmedLogs(ticket).length }} lượt ({{ ticket.totalCSDaCau || 0 }} CS / {{ ticket.totalPalletDaCau || 0 }} PL)</strong></span>
+                  </div>
+                  <div class="text-[11px] text-slate-400">
+                    Bắt đầu cẩu: {{ ticket.pickedAt ? formatDate(ticket.pickedAt, true) : '-' }}
+                  </div>
+                </div>
+
+                <!-- Nút View & Thực hiện cùng -->
+                <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                  <button
+                    @click="openViewActivePickerModal(ticket)"
+                    type="button"
+                    class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors flex items-center gap-1.5"
+                  >
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    View
+                  </button>
+
+                  <button
+                    v-if="isCurrentUserParticipatingInTicket(ticket)"
+                    @click="activePickerTab = 'inprogress'"
+                    type="button"
+                    class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors"
+                  >
+                    Mở trong Đang thực hiện →
+                  </button>
+                  <button
+                    v-else
+                    @click="joinPickerTicket(ticket)"
+                    :disabled="pickerActionLoading || !!myInProgressPickerTicket"
+                    :title="myInProgressPickerTicket ? 'Bạn đang có phiếu chưa hoàn thành, không thể tham gia thêm phiếu khác' : 'Tham gia cẩu cùng phiếu này'"
+                    type="button"
+                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors"
+                  >
+                    {{ myInProgressPickerTicket ? 'Đang có phiếu khác' : 'Thực hiện cùng' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Đang thực hiện (Phiếu của tài khoản lái xe nâng hiện tại) -->
+          <div v-else-if="activePickerTab === 'inprogress'" class="space-y-8">
+            <div v-if="myPickerInProgressTickets.length === 0" class="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200 space-y-3">
+              <p>Bạn chưa có phiếu nào đang thực hiện.</p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button @click="activePickerTab = 'available'" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl">
+                  Chọn phiếu chờ chọn
+                </button>
+                <button v-if="filteredPickerInProgress.length > 0" @click="activePickerTab = 'activeAll'" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl">
+                  Xem phiếu đang cẩu ({{ filteredPickerInProgress.length }}) để Thực hiện cùng
+                </button>
+              </div>
+            </div>
+            <div v-else v-for="ticket in myPickerInProgressTickets" :key="ticket.id" class="space-y-5">
+              <!-- KHUNG 1 (PHÍA TRÊN): KHUNG ĐẬM — HÀNG ĐANG CẨU / HÀNG CÒN LẠI (CHỮ TO RÕ) -->
+              <div
+                class="rounded-2xl border-[3px] shadow-lg overflow-hidden"
+                :class="(ticket.chuYList && ticket.chuYList.length > 0) ? 'bg-yellow-50 border-red-500 ring-2 ring-red-200' : 'bg-white border-amber-500'"
+              >
+                <div v-if="ticket.chuYList && ticket.chuYList.length > 0" class="px-5 py-3 bg-red-50 border-b-2 border-red-300 text-sm">
+                  <span class="font-extrabold text-red-600 uppercase">Chú ý: </span>
+                  <span class="font-bold text-red-600">{{ ticket.chuYList.join(' | ') }}</span>
+                </div>
+                <!-- Ticket Header + Progress -->
+                <div class="px-5 py-4 bg-amber-50 border-b-2 border-amber-300 space-y-3">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="text-xl font-extrabold text-slate-900">{{ ticket.bienSo }}</span>
+                        <span class="px-3 py-0.5 rounded-full text-xs font-bold" :class="getPickerCategoryBadgeClass(ticket.ticketCategory)">{{ ticket.ticketTypeLabel }}</span>
+                        <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-amber-200 text-amber-900">Đang thực hiện</span>
+                      </div>
+                      <p v-if="ticket.ticketCategory !== 'dcnb'" class="text-sm text-slate-700 mt-1">
+                        Lái xe tải: <strong>{{ ticket.tenLaiXe }}</strong> ({{ ticket.sothe }}) — {{ ticket.tenNhaThauVanTai }}
+                      </p>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        <span class="text-xs font-semibold text-slate-600">Xe nâng thực hiện:</span>
+                        <span
+                          v-for="p in (ticket.participants || [])"
+                          :key="'ip-' + p.id + '-' + p.pickerMnv"
+                          class="px-2 py-0.5 rounded-full text-xs font-bold bg-white border border-amber-300 text-amber-950"
+                        >
+                          {{ p.pickerName || p.pickerMnv }}<span v-if="p.isPrimary" class="text-[10px] text-amber-700"> (Chính)</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-sm font-extrabold" :class="isPickerTicketReadyToComplete(ticket) ? 'text-emerald-700' : 'text-amber-900'">
+                        Đã cẩu & xác nhận: {{ ticket.totalDaCau || 0 }} / {{ ticket.totalYeuCau || 0 }} ({{ getPickerProgressPercent(ticket) }}%)
+                      </div>
+                      <div class="text-xs text-slate-600 mt-0.5">
+                        Còn lại: <strong :class="(ticket.totalConLai || 0) > 0 ? 'text-red-600 text-sm' : 'text-emerald-600'">{{ ticket.totalConLai || 0 }}</strong> đơn vị ({{ getPickerRemainingItems(ticket).length }} dòng hàng)
+                      </div>
+                    </div>
+                  </div>
+                  <div class="w-full bg-amber-200/80 rounded-full h-2.5 overflow-hidden">
+                    <div
+                      class="h-2.5 rounded-full transition-all duration-300"
+                      :class="isPickerTicketReadyToComplete(ticket) ? 'bg-emerald-500' : 'bg-amber-600'"
+                      :style="{ width: `${getPickerProgressPercent(ticket)}%` }"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- Bảng hàng đang cẩu / còn lại -->
+                <div class="p-4 sm:p-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+                    <div class="flex items-center gap-2">
+                      <span class="w-3 h-3 rounded-full" :class="getPickerRemainingItems(ticket).length > 0 ? 'bg-amber-500' : 'bg-emerald-500'"></span>
+                      <h3 class="text-base font-extrabold text-slate-900 uppercase tracking-wide">
+                        Phần hàng còn lại đang cẩu
+                      </h3>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold" :class="getPickerRemainingItems(ticket).length > 0 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-700'">
+                        {{ getPickerRemainingItems(ticket).length }} dòng ({{ ticket.totalConLai || 0 }})
+                      </span>
+                    </div>
+                    <p v-if="getPickerRemainingItems(ticket).length > 0" class="text-xs text-slate-500">
+                      Có thể xác nhận từng phần — hàng đã cẩu sẽ chuyển xuống khung riêng bên dưới.
+                    </p>
+                  </div>
+
+                  <div v-if="getPickerRemainingItems(ticket).length === 0" class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-5 text-center">
+                    <p class="text-base font-extrabold text-emerald-800">
+                      Đã cẩu hết và xác nhận hết toàn bộ hàng hóa trên phiếu!
+                    </p>
+                    <p class="text-sm text-emerald-700 mt-1">
+                      Kiểm tra lại danh sách đã cẩu ở khung phía dưới và bấm <strong>Xác nhận hoàn thành</strong> để kết thúc phiếu.
+                    </p>
+                  </div>
+
+                  <div v-else class="overflow-x-auto border-2 border-slate-300 rounded-xl">
+                    <table class="w-full text-left text-[15px] border-collapse">
+                      <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b-2 border-slate-300">
+                          <th class="py-3 px-3 font-bold">Sản phẩm</th>
+                          <th class="py-3 px-3 font-bold whitespace-nowrap">Vị trí phiếu</th>
+                          <th class="py-3 px-3 font-bold text-right whitespace-nowrap">SL Phiếu / Đã cẩu</th>
+                          <th class="py-3 px-3 font-bold text-right whitespace-nowrap">Còn lại</th>
+                          <th class="py-3 px-3 font-bold whitespace-nowrap">Vị trí đã xếp <span class="text-red-500">*</span></th>
+                          <th class="py-3 px-3 font-bold text-right whitespace-nowrap">SL cẩu đợt này <span class="text-red-500">*</span></th>
+                          <th class="py-3 px-3 font-bold text-center whitespace-nowrap">Xác nhận</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200">
+                        <tr v-for="item in getPickerRemainingItems(ticket)" :key="item.id" class="bg-white hover:bg-amber-50/40">
+                          <td class="py-3.5 px-3">
+                            <div class="text-[16px] font-extrabold text-slate-900 leading-snug">{{ item.maSanPham }}</div>
+                            <div class="text-[14px] font-medium text-slate-700 mt-0.5">{{ item.tenSanPham }}</div>
+                            <div v-if="item.ngaySanXuat" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-[13px] font-bold text-indigo-700">
+                              NSX: {{ formatDate(item.ngaySanXuat) }}
+                            </div>
+                          </td>
+                          <td class="py-3.5 px-3 text-[16px] font-extrabold text-blue-700 whitespace-nowrap">
+                            <span v-if="item.viTriDi" class="text-xs font-semibold text-amber-700 block">Từ: {{ item.viTriDi }}</span>
+                            <span>{{ item.viTriDi ? 'Đến: ' : '' }}{{ item.viTriYeuCau || '-' }}</span>
+                          </td>
+                          <td class="py-3.5 px-3 text-right whitespace-nowrap text-[13px]">
+                            <div class="font-bold text-slate-800">YC: {{ item.soLuongYeuCau }} {{ item.donViTinh }}</div>
+                            <div class="text-emerald-700 font-bold mt-0.5">Đã cẩu: {{ item.soLuongDaCau || 0 }}</div>
+                          </td>
+                          <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-[16px]">
+                              {{ item.soLuongConLai }}
+                            </span>
+                            <span class="text-[13px] text-slate-500 font-medium ml-1">{{ item.donViTinh }}</span>
+                          </td>
+                          <td class="py-3.5 px-3">
+                            <div class="flex items-center gap-1.5">
+                              <input
+                                v-model="item.draftViTri"
+                                @focus="openPickerViTriSuggestions(item, $event)"
+                                @input="onPickerViTriInput(item, $event)"
+                                @blur="closePickerViTriSuggestionsDelayed()"
+                                @keydown.down.prevent="onPickerViTriArrowDown()"
+                                @keydown.up.prevent="onPickerViTriArrowUp()"
+                                @keydown.enter.prevent="onPickerViTriEnter(item)"
+                                @keydown.escape="activePickerSuggestItem = null"
+                                type="text"
+                                autocomplete="off"
+                                placeholder="Gõ vị trí layout..."
+                                class="w-32 sm:w-40 px-3 py-2 text-[15px] font-semibold uppercase border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                :class="getPickerViTriInputClass(item)"
+                              />
+                              <button
+                                @click="openPickerLocationChooser(item)"
+                                type="button"
+                                class="px-2.5 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-extrabold shadow-sm transition-colors whitespace-nowrap"
+                                title="Tìm và chọn vị trí theo Danh sách hoặc Sơ đồ Layout kho"
+                              >
+                                &gt;&gt;
+                              </button>
+                              <button
+                                v-if="item.viTriYeuCau && isValidPickerLayoutLocation(item.viTriYeuCau)"
+                                @click="selectPickerViTriValue(item, item.viTriYeuCau)"
+                                type="button"
+                                class="px-2 py-2 text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-bold whitespace-nowrap"
+                                title="Điền nhanh theo vị trí phiếu"
+                              >
+                                Theo phiếu
+                              </button>
+                            </div>
+                            <p
+                              v-if="String(item.draftViTri || '').trim() && !isValidPickerLayoutLocation(item.draftViTri)"
+                              class="text-[11px] text-red-600 font-semibold mt-1"
+                            >
+                              Vị trí không có trong layout kho
+                            </p>
+                          </td>
+                          <td class="py-3.5 px-3 text-right">
+                            <div class="flex items-center justify-end gap-1.5">
+                              <input
+                                v-model.number="item.draftSoLuong"
+                                type="number"
+                                min="1"
+                                :max="item.soLuongConLai"
+                                :placeholder="`Tối đa ${item.soLuongConLai}`"
+                                class="w-24 sm:w-28 px-3 py-2 text-[15px] font-bold text-right border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                :class="Number(item.draftSoLuong) > 0 && Number(item.draftSoLuong) <= item.soLuongConLai ? 'border-emerald-400 bg-white' : (Number(item.draftSoLuong) > item.soLuongConLai ? 'border-red-500 bg-red-50' : 'border-slate-300 bg-slate-50/50')"
+                              />
+                              <button
+                                @click="fillRemainingPickerItem(item)"
+                                type="button"
+                                class="px-2.5 py-2 text-xs bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded-lg font-bold whitespace-nowrap"
+                                title="Điền hết số lượng còn lại (và vị trí phiếu nếu chưa nhập)"
+                              >
+                                Hết ({{ item.soLuongConLai }})
+                              </button>
+                            </div>
+                          </td>
+                          <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                            <button
+                              @click="confirmSinglePickerItem(ticket, item)"
+                              :disabled="pickerActionLoading || !canConfirmPickerItemDraft(item)"
+                              class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-sm font-bold rounded-lg shadow-sm transition-colors"
+                            >
+                              Xác nhận
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Footer Actions của khung đang cẩu -->
+                <div class="px-5 py-3.5 bg-amber-50/50 border-t-2 border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p v-if="!isPickerTicketReadyToComplete(ticket)" class="text-[13px] text-red-600 font-semibold">
+                    Chỉ xác nhận hoàn thành được khi đã cẩu hết và xác nhận hết toàn bộ hàng còn lại (còn {{ ticket.totalConLai || 0 }} đơn vị).
+                  </p>
+                  <p v-else class="text-[13px] text-emerald-700 font-bold">
+                    Đã cẩu hết và xác nhận đủ {{ ticket.totalDaCau }} / {{ ticket.totalYeuCau }}. Có thể bấm Xác nhận hoàn thành phiếu.
+                  </p>
+                  <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      v-if="getPickerRemainingItems(ticket).length > 0"
+                      @click="confirmPickerProgress(ticket)"
+                      :disabled="pickerActionLoading || getFilledDraftEntries(ticket).length === 0"
+                      class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors"
+                    >
+                      Xác nhận tiến trình ({{ getFilledDraftEntries(ticket).length }})
+                    </button>
+                    <button
+                      @click="completePickerTicket(ticket)"
+                      :disabled="pickerActionLoading || !isPickerTicketReadyToComplete(ticket)"
+                      class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors"
+                    >
+                      Xác nhận hoàn thành
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- KHUNG 2 (PHÍA DƯỚI — TÁCH BIỆT HẲN): HÀNG ĐÃ CẨU & XÁC NHẬN (CHỮ NHỎ HƠN 1PX, CHỮ NGHIÊNG) -->
+              <div class="bg-slate-50 rounded-2xl border border-emerald-300 shadow-sm overflow-hidden italic">
+                <div class="px-5 py-3 bg-emerald-50/80 border-b border-emerald-200 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-[13px] font-bold text-emerald-900 uppercase tracking-wide">
+                      Phần hàng đã cẩu & xác nhận — {{ ticket.bienSo }}
+                    </h3>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 not-italic">
+                      {{ getPickerConfirmedLogs(ticket).length }} lượt ({{ ticket.totalCSDaCau || 0 }} CS / {{ ticket.totalPalletDaCau || 0 }} PL)
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-4">
+                  <div v-if="getPickerConfirmedLogs(ticket).length === 0" class="bg-white border border-dashed border-slate-300 rounded-xl p-4 text-center text-[13px] text-slate-400">
+                    Chưa có mục hàng nào được xác nhận đã cẩu. Nhập vị trí & số lượng ở khung hàng còn lại phía trên và bấm Xác nhận.
+                  </div>
+
+                  <div v-else class="overflow-x-auto bg-white border border-emerald-200 rounded-xl">
+                    <table class="w-full text-left text-[14px] italic border-collapse">
+                      <thead>
+                        <tr class="bg-emerald-50/60 text-emerald-900 text-[11px] uppercase border-b border-emerald-200">
+                          <th class="py-2 px-3 font-semibold w-10">#</th>
+                          <th class="py-2 px-3 font-semibold whitespace-nowrap">Lái xe nâng</th>
+                          <th class="py-2 px-3 font-semibold">Sản phẩm</th>
+                          <th class="py-2 px-3 font-semibold whitespace-nowrap">Vị trí phiếu</th>
+                          <th class="py-2 px-3 font-semibold whitespace-nowrap">Khu / Vị trí xếp</th>
+                          <th class="py-2 px-3 font-semibold text-right whitespace-nowrap">SL đã cẩu (CS / PL)</th>
+                          <th class="py-2 px-3 font-semibold whitespace-nowrap">Thời gian xác nhận</th>
+                          <th class="py-2 px-3 font-semibold text-center whitespace-nowrap">Hoàn lại</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-emerald-100">
+                        <tr v-for="(log, idx) in getPickerConfirmedLogs(ticket)" :key="log.id" class="hover:bg-emerald-50/30 text-slate-600">
+                          <td class="py-2 px-3 text-slate-400 font-mono text-[12px]">{{ idx + 1 }}</td>
+                          <td class="py-2 px-3 whitespace-nowrap text-[13px] font-semibold text-blue-700">
+                            {{ log.confirmedByName || log.confirmedByMnv || ticket.pickerName || ticket.pickerMnv }}
+                          </td>
+                          <td class="py-2 px-3">
+                            <div class="text-[15px] font-semibold text-slate-700">{{ log.maSanPham }}</div>
+                            <div class="text-[13px] text-slate-500">{{ log.tenSanPham }}</div>
+                            <div v-if="log.ngaySanXuat" class="text-[12px] text-indigo-600 mt-0.5">
+                              NSX: {{ formatDate(log.ngaySanXuat) }}
+                            </div>
+                          </td>
+                          <td class="py-2 px-3 text-slate-500 whitespace-nowrap">{{ log.viTriYeuCau || '-' }}</td>
+                          <td class="py-2 px-3 font-semibold text-emerald-700 whitespace-nowrap">{{ log.viTriThucTe }}</td>
+                          <td class="py-2 px-3 text-right font-bold text-emerald-800 whitespace-nowrap">
+                            <div>{{ log.soLuongDaCau }} <span class="text-[12px] font-normal text-slate-500">{{ log.donViTinh }}</span></div>
+                            <div v-if="log.soPallet > 0" class="text-[11px] font-semibold text-indigo-600">{{ log.soPallet }} PL</div>
+                          </td>
+                          <td class="py-2 px-3 text-[12px] text-slate-500 font-mono whitespace-nowrap">
+                            {{ log.confirmedAt ? formatDate(log.confirmedAt, true) : '' }}
+                          </td>
+                          <td class="py-2 px-3 text-center whitespace-nowrap not-italic">
+                            <button
+                              @click="undoPickerConfirmLog(ticket, log)"
+                              :disabled="pickerActionLoading"
+                              class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+                              title="Hoàn lại số lượng này về phần hàng còn lại"
+                            >
+                              Hoàn lại
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Đã hoàn thành (Báo cáo chi tiết từng lái xe nâng cẩu hàng nào vào khu nào theo xác nhận từng phần) -->
+          <div v-else-if="activePickerTab === 'completed'" class="space-y-4">
+            <div v-if="filteredPickerCompleted.length === 0" class="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
+              Chưa có phiếu cẩu hàng nào đã hoàn thành.
+            </div>
+            <div v-else v-for="ticket in filteredPickerCompleted" :key="ticket.id" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 space-y-3">
+              <div class="flex flex-wrap justify-between items-start gap-2 border-b border-slate-100 pb-3">
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-slate-800">{{ ticket.bienSo }}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" :class="getPickerCategoryBadgeClass(ticket.ticketCategory)">{{ ticket.ticketTypeLabel }}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Đã hoàn thành</span>
+                  </div>
+                  <!-- Tổng hợp theo từng lái xe nâng tham gia -->
+                  <div v-if="(ticket.driverBreakdown || []).length > 0" class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs text-slate-500 font-semibold">Lái xe nâng thực hiện:</span>
+                    <span
+                      v-for="drv in ticket.driverBreakdown"
+                      :key="drv.pickerMnv + '-' + drv.pickerName"
+                      class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200"
+                    >
+                      {{ drv.pickerName || drv.pickerMnv }}: {{ drv.totalCS }} CS ({{ drv.totalPallets }} PL)
+                    </span>
+                  </div>
+                </div>
+                <div class="text-xs text-slate-500 text-right">
+                  <div>Hoàn thành: <strong>{{ ticket.completedAt ? formatDate(ticket.completedAt, true) : '' }}</strong></div>
+                  <div class="text-emerald-700 font-bold mt-0.5">Tổng: {{ ticket.totalCSDaCau || ticket.totalDaCau || 0 }} CS • {{ ticket.totalPalletDaCau || 0 }} PL</div>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <th class="py-2 px-2.5 font-semibold whitespace-nowrap">Lái xe nâng thực hiện</th>
+                      <th class="py-2 px-2.5 font-semibold">Sản phẩm</th>
+                      <th class="py-2 px-2.5 font-semibold whitespace-nowrap">Vị trí phiếu</th>
+                      <th class="py-2 px-2.5 font-semibold whitespace-nowrap">Khu / Vị trí đã xếp</th>
+                      <th class="py-2 px-2.5 font-semibold text-right whitespace-nowrap">SL (CS)</th>
+                      <th class="py-2 px-2.5 font-semibold text-right whitespace-nowrap">Pallet (PL)</th>
+                      <th class="py-2 px-2.5 font-semibold whitespace-nowrap">Thời gian xác nhận</th>
+                    </tr>
+                  </thead>
+                  <tbody v-if="(ticket.confirmLogs || []).length > 0" class="divide-y divide-slate-100">
+                    <tr v-for="log in ticket.confirmLogs" :key="'cl-' + log.id" class="hover:bg-slate-50/70">
+                      <td class="py-2 px-2.5 font-bold text-indigo-700 whitespace-nowrap">
+                        {{ log.confirmedByName || log.confirmedByMnv || ticket.pickerName || ticket.pickerMnv }}
+                      </td>
+                      <td class="py-2 px-2.5">
+                        <div><strong class="text-slate-800">{{ log.maSanPham }}</strong> — {{ log.tenSanPham }}</div>
+                        <div v-if="log.ngaySanXuat" class="text-[11px] font-semibold text-indigo-600 mt-0.5">NSX: {{ formatDate(log.ngaySanXuat) }}</div>
+                      </td>
+                      <td class="py-2 px-2.5 text-slate-500 whitespace-nowrap">{{ log.viTriYeuCau || '-' }}</td>
+                      <td class="py-2 px-2.5 font-bold text-emerald-700 whitespace-nowrap">{{ log.viTriThucTe }}</td>
+                      <td class="py-2 px-2.5 text-right font-bold text-slate-800 whitespace-nowrap">{{ log.soCS ?? log.soLuongDaCau }} <span class="text-slate-400 font-normal">{{ log.donViTinh }}</span></td>
+                      <td class="py-2 px-2.5 text-right font-bold text-blue-700 whitespace-nowrap">{{ log.soPallet ?? 0 }} PL</td>
+                      <td class="py-2 px-2.5 text-slate-500 font-mono whitespace-nowrap">{{ log.confirmedAt ? formatDate(log.confirmedAt, true) : '' }}</td>
+                    </tr>
+                  </tbody>
+                  <tbody v-else class="divide-y divide-slate-100">
+                    <tr v-for="item in ticket.items" :key="item.id">
+                      <td class="py-2 px-2.5 font-bold text-indigo-700 whitespace-nowrap">{{ ticket.pickerName || ticket.pickerMnv }}</td>
+                      <td class="py-2 px-2.5">
+                        <div><strong class="text-slate-800">{{ item.maSanPham }}</strong> — {{ item.tenSanPham }}</div>
+                        <div v-if="item.ngaySanXuat" class="text-[11px] font-semibold text-indigo-600 mt-0.5">NSX: {{ formatDate(item.ngaySanXuat) }}</div>
+                      </td>
+                      <td class="py-2 px-2.5 text-slate-500 whitespace-nowrap">{{ item.viTriYeuCau }}</td>
+                      <td class="py-2 px-2.5 font-bold text-emerald-700 whitespace-nowrap">{{ item.viTriThucTe }}</td>
+                      <td class="py-2 px-2.5 text-right font-bold text-slate-800 whitespace-nowrap">{{ item.soLuongThucTe }} {{ item.donViTinh }}</td>
+                      <td class="py-2 px-2.5 text-right text-slate-400">-</td>
+                      <td class="py-2 px-2.5 text-slate-400">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 5: Báo cáo cá nhân của Lái xe nâng hiện tại (chỉ xem được của xe nâng đó) -->
+          <div v-else-if="activePickerTab === 'report'" class="space-y-5">
+            <!-- Bộ lọc báo cáo -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h3 class="text-base font-extrabold text-slate-800">Báo cáo sản lượng cẩu hàng của tôi (CS &amp; Pallet)</h3>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    Lái xe nâng: {{ nhanvienInfo?.tnv || nhanvienInfo?.mnv }} ({{ nhanvienInfo?.mnv }})
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs text-slate-400 mr-1">Nhanh:</span>
+                  <button @click="applyPickerReportPreset(0)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700">Hôm nay</button>
+                  <button @click="applyPickerReportPreset(7)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700">7 ngày</button>
+                  <button @click="applyPickerReportPreset(15)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700">15 ngày</button>
+                  <button @click="applyPickerReportPreset(30)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700">30 ngày</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Từ ngày</label>
+                  <input v-model="pickerReportFilters.fromDate" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Đến ngày</label>
+                  <input v-model="pickerReportFilters.toDate" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Loại phiếu</label>
+                  <select v-model="pickerReportFilters.ticketCategory" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <option value="all">-- Tất cả --</option>
+                    <option value="nhap">Phiếu nhập</option>
+                    <option value="xuat">Phiếu xuất</option>
+                    <option value="dcnb">Điều chuyển nội bộ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Biển số xe / Mã lệnh</label>
+                  <input v-model="pickerReportFilters.bienSo" @keyup.enter="fetchPickerReport()" type="text" placeholder="VD: 29C..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Sản phẩm</label>
+                  <input v-model="pickerReportFilters.sanPham" @keyup.enter="fetchPickerReport()" type="text" placeholder="Mã / Tên SP..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button @click="fetchPickerReport()" :disabled="pickerReportLoading" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors">
+                  {{ pickerReportLoading ? 'Đang tải...' : 'Xem báo cáo' }}
+                </button>
+                <button @click="exportPickerReportExcel()" :disabled="pickerReportDetails.length === 0" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors">
+                  Xuất Excel
+                </button>
+              </div>
+            </div>
+
+            <!-- Bảng Tổng số CS & Tổng số Pallet đã thực hiện -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl border-2 border-indigo-200 p-5 shadow-sm">
+                <p class="text-xs font-bold text-indigo-600 uppercase">Tổng số CS đã thực hiện</p>
+                <p class="text-3xl font-black text-indigo-900 mt-1">{{ (pickerReportSummary.totalCS || 0).toLocaleString('vi-VN') }} <span class="text-sm font-semibold text-indigo-500">CS</span></p>
+              </div>
+              <div class="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-sm">
+                <p class="text-xs font-bold text-emerald-600 uppercase">Tổng số Pallet đã thực hiện</p>
+                <p class="text-3xl font-black text-emerald-800 mt-1">{{ (pickerReportSummary.totalPallets || 0).toLocaleString('vi-VN') }} <span class="text-sm font-semibold text-emerald-500">PL</span></p>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <p class="text-xs font-bold text-slate-500 uppercase">Tổng số xe / phiếu</p>
+                <p class="text-3xl font-black text-slate-800 mt-1">{{ pickerReportSummary.totalTickets || 0 }}</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <p class="text-xs font-bold text-slate-500 uppercase">Tổng lượt xác nhận cẩu</p>
+                <p class="text-3xl font-black text-slate-800 mt-1">{{ pickerReportSummary.totalConfirmations || 0 }}</p>
+              </div>
+            </div>
+
+            <div v-if="pickerReportLoading" class="bg-white rounded-2xl p-10 text-center text-slate-500 border border-slate-200">
+              Đang tổng hợp báo cáo...
+            </div>
+
+            <div v-else class="space-y-5">
+              <!-- Bảng tổng theo Ngày -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 font-extrabold text-sm text-emerald-900 uppercase">
+                  Bảng tổng CS &amp; Pallet theo Ngày
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm text-left border-collapse">
+                    <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+                      <tr>
+                        <th class="py-2.5 px-4 font-bold">Ngày</th>
+                        <th class="py-2.5 px-3 font-bold text-center">Số xe/phiếu</th>
+                        <th class="py-2.5 px-3 font-bold text-center">Số lượt cẩu</th>
+                        <th class="py-2.5 px-3 font-bold text-right">Tổng CS</th>
+                        <th class="py-2.5 px-4 font-bold text-right">Tổng Pallet</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      <tr v-if="pickerReportByDate.length === 0">
+                        <td colspan="5" class="py-6 text-center text-slate-400 text-xs">Chưa có dữ liệu</td>
+                      </tr>
+                      <tr v-for="row in pickerReportByDate" :key="row.ngay" class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4 font-bold text-slate-800">{{ formatDate(row.ngay) }}</td>
+                        <td class="py-2.5 px-3 text-center text-slate-600">{{ row.ticketCount }}</td>
+                        <td class="py-2.5 px-3 text-center text-slate-600">{{ row.confirmCount }}</td>
+                        <td class="py-2.5 px-3 text-right font-extrabold text-indigo-700">{{ (row.totalCS || 0).toLocaleString('vi-VN') }}</td>
+                        <td class="py-2.5 px-4 text-right font-extrabold text-emerald-700">{{ (row.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                      </tr>
+                    </tbody>
+                    <tfoot v-if="pickerReportByDate.length > 0" class="bg-emerald-50/70 border-t-2 border-emerald-200 font-extrabold text-sm">
+                      <tr>
+                        <td class="py-2.5 px-4 text-emerald-950">TỔNG CỘNG</td>
+                        <td class="py-2.5 px-3 text-center text-emerald-900">{{ pickerReportSummary.totalTickets }}</td>
+                        <td class="py-2.5 px-3 text-center text-emerald-900">{{ pickerReportSummary.totalConfirmations }}</td>
+                        <td class="py-2.5 px-3 text-right text-indigo-900">{{ (pickerReportSummary.totalCS || 0).toLocaleString('vi-VN') }} CS</td>
+                        <td class="py-2.5 px-4 text-right text-emerald-900">{{ (pickerReportSummary.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Tổng hợp theo Xe & Theo Sản phẩm -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                  <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 font-extrabold text-sm text-slate-800 uppercase">
+                    Tổng hợp theo Xe / Phiếu
+                  </div>
+                  <div class="overflow-x-auto max-h-80">
+                    <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                      <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200 sticky top-0">
+                        <tr>
+                          <th class="py-2.5 px-4 font-bold">Biển số / Mã lệnh</th>
+                          <th class="py-2.5 px-3 font-bold">Loại phiếu</th>
+                          <th class="py-2.5 px-3 font-bold text-right">Tổng CS</th>
+                          <th class="py-2.5 px-4 font-bold text-right">Tổng Pallet</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        <tr v-if="pickerReportByVehicle.length === 0">
+                          <td colspan="4" class="py-6 text-center text-slate-400 text-xs">Chưa có dữ liệu</td>
+                        </tr>
+                        <tr v-for="(row, idx) in pickerReportByVehicle" :key="idx" class="hover:bg-slate-50">
+                          <td class="py-2 px-4 font-bold text-slate-800">{{ row.bienSo }}</td>
+                          <td class="py-2 px-3">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="getPickerCategoryBadgeClass(row.ticketCategory)">{{ row.ticketTypeLabel }}</span>
+                          </td>
+                          <td class="py-2 px-3 text-right font-bold text-indigo-700">{{ (row.totalCS || 0).toLocaleString('vi-VN') }}</td>
+                          <td class="py-2 px-4 text-right font-bold text-emerald-700">{{ (row.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                  <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 font-extrabold text-sm text-slate-800 uppercase">
+                    Tổng hợp theo Sản phẩm
+                  </div>
+                  <div class="overflow-x-auto max-h-80">
+                    <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                      <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200 sticky top-0">
+                        <tr>
+                          <th class="py-2.5 px-4 font-bold">Sản phẩm</th>
+                          <th class="py-2.5 px-3 font-bold text-center">Định lượng</th>
+                          <th class="py-2.5 px-3 font-bold text-right">Tổng CS</th>
+                          <th class="py-2.5 px-4 font-bold text-right">Tổng Pallet</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        <tr v-if="pickerReportByProduct.length === 0">
+                          <td colspan="4" class="py-6 text-center text-slate-400 text-xs">Chưa có dữ liệu</td>
+                        </tr>
+                        <tr v-for="(row, idx) in pickerReportByProduct" :key="idx" class="hover:bg-slate-50">
+                          <td class="py-2 px-4">
+                            <div class="font-bold text-slate-800">{{ row.maSanPham }}</div>
+                            <div class="text-xs text-slate-500 truncate max-w-[220px]">{{ row.tenSanPham }}</div>
+                          </td>
+                          <td class="py-2 px-3 text-center text-slate-500">{{ row.dinhLuong || '-' }}</td>
+                          <td class="py-2 px-3 text-right font-bold text-indigo-700">{{ (row.totalCS || 0).toLocaleString('vi-VN') }}</td>
+                          <td class="py-2 px-4 text-right font-bold text-emerald-700">{{ (row.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bảng chi tiết từng lượt cẩu -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                  <h4 class="font-extrabold text-sm text-slate-800 uppercase">Chi tiết từng lượt cẩu đã xác nhận ({{ pickerReportDetails.length }} dòng)</h4>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                      <tr>
+                        <th class="py-2.5 px-3 font-bold whitespace-nowrap">Ngày / Giờ cẩu</th>
+                        <th class="py-2.5 px-3 font-bold whitespace-nowrap">Biển số / Mã lệnh</th>
+                        <th class="py-2.5 px-3 font-bold whitespace-nowrap">Loại phiếu</th>
+                        <th class="py-2.5 px-3 font-bold whitespace-nowrap">Lái xe nâng</th>
+                        <th class="py-2.5 px-3 font-bold">Sản phẩm</th>
+                        <th class="py-2.5 px-3 font-bold whitespace-nowrap">Khu / Vị trí xếp</th>
+                        <th class="py-2.5 px-3 font-bold text-right whitespace-nowrap">Số CS</th>
+                        <th class="py-2.5 px-3 font-bold text-right whitespace-nowrap">Số Pallet</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      <tr v-if="pickerReportDetails.length === 0">
+                        <td colspan="8" class="py-8 text-center text-slate-400">Không có dữ liệu cẩu hàng trong khoảng thời gian đã chọn.</td>
+                      </tr>
+                      <tr v-for="row in pickerReportDetails" :key="row.id" class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">{{ formatDate(row.confirmedAt, true) }}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-slate-800 whitespace-nowrap">{{ row.bienSo }}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" :class="getPickerCategoryBadgeClass(row.ticketCategory)">{{ row.ticketTypeLabel }}</span>
+                        </td>
+                        <td class="py-2.5 px-3 font-bold text-indigo-700 whitespace-nowrap">{{ row.pickerName || row.pickerMnv }}</td>
+                        <td class="py-2.5 px-3">
+                          <div class="font-bold text-slate-800">{{ row.maSanPham }} — <span class="font-normal text-slate-600">{{ row.tenSanPham }}</span></div>
+                          <div v-if="row.ngaySanXuat" class="text-[11px] font-semibold text-indigo-600">NSX: {{ formatDate(row.ngaySanXuat) }}</div>
+                        </td>
+                        <td class="py-2.5 px-3 font-bold text-emerald-700 whitespace-nowrap">{{ row.viTriThucTe }}</td>
+                        <td class="py-2.5 px-3 text-right font-extrabold text-indigo-800 whitespace-nowrap">{{ (row.soCS || 0).toLocaleString('vi-VN') }}</td>
+                        <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700 whitespace-nowrap">{{ (row.soPallet || 0).toLocaleString('vi-VN') }} PL</td>
+                      </tr>
+                    </tbody>
+                    <tfoot v-if="pickerReportDetails.length > 0" class="bg-slate-100 border-t-2 border-slate-300 font-extrabold text-xs sm:text-sm">
+                      <tr>
+                        <td colspan="6" class="py-3 px-3 text-right text-slate-800 uppercase">TỔNG CỘNG:</td>
+                        <td class="py-3 px-3 text-right text-indigo-900 whitespace-nowrap">{{ (pickerReportSummary.totalCS || 0).toLocaleString('vi-VN') }} CS</td>
+                        <td class="py-3 px-3 text-right text-emerald-800 whitespace-nowrap">{{ (pickerReportSummary.totalPallets || 0).toLocaleString('vi-VN') }} PL</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
         </main>
+      </div>
+    </div>
+
+    <!-- Modal View tiến độ Phiếu đang cẩu hàng -->
+    <div
+      v-if="viewActivePickerTicket"
+      @click.self="viewActivePickerTicket = null"
+      class="fixed inset-0 z-[75] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+        <div class="px-6 py-4 bg-blue-50 border-b border-blue-200 flex justify-between items-start gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-lg font-extrabold text-slate-900">Tiến độ cẩu hàng — {{ viewActivePickerTicket.bienSo }}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" :class="getPickerCategoryBadgeClass(viewActivePickerTicket.ticketCategory)">{{ viewActivePickerTicket.ticketTypeLabel }}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
+              <span class="text-slate-600 font-semibold">Xe nâng đang thực hiện:</span>
+              <span
+                v-for="p in (viewActivePickerTicket.participants || [])"
+                :key="'vw-' + p.id + '-' + p.pickerMnv"
+                class="px-2 py-0.5 rounded-full font-bold bg-white border border-blue-200 text-blue-800"
+              >
+                {{ p.pickerName || p.pickerMnv }}<span v-if="p.isPrimary"> (Chính)</span>
+              </span>
+            </div>
+          </div>
+          <button @click="viewActivePickerTicket = null" class="text-slate-400 hover:text-slate-700 p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-5">
+          <!-- Thanh tiến độ -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
+            <div class="flex justify-between text-sm font-bold">
+              <span class="text-slate-700">Đã cẩu: <strong class="text-emerald-700">{{ viewActivePickerTicket.totalDaCau || 0 }} / {{ viewActivePickerTicket.totalYeuCau || 0 }}</strong> ({{ getPickerProgressPercent(viewActivePickerTicket) }}%)</span>
+              <span class="text-amber-700">Còn lại: {{ viewActivePickerTicket.totalConLai || 0 }}</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+              <div class="h-2.5 rounded-full bg-blue-600 transition-all" :style="{ width: `${getPickerProgressPercent(viewActivePickerTicket)}%` }"></div>
+            </div>
+          </div>
+
+          <!-- Hàng còn lại -->
+          <div>
+            <h4 class="text-sm font-extrabold text-amber-900 uppercase mb-2">Hàng còn lại ({{ getPickerRemainingItems(viewActivePickerTicket).length }} dòng)</h4>
+            <div v-if="getPickerRemainingItems(viewActivePickerTicket).length === 0" class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm font-bold text-emerald-700 text-center">
+              Đã cẩu hết toàn bộ hàng trên phiếu!
+            </div>
+            <div v-else class="overflow-x-auto border border-amber-200 rounded-xl">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead class="bg-amber-50 text-amber-900 text-xs uppercase border-b border-amber-200">
+                  <tr>
+                    <th class="py-2 px-3 font-bold">Sản phẩm</th>
+                    <th class="py-2 px-3 font-bold">Vị trí phiếu</th>
+                    <th class="py-2 px-3 font-bold text-right">SL YC</th>
+                    <th class="py-2 px-3 font-bold text-right">Đã cẩu</th>
+                    <th class="py-2 px-3 font-bold text-right">Còn lại</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-amber-100">
+                  <tr v-for="it in getPickerRemainingItems(viewActivePickerTicket)" :key="'vr-' + it.id">
+                    <td class="py-2 px-3">
+                      <div class="font-bold text-slate-800">{{ it.maSanPham }} — <span class="font-normal">{{ it.tenSanPham }}</span></div>
+                      <div v-if="it.ngaySanXuat" class="text-[11px] font-semibold text-indigo-600">NSX: {{ formatDate(it.ngaySanXuat) }}</div>
+                    </td>
+                    <td class="py-2 px-3 font-semibold text-blue-700">{{ it.viTriDi ? `${it.viTriDi} → ` : '' }}{{ it.viTriYeuCau }}</td>
+                    <td class="py-2 px-3 text-right">{{ it.soLuongYeuCau }}</td>
+                    <td class="py-2 px-3 text-right text-emerald-700 font-semibold">{{ it.soLuongDaCau || 0 }}</td>
+                    <td class="py-2 px-3 text-right font-extrabold text-amber-800">{{ it.soLuongConLai }} {{ it.donViTinh }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Hàng đã cẩu -->
+          <div>
+            <h4 class="text-sm font-extrabold text-emerald-900 uppercase mb-2">Hàng đã cẩu & xác nhận ({{ getPickerConfirmedLogs(viewActivePickerTicket).length }} lượt)</h4>
+            <div v-if="getPickerConfirmedLogs(viewActivePickerTicket).length === 0" class="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs text-slate-400 text-center italic">
+              Chưa có lượt xác nhận cẩu nào.
+            </div>
+            <div v-else class="overflow-x-auto border border-emerald-200 rounded-xl">
+              <table class="w-full text-xs text-left border-collapse italic">
+                <thead class="bg-emerald-50 text-emerald-900 uppercase border-b border-emerald-200">
+                  <tr>
+                    <th class="py-2 px-3 font-bold">Lái xe nâng</th>
+                    <th class="py-2 px-3 font-bold">Sản phẩm</th>
+                    <th class="py-2 px-3 font-bold">Khu / Vị trí xếp</th>
+                    <th class="py-2 px-3 font-bold text-right">SL (CS / PL)</th>
+                    <th class="py-2 px-3 font-bold">Thời gian</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-emerald-100">
+                  <tr v-for="log in getPickerConfirmedLogs(viewActivePickerTicket)" :key="'vl-' + log.id">
+                    <td class="py-2 px-3 font-bold text-indigo-700 whitespace-nowrap">{{ log.confirmedByName || log.confirmedByMnv }}</td>
+                    <td class="py-2 px-3">
+                      <div class="font-semibold text-slate-800">{{ log.maSanPham }} — <span class="font-normal">{{ log.tenSanPham }}</span></div>
+                      <div v-if="log.ngaySanXuat" class="text-[11px] text-indigo-600">NSX: {{ formatDate(log.ngaySanXuat) }}</div>
+                    </td>
+                    <td class="py-2 px-3 font-bold text-emerald-700 whitespace-nowrap">{{ log.viTriThucTe }}</td>
+                    <td class="py-2 px-3 text-right font-bold text-emerald-800 whitespace-nowrap">{{ log.soLuongDaCau }} {{ log.donViTinh }} <span v-if="log.soPallet > 0" class="text-indigo-600">({{ log.soPallet }} PL)</span></td>
+                    <td class="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">{{ log.confirmedAt ? formatDate(log.confirmedAt, true) : '' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+          <button
+            v-if="!isCurrentUserParticipatingInTicket(viewActivePickerTicket)"
+            @click="joinPickerTicket(viewActivePickerTicket); viewActivePickerTicket = null"
+            :disabled="pickerActionLoading || !!myInProgressPickerTicket"
+            class="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm"
+          >
+            {{ myInProgressPickerTicket ? 'Đang có phiếu khác' : 'Thực hiện cùng' }}
+          </button>
+          <button
+            v-else
+            @click="viewActivePickerTicket = null; activePickerTab = 'inprogress'"
+            class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold rounded-xl shadow-sm"
+          >
+            Mở phiếu đang thực hiện →
+          </button>
+          <button @click="viewActivePickerTicket = null" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-xl">
+            Đóng
+          </button>
+        </div>
       </div>
     </div>
 
@@ -2014,7 +3577,7 @@
         
         <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end gap-3 rounded-b-xl">
           <button @click="closeDemKhoReportDetail" class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold rounded-lg hover:bg-slate-50 transition-colors shadow-sm">Đóng</button>
-          <template v-if="selectedDemKhoReport.trangThai === 'Chờ duyệt'">
+          <template v-if="selectedDemKhoReport.trangThai === 'Chờ duyệt' && canDuyetDemKho">
             <button @click="khongDuyetDemKho(selectedDemKhoReport.id)" class="px-5 py-2.5 bg-red-50 text-red-600 font-bold rounded-lg hover:bg-red-100 border border-red-200 transition-colors shadow-sm">Không Duyệt</button>
             <button @click="duyetDemKho(selectedDemKhoReport.id)" class="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition-colors shadow-sm">Duyệt Phiếu</button>
           </template>
@@ -2140,12 +3703,50 @@
 
             <!-- Kết quả Tồn Kho -->
             <div v-if="selectedProductIdForXuatKho" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col z-0">
-              <div class="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+              <div class="p-4 border-b border-slate-100 bg-slate-50 flex flex-wrap justify-between items-center gap-3">
                 <h4 class="font-semibold text-slate-700">Chọn vị trí và nhập số lượng xuất ({{ xuatKhoCurrentDonViTinh }})</h4>
-                <button @click="fetchTonKhoLocations" class="text-sm text-blue-600 hover:text-blue-800 flex items-center font-medium">
-                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                  Làm mới
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <div class="relative">
+                      <input
+                        v-model="xuatKhoViTriFilter"
+                        @focus="openSharedViTriSuggestions('xuatkho', $event)"
+                        @input="onSharedViTriInput('xuatkho', $event)"
+                        @blur="closeSharedViTriSuggestionsDelayed()"
+                        @keydown.down.prevent="onSharedViTriArrowDown()"
+                        @keydown.up.prevent="onSharedViTriArrowUp()"
+                        @keydown.enter.prevent="onSharedViTriEnter('xuatkho')"
+                        @keydown.escape="activeSharedSuggestTarget = null"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="Gõ vị trí layout..."
+                        class="w-44 px-3 py-1.5 pr-7 text-sm font-semibold uppercase border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                        :class="getSharedViTriInputClass(xuatKhoViTriFilter)"
+                      />
+                      <button
+                        v-if="xuatKhoViTriFilter"
+                        type="button"
+                        @click="xuatKhoViTriFilter = ''"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500"
+                        title="Hiện tất cả vị trí"
+                      >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      @click="openLocationListModalFor('xuatkho')"
+                      class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold rounded-lg shadow-sm transition-colors"
+                      title="Tìm vị trí theo Danh sách hoặc Sơ đồ Layout kho"
+                    >
+                      &gt;&gt;
+                    </button>
+                  </div>
+                  <button @click="fetchTonKhoLocations" class="text-sm text-blue-600 hover:text-blue-800 flex items-center font-medium ml-1">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Làm mới
+                  </button>
+                </div>
               </div>
               
               <div class="overflow-x-auto">
@@ -2170,10 +3771,12 @@
                     <tr v-if="loadingTonKho" class="bg-slate-50/50">
                       <td colspan="6" class="px-4 py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
                     </tr>
-                    <tr v-else-if="!tonKhoList.length" class="bg-slate-50/50">
-                      <td colspan="6" class="px-4 py-8 text-center text-slate-500">Không có tồn kho khả dụng cho sản phẩm này</td>
+                    <tr v-else-if="!filteredTonKhoListForXuat.length" class="bg-slate-50/50">
+                      <td colspan="6" class="px-4 py-8 text-center text-slate-500">
+                        {{ xuatKhoViTriFilter ? `Không có tồn kho khả dụng tại vị trí "${xuatKhoViTriFilter}"` : 'Không có tồn kho khả dụng cho sản phẩm này' }}
+                      </td>
                     </tr>
-                    <tr v-for="tk in tonKhoList" :key="tk.id" class="hover:bg-slate-50 transition-colors">
+                    <tr v-for="tk in filteredTonKhoListForXuat" :key="tk.id" class="hover:bg-slate-50 transition-colors">
                       <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ tk.viTri }}</td>
                       <td class="px-4 py-3 text-sm text-slate-600">{{ tk.ngaySanXuat ? new Date(tk.ngaySanXuat).toLocaleDateString('vi-VN') : '' }}</td>
                       <td class="px-4 py-3 text-sm text-slate-600">{{ tk.hanSuDung ? new Date(tk.hanSuDung).toLocaleDateString('vi-VN') : '' }}</td>
@@ -2195,11 +3798,22 @@
                 </table>
               </div>
               
-              <div v-if="tonKhoList.length > 0" class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
-                 <button @click="addDraftTicket" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition-colors flex items-center gap-2">
-                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                   Thêm vào phiếu Load
-                 </button>
+              <div v-if="tonKhoList.length > 0" class="p-4 bg-slate-50 border-t border-slate-100 space-y-3">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Chú ý <span class="text-xs font-normal text-slate-400">(có thể để trống)</span></label>
+                  <input
+                    v-model="xuatKhoGhiChu"
+                    type="text"
+                    placeholder="Nhập chú ý cho phiếu cẩu (nếu có)..."
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-red-600 font-semibold placeholder:text-slate-400 placeholder:font-normal focus:border-red-400 focus:ring-2 focus:ring-red-200 outline-none bg-white shadow-sm"
+                  />
+                </div>
+                <div class="flex justify-end">
+                  <button @click="addDraftTicket" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Thêm vào phiếu Load
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -2395,30 +4009,61 @@
             </div>
             
             <div class="p-6 flex flex-col gap-4">
-              <div class="flex flex-col md:flex-row gap-4 items-end relative z-20">
+              <div class="flex flex-col md:flex-row gap-4 items-start relative z-20">
                 <div class="w-full md:w-1/2">
                   <label class="block text-sm font-semibold text-slate-700 mb-2">Vị trí</label>
-                  <div class="flex gap-2">
-                    <div class="flex-1 border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 text-slate-800 font-bold min-h-[42px] flex items-center justify-between">
-                      <span :class="selectedNhapKhoViTri ? 'text-blue-700' : 'text-slate-400 font-normal text-sm'">
-                        {{ selectedNhapKhoViTri || 'Chưa chọn vị trí...' }}
-                      </span>
-                      <button v-if="selectedNhapKhoViTri" type="button" @click="selectedNhapKhoViTri = ''; nhapKhoViTriSearchQuery = ''" class="text-slate-400 hover:text-red-500 p-0.5" title="Xóa chọn">
+                  <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                      <input
+                        v-model="nhapKhoViTriSearchQuery"
+                        @focus="openSharedViTriSuggestions('nhapkho', $event)"
+                        @input="onSharedViTriInput('nhapkho', $event)"
+                        @blur="closeSharedViTriSuggestionsDelayed()"
+                        @keydown.down.prevent="onSharedViTriArrowDown()"
+                        @keydown.up.prevent="onSharedViTriArrowUp()"
+                        @keydown.enter.prevent="onSharedViTriEnter('nhapkho')"
+                        @keydown.escape="activeSharedSuggestTarget = null"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="Gõ vị trí layout..."
+                        class="w-full border-2 rounded-lg px-3 py-2 pr-8 font-bold uppercase text-base h-[42px] focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                        :class="getSharedViTriInputClass(nhapKhoViTriSearchQuery)"
+                      />
+                      <button
+                        v-if="nhapKhoViTriSearchQuery"
+                        type="button"
+                        @click="selectedNhapKhoViTri = ''; nhapKhoViTriSearchQuery = ''"
+                        class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 p-0.5"
+                        title="Xóa chọn"
+                      >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                       </button>
                     </div>
-                    <button @click="openLocationListModalFor('nhapkho')" type="button" class="px-4 py-2 bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-1.5 h-[42px] shrink-0">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                      Danh sách
+                    <button
+                      @click="openLocationListModalFor('nhapkho')"
+                      type="button"
+                      class="px-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg shadow-sm transition-colors flex items-center justify-center h-[42px] shrink-0"
+                      title="Tìm vị trí theo Danh sách hoặc Sơ đồ Layout kho"
+                    >
+                      &gt;&gt;
                     </button>
                   </div>
+                  <p
+                    v-if="String(nhapKhoViTriSearchQuery || '').trim() && !isValidPickerLayoutLocation(nhapKhoViTriSearchQuery)"
+                    class="text-xs text-red-600 font-semibold mt-1"
+                  >
+                    Vị trí không có trong layout kho
+                  </p>
                 </div>
-                <div class="w-full md:w-1/2">
-                  <button @click="openLayoutModalFor('nhapkho')" type="button" class="w-full px-4 py-2 bg-blue-100 text-blue-700 hover:bg-blue-200 font-bold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 h-[42px]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
-                    Mở sơ đồ kho để chọn vị trí
-                  </button>
-                </div>
+              </div>
+              <div class="mt-2 relative z-10">
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Chú ý <span class="text-xs font-normal text-slate-400">(có thể để trống)</span></label>
+                <input
+                  v-model="nhapKhoGhiChu"
+                  type="text"
+                  placeholder="Nhập chú ý cho phiếu cẩu (nếu có)..."
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-red-600 font-semibold placeholder:text-slate-400 placeholder:font-normal focus:border-red-400 focus:ring-2 focus:ring-red-200 outline-none bg-white shadow-sm"
+                />
               </div>
               <div v-if="selectedProductForNhapKho?.loaiSanPham === 'Thành phẩm'" class="flex flex-col md:flex-row gap-4 items-end mt-2 relative z-10">
                 <div class="w-full md:w-1/2">
@@ -2511,12 +4156,123 @@
       </div>
     </div>
 
+    <!-- Dropdown gợi ý vị trí theo Layout kho dùng chung cho Nhập / Xuất / Điều chuyển / Lái xe nâng -->
+    <div
+      v-if="activeSharedSuggestTarget && sharedViTriSuggestions.length > 0"
+      :style="sharedSuggestPopoverStyle"
+      class="fixed z-[90] bg-white border-2 border-blue-400 rounded-xl shadow-2xl max-h-64 overflow-y-auto custom-scrollbar"
+    >
+      <div class="px-3 py-1.5 bg-blue-50 border-b border-blue-100 flex items-center justify-between text-[11px] font-bold text-blue-800 sticky top-0">
+        <span>Gợi ý vị trí theo Layout kho ({{ sharedViTriSuggestions.length }})</span>
+        <button
+          type="button"
+          @mousedown.prevent="openSharedLocationModalFromSuggest()"
+          class="text-blue-700 hover:underline font-extrabold"
+        >
+          Mở bảng &gt;&gt;
+        </button>
+      </div>
+      <ul class="divide-y divide-slate-100 text-sm">
+        <li
+          v-for="(sug, sIdx) in sharedViTriSuggestions"
+          :key="'shared-sug-' + sug.item.id"
+          @mousedown.prevent="selectSharedViTriValue(activeSharedSuggestTarget, sug.item.maLocal)"
+          :class="[
+            'px-3 py-2 cursor-pointer flex items-center justify-between gap-2 transition-colors',
+            sharedSuggestHighlightedIndex === sIdx ? 'bg-blue-100 text-blue-950' : (sug.stats.hasSameProduct ? 'bg-emerald-50/70 hover:bg-emerald-100' : 'hover:bg-slate-50')
+          ]"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-slate-900">{{ sug.item.maLocal }}</span>
+              <span v-if="sug.stats.hasSameProduct" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Cùng SP</span>
+            </div>
+            <div v-if="sug.item.hang || sug.item.cot" class="text-[11px] text-slate-500">
+              Dãy: {{ sug.item.hang || '-' }} • STT: {{ sug.item.cot || '-' }}
+            </div>
+          </div>
+          <div class="text-right shrink-0 text-[11px] font-bold">
+            <span v-if="sug.stats.isConfigured" :class="sug.stats.remaining > 0 ? 'text-emerald-700' : 'text-red-600'">
+              Còn {{ sug.stats.remaining }}/{{ sug.stats.capacity }} PL
+            </span>
+            <span v-else-if="sug.stats.used > 0" class="text-amber-700">
+              SD: {{ sug.stats.used }} PL
+            </span>
+            <span v-else class="text-slate-400">Trống</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Dropdown gợi ý vị trí theo Layout kho cho Lái xe nâng (fixed để không bị cắt bởi bảng) -->
+    <div
+      v-if="activePickerSuggestItem && pickerViTriSuggestions.length > 0"
+      :style="pickerSuggestPopoverStyle"
+      class="fixed z-[80] bg-white border-2 border-teal-400 rounded-xl shadow-2xl max-h-64 overflow-y-auto custom-scrollbar"
+    >
+      <div class="px-3 py-1.5 bg-teal-50 border-b border-teal-100 flex items-center justify-between text-[11px] font-bold text-teal-800 sticky top-0">
+        <span>Gợi ý vị trí theo Layout kho ({{ pickerViTriSuggestions.length }})</span>
+        <button
+          type="button"
+          @mousedown.prevent="openPickerLocationChooser(activePickerSuggestItem)"
+          class="text-blue-600 hover:underline font-extrabold"
+        >
+          Mở bảng &gt;&gt;
+        </button>
+      </div>
+      <ul class="divide-y divide-slate-100 text-sm">
+        <li
+          v-for="(sug, sIdx) in pickerViTriSuggestions"
+          :key="sug.item.id"
+          @mousedown.prevent="selectPickerViTriValue(activePickerSuggestItem, sug.item.maLocal)"
+          :class="[
+            'px-3 py-2 cursor-pointer flex items-center justify-between gap-2 transition-colors',
+            pickerSuggestHighlightedIndex === sIdx ? 'bg-teal-100 text-teal-950' : (sug.stats.hasSameProduct ? 'bg-emerald-50/70 hover:bg-emerald-100' : 'hover:bg-slate-50')
+          ]"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-slate-900">{{ sug.item.maLocal }}</span>
+              <span v-if="sug.stats.hasSameProduct" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Cùng SP</span>
+            </div>
+            <div v-if="sug.item.hang || sug.item.cot" class="text-[11px] text-slate-500">
+              Dãy: {{ sug.item.hang || '-' }} • STT: {{ sug.item.cot || '-' }}
+            </div>
+          </div>
+          <div class="text-right shrink-0 text-[11px] font-bold">
+            <span v-if="sug.stats.isConfigured" :class="sug.stats.remaining > 0 ? 'text-emerald-700' : 'text-red-600'">
+              Còn {{ sug.stats.remaining }}/{{ sug.stats.capacity }} PL
+            </span>
+            <span v-else-if="sug.stats.used > 0" class="text-amber-700">
+              SD: {{ sug.stats.used }} PL
+            </span>
+            <span v-else class="text-slate-400">Trống</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
     <!-- Modal Layout dành cho Nhập Kho -->
     <div v-if="showNhapKhoLayoutModal" class="fixed inset-0 z-[70] flex items-center justify-center bg-black bg-opacity-70">
       <div class="bg-white rounded-xl w-[95vw] h-[95vh] shadow-2xl flex flex-col overflow-hidden relative">
         <div class="px-6 py-3.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50">
           <div class="flex flex-wrap items-center gap-3">
             <h3 class="text-xl font-bold text-slate-800">Chọn vị trí từ Sơ đồ kho</h3>
+            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl border border-slate-300">
+              <button
+                type="button"
+                @click="switchLocationChooserMode('list')"
+                class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+              >
+                Theo Danh sách
+              </button>
+              <button
+                type="button"
+                class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm"
+              >
+                Theo Layout
+              </button>
+            </div>
             <div v-if="activeLayoutModalProduct" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold">
               <span>SP: <b>{{ activeLayoutModalProduct.maSanPham }}</b> - {{ activeLayoutModalProduct.tenSanPham }}</span>
               <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">
@@ -2677,6 +4433,21 @@
         <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50">
           <div class="flex flex-wrap items-center gap-3">
             <h3 class="text-xl font-bold text-slate-800">Danh sách vị trí kho</h3>
+            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl border border-slate-300">
+              <button
+                type="button"
+                class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm"
+              >
+                Theo Danh sách
+              </button>
+              <button
+                type="button"
+                @click="switchLocationChooserMode('layout')"
+                class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+              >
+                Theo Layout
+              </button>
+            </div>
             <div v-if="activeLayoutModalProduct" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold">
               <span>SP: <b>{{ activeLayoutModalProduct.maSanPham }}</b> - {{ activeLayoutModalProduct.tenSanPham }}</span>
               <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">
@@ -3036,11 +4807,14 @@
     
     <!-- Modal 3: View Load Ticket (Phiếu cẩu hàng xuất / nhập / vỏ / trả về) -->
     <div v-if="showViewLoadTicketModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div
+        class="rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+        :class="viewLoadTicketChuYList.length > 0 ? 'bg-yellow-50 border-2 border-red-400' : 'bg-white'"
+      >
         <!-- Content to Print -->
         <div id="print-load-ticket" class="overflow-y-auto flex-1 flex flex-col">
           <!-- Header -->
-          <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+          <div class="p-6 border-b border-slate-100 flex justify-between items-center" :class="viewLoadTicketChuYList.length > 0 ? 'bg-yellow-100/80 border-red-200' : 'bg-slate-50'">
             <div>
               <h2 class="text-2xl font-bold text-slate-800">{{ viewLoadTicketMeta.title }}</h2>
               <p class="text-slate-500 mt-1">Biển số xe: <span class="font-bold text-blue-600">{{ viewLoadTicketData.xe?.bienSo || 'N/A' }}</span> - Tài xế: {{ viewLoadTicketData.xe?.tenLaiXe || 'N/A' }}</p>
@@ -3054,6 +4828,10 @@
                 Thủ kho: <span class="font-semibold text-slate-700">{{ viewLoadTicketData.items?.[0]?.tenNhanVien || 'N/A' }}</span>
                 | Thời gian: <span class="font-semibold text-slate-700">{{ viewLoadTicketData.items?.[0]?.thoiGian ? formatDate(viewLoadTicketData.items[0].thoiGian, true) : 'N/A' }}</span>
               </p>
+              <div v-if="viewLoadTicketChuYList.length > 0" class="mt-3 p-3 rounded-xl bg-yellow-50 border-2 border-red-400">
+                <span class="font-extrabold text-red-600 uppercase text-sm">Chú ý: </span>
+                <span class="font-bold text-red-600 text-sm">{{ viewLoadTicketChuYList.join(' | ') }}</span>
+              </div>
             </div>
             <button @click="showViewLoadTicketModal = false" class="text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition-colors print:hidden">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -3083,7 +4861,10 @@
                   </tr>
                   <tr v-for="item in computedViewLoadTicketItemsGrouped" :key="item.id" class="hover:bg-slate-50/80 transition-colors">
                     <td class="px-4 py-3 font-medium text-slate-800">{{ item.maSanPham }}</td>
-                    <td class="px-4 py-3 text-slate-600">{{ item.tenSanPham }}</td>
+                    <td class="px-4 py-3 text-slate-600">
+                      <div>{{ item.tenSanPham }}</div>
+                      <div v-if="item.ghiChu" class="text-xs font-bold text-red-600 mt-0.5">Chú ý: {{ item.ghiChu }}</div>
+                    </td>
                     <td class="px-4 py-3 text-center">
                       <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-md font-bold text-xs">{{ item.viTri }}</span>
                     </td>
@@ -3424,9 +5205,19 @@ const activeLayoutModalProduct = computed(() => {
   if (layoutModalTarget.value === 'nhapkho') {
     return selectedProductForNhapKho.value || null
   }
+  if (layoutModalTarget.value === 'xuatkho') {
+    return selectedProductForXuatKho.value || null
+  }
+  if (layoutModalTarget.value === 'pickerlist' && activePickerLocationItem.value) {
+    const code = String(activePickerLocationItem.value.maSanPham || '').trim().toUpperCase()
+    return code
+      ? (productsByCodeMap.value.get(code) || { maSanPham: activePickerLocationItem.value.maSanPham, tenSanPham: activePickerLocationItem.value.tenSanPham, blockStacking: 1 })
+      : null
+  }
   if (layoutModalTarget.value === 'dcnb_den' && dcnbDraftItems.value.length > 0) {
-    const firstCode = (dcnbDraftItems.value[0]?.maHang || '').trim().toUpperCase()
-    return firstCode ? (productsByCodeMap.value.get(firstCode) || { maSanPham: dcnbDraftItems.value[0].maHang, tenSanPham: dcnbDraftItems.value[0].tenSanPham, blockStacking: 1 }) : null
+    const first = dcnbDraftItems.value[0]
+    const firstCode = String(first?.maSanPham || first?.maHang || '').trim().toUpperCase()
+    return firstCode ? (productsByCodeMap.value.get(firstCode) || { maSanPham: firstCode, tenSanPham: first.tenSanPham, blockStacking: 1 }) : null
   }
   return null
 })
@@ -3850,10 +5641,16 @@ const loadingPendingLenhDCNB = ref(false)
 const isCompletingLenh = ref(false)
 
 const fetchDcnbTonKhoList = async () => {
-  if (!dcnbViTriDiInput.value.trim() || !khohangInfo.value?.id) return
+  const raw = dcnbViTriDiInput.value.trim()
+  if (!raw || !khohangInfo.value?.id) return
+  if (!isValidPickerLayoutLocation(raw)) {
+    alert(`Vị trí "${raw}" không có trong Layout kho! Vui lòng chọn từ gợi ý hoặc bấm nút >>.`)
+    return
+  }
   dcnbLoadingTonKho.value = true
   try {
-    const viTri = dcnbViTriDiInput.value.trim().toUpperCase()
+    const viTri = (findCanonicalPickerLayoutLocation(raw) || raw).toUpperCase()
+    dcnbViTriDiInput.value = viTri
     dcnbViTriDi.value = viTri
     const res = await $fetch(`${apiBase}/DieuChuyenNoiBo/Kho/${khohangInfo.value.id}/ViTri/${viTri}`)
     dcnbTonKhoList.value = res.map(item => ({
@@ -3911,13 +5708,19 @@ const removeDcnbDraftItem = async (index) => {
 
 const createLenhDcnb = async () => {
   if (dcnbDraftItems.value.length === 0) return
-  if (!dcnbViTriDenInput.value.trim()) {
+  const rawDen = dcnbViTriDenInput.value.trim()
+  if (!rawDen) {
     alert("Vui lòng nhập Vị trí chuyển đến")
+    return
+  }
+  if (!isValidPickerLayoutLocation(rawDen)) {
+    alert(`Vị trí chuyển đến "${rawDen}" không có trong Layout kho! Vui lòng chọn từ gợi ý hoặc bấm nút >>.`)
     return
   }
 
   // Update viTriDen for all items
-  const viTriDen = dcnbViTriDenInput.value.trim().toUpperCase()
+  const viTriDen = (findCanonicalPickerLayoutLocation(rawDen) || rawDen).toUpperCase()
+  dcnbViTriDenInput.value = viTriDen
   dcnbDraftItems.value.forEach(item => {
     item.viTriDen = viTriDen
   })
@@ -4086,8 +5889,1233 @@ const hasPermission = (code) => {
   return perms.includes(code)
 }
 
-const isBaoVe = computed(() => hasPermission('BaoVe'))
-const isThuKho = computed(() => hasPermission('ThuKho'))
+const currentChucDanhLower = computed(() => (nhanvienInfo.value?.chucdanh || '').trim().toLowerCase())
+const isAdmin = computed(() =>
+  Boolean(nhanvienInfo.value?.isAdmin) ||
+  hasPermission('Admin') ||
+  currentChucDanhLower.value === 'admin' ||
+  (nhanvienInfo.value?.mnv || '').trim().toLowerCase() === 'tr'
+)
+const isSupKho = computed(() =>
+  isAdmin.value ||
+  hasPermission('SupKho') ||
+  currentChucDanhLower.value === 'sup kho' ||
+  currentChucDanhLower.value === 'sup' ||
+  currentChucDanhLower.value === 'sub'
+)
+const isDataKho = computed(() =>
+  isAdmin.value ||
+  hasPermission('DataKho') ||
+  currentChucDanhLower.value === 'data kho'
+)
+const isLaiXeNang = computed(() =>
+  isAdmin.value ||
+  hasPermission('LaiXeNang') ||
+  currentChucDanhLower.value === 'lái xe nâng'
+)
+const isBaoVe = computed(() =>
+  isAdmin.value ||
+  hasPermission('BaoVe') ||
+  isLaiXeNang.value ||
+  currentChucDanhLower.value === 'bảo vệ'
+)
+const isThuKho = computed(() =>
+  isAdmin.value ||
+  isSupKho.value ||
+  isDataKho.value ||
+  hasPermission('ThuKho') ||
+  currentChucDanhLower.value === 'thủ kho'
+)
+const canDuyetDemKho = computed(() => isAdmin.value || isSupKho.value)
+
+const openDuyetDemKhoMenu = () => {
+  activeMenu.value = 'baocao'
+  activeReport.value = 'demkho'
+  activeBaocaoDemKhoTab.value = 'choduyet'
+  fetchBaocaoDemKho()
+}
+
+// --- PICKER LIST STATE & ACTIONS (Lái xe nâng / Admin) ---
+const activePickerTab = ref('available')
+const pickerAvailableCategoryFilter = ref('all') // 'all' | 'nhap' | 'xuat' | 'dcnb'
+const pickerSearchBienSo = ref('')
+const pickerLoading = ref(false)
+const pickerActionLoading = ref(false)
+const pickerAvailable = ref([])
+const pickerInProgress = ref([])
+const pickerCompleted = ref([])
+const viewActivePickerTicket = ref(null)
+
+const getLocalTodayInputDate = () => {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+// Báo cáo Picker List cá nhân (chỉ hiển thị sản lượng của lái xe nâng đang đăng nhập)
+const pickerReportLoading = ref(false)
+const pickerReportFilters = reactive({
+  fromDate: getLocalTodayInputDate(),
+  toDate: getLocalTodayInputDate(),
+  ticketCategory: 'all',
+  bienSo: '',
+  sanPham: ''
+})
+const pickerReportSummary = ref({
+  totalCS: 0,
+  totalPallets: 0,
+  totalConfirmations: 0,
+  totalTickets: 0,
+  uniqueDrivers: 0
+})
+const pickerReportByDate = ref([])
+const pickerReportByVehicle = ref([])
+const pickerReportByProduct = ref([])
+const pickerReportDetails = ref([])
+
+// Báo cáo cẩu hàng (Báo cáo chung — xem tổng hợp toàn bộ đội xe nâng)
+const baocaoCauHangLoading = ref(false)
+const baocaoCauHangFilters = reactive({
+  fromDate: getLocalTodayInputDate(),
+  toDate: getLocalTodayInputDate(),
+  ticketCategory: 'all',
+  pickerMnv: 'All',
+  bienSo: '',
+  sanPham: ''
+})
+const baocaoCauHangSummary = ref({
+  totalCS: 0,
+  totalPallets: 0,
+  totalConfirmations: 0,
+  totalTickets: 0,
+  uniqueDrivers: 0
+})
+const baocaoCauHangDrivers = ref([])
+const baocaoCauHangByDriver = ref([])
+const baocaoCauHangByDate = ref([])
+const baocaoCauHangByVehicle = ref([])
+const baocaoCauHangByProduct = ref([])
+const baocaoCauHangDetails = ref([])
+
+const filterByBienSoLocal = (list) => {
+  const q = pickerSearchBienSo.value.trim().toLowerCase()
+  if (!q) return list
+  return list.filter(t => String(t.bienSo || '').toLowerCase().includes(q))
+}
+
+const getPickerCategory = (ticket) => {
+  if (ticket?.ticketCategory) return ticket.ticketCategory
+  const t = String(ticket?.ticketType || '').toLowerCase()
+  if (t === 'xuat') return 'xuat'
+  if (t === 'dcnb') return 'dcnb'
+  return 'nhap'
+}
+
+const getPickerCategoryBadgeClass = (category) => {
+  if (category === 'xuat') return 'bg-orange-100 text-orange-800 border-orange-200'
+  if (category === 'dcnb') return 'bg-purple-100 text-purple-800 border-purple-200'
+  return 'bg-emerald-100 text-emerald-800 border-emerald-200'
+}
+
+const filteredPickerAvailable = computed(() => filterByBienSoLocal(pickerAvailable.value))
+const filteredPickerInProgress = computed(() => filterByBienSoLocal(pickerInProgress.value))
+const filteredPickerCompleted = computed(() => filterByBienSoLocal(pickerCompleted.value))
+
+const pickerAvailableNhap = computed(() => filteredPickerAvailable.value.filter(t => getPickerCategory(t) === 'nhap'))
+const pickerAvailableXuat = computed(() => filteredPickerAvailable.value.filter(t => getPickerCategory(t) === 'xuat'))
+const pickerAvailableDcnb = computed(() => filteredPickerAvailable.value.filter(t => getPickerCategory(t) === 'dcnb'))
+
+const pickerAvailableSections = computed(() => {
+  const sections = [
+    {
+      key: 'nhap',
+      title: 'Phiếu nhập (Hàng nhập / Vỏ / Trả về)',
+      tickets: pickerAvailableNhap.value,
+      dotClass: 'bg-emerald-500',
+      titleClass: 'text-emerald-900',
+      borderClass: 'border-emerald-200',
+      cardBorderClass: 'border-emerald-200',
+      badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+    },
+    {
+      key: 'xuat',
+      title: 'Phiếu xuất',
+      tickets: pickerAvailableXuat.value,
+      dotClass: 'bg-orange-500',
+      titleClass: 'text-orange-900',
+      borderClass: 'border-orange-200',
+      cardBorderClass: 'border-orange-200',
+      badgeClass: 'bg-orange-50 text-orange-800 border-orange-200'
+    },
+    {
+      key: 'dcnb',
+      title: 'Phiếu điều chuyển nội bộ',
+      tickets: pickerAvailableDcnb.value,
+      dotClass: 'bg-purple-500',
+      titleClass: 'text-purple-900',
+      borderClass: 'border-purple-200',
+      cardBorderClass: 'border-purple-200',
+      badgeClass: 'bg-purple-50 text-purple-800 border-purple-200'
+    }
+  ]
+
+  return sections.filter(s => {
+    if (pickerAvailableCategoryFilter.value !== 'all' && s.key !== pickerAvailableCategoryFilter.value) return false
+    return s.tickets.length > 0
+  })
+})
+
+const isCurrentUserParticipatingInTicket = (ticket) => {
+  const myMnv = String(nhanvienInfo.value?.mnv || '').trim().toLowerCase()
+  if (!myMnv || !ticket) return false
+  if (String(ticket.pickerMnv || '').trim().toLowerCase() === myMnv) return true
+  return (ticket.participants || []).some(p => String(p.pickerMnv || '').trim().toLowerCase() === myMnv)
+}
+
+// Phiếu đang thực hiện của riêng lái xe nâng hiện tại (chọn chính hoặc tham gia Thực hiện cùng)
+const myPickerInProgressTickets = computed(() => {
+  return filteredPickerInProgress.value.filter(isCurrentUserParticipatingInTicket)
+})
+
+// Mỗi lái xe nâng chỉ được thực hiện tối đa 1 phiếu đang thực hiện cùng lúc
+const myInProgressPickerTicket = computed(() => {
+  return pickerInProgress.value.find(isCurrentUserParticipatingInTicket) || null
+})
+
+const openViewActivePickerModal = (ticket) => {
+  viewActivePickerTicket.value = ticket
+}
+
+const openPickerReportTab = () => {
+  activePickerTab.value = 'report'
+  fetchPickerReport()
+}
+
+const applyPickerReportPreset = (days) => {
+  const end = new Date()
+  const start = new Date()
+  start.setDate(end.getDate() - days)
+  const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+  pickerReportFilters.fromDate = fmt(start)
+  pickerReportFilters.toDate = fmt(end)
+  fetchPickerReport()
+}
+
+const fetchPickerReport = async () => {
+  if (!khohangInfo.value?.id) return
+  try {
+    pickerReportLoading.value = true
+    const myMnv = String(nhanvienInfo.value?.mnv || '').trim()
+    const params = {
+      khohangId: khohangInfo.value.id,
+      fromDate: pickerReportFilters.fromDate,
+      toDate: pickerReportFilters.toDate,
+      // Khóa chặt theo đúng tài khoản lái xe nâng đang đăng nhập
+      pickerMnv: myMnv || '__NONE__'
+    }
+    if (pickerReportFilters.ticketCategory && pickerReportFilters.ticketCategory !== 'all') {
+      params.ticketCategory = pickerReportFilters.ticketCategory
+    }
+    if (pickerReportFilters.bienSo.trim()) {
+      params.bienSo = pickerReportFilters.bienSo.trim()
+    }
+    if (pickerReportFilters.sanPham.trim()) {
+      params.sanPham = pickerReportFilters.sanPham.trim()
+    }
+
+    const res = await $fetch(`${apiBase}/PickerList/report`, { params })
+    pickerReportSummary.value = res?.summary || { totalCS: 0, totalPallets: 0, totalConfirmations: 0, totalTickets: 0, uniqueDrivers: 0 }
+    pickerReportByDate.value = res?.byDate || []
+    pickerReportByVehicle.value = res?.byVehicle || []
+    pickerReportByProduct.value = res?.byProduct || []
+    pickerReportDetails.value = res?.details || []
+  } catch (err) {
+    console.error('Lỗi tải báo cáo Picker List cá nhân:', err)
+  } finally {
+    pickerReportLoading.value = false
+  }
+}
+
+const exportPickerReportExcel = () => {
+  if (!pickerReportDetails.value.length) return
+  const wb = XLSX.utils.book_new()
+  const driverLabel = `${nhanvienInfo.value?.tnv || ''} (${nhanvienInfo.value?.mnv || ''})`.trim()
+
+  const summaryRows = [
+    { 'Chỉ tiêu': 'Lái xe nâng', 'Giá trị': driverLabel },
+    { 'Chỉ tiêu': 'Từ ngày', 'Giá trị': pickerReportFilters.fromDate },
+    { 'Chỉ tiêu': 'Đến ngày', 'Giá trị': pickerReportFilters.toDate },
+    { 'Chỉ tiêu': 'Tổng số CS đã thực hiện', 'Giá trị': pickerReportSummary.value.totalCS || 0 },
+    { 'Chỉ tiêu': 'Tổng số Pallet đã thực hiện', 'Giá trị': pickerReportSummary.value.totalPallets || 0 },
+    { 'Chỉ tiêu': 'Tổng số xe / phiếu', 'Giá trị': pickerReportSummary.value.totalTickets || 0 },
+    { 'Chỉ tiêu': 'Tổng lượt xác nhận cẩu', 'Giá trị': pickerReportSummary.value.totalConfirmations || 0 }
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'TongHop')
+
+  const dateRows = pickerReportByDate.value.map((r, i) => ({
+    'STT': i + 1,
+    'Ngày': formatDate(r.ngay),
+    'Số xe/phiếu': r.ticketCount,
+    'Số lượt cẩu': r.confirmCount,
+    'Tổng CS': r.totalCS,
+    'Tổng Pallet (PL)': r.totalPallets
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dateRows), 'TheoNgay')
+
+  const vehicleRows = pickerReportByVehicle.value.map((r, i) => ({
+    'STT': i + 1,
+    'Biển số / Mã lệnh': r.bienSo,
+    'Loại phiếu': r.ticketTypeLabel,
+    'Tổng CS': r.totalCS,
+    'Tổng Pallet (PL)': r.totalPallets
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vehicleRows), 'TheoXePhieu')
+
+  const productRows = pickerReportByProduct.value.map((r, i) => ({
+    'STT': i + 1,
+    'Mã SP': r.maSanPham,
+    'Tên sản phẩm': r.tenSanPham,
+    'Định lượng': r.dinhLuong || '',
+    'Tổng CS': r.totalCS,
+    'Tổng Pallet (PL)': r.totalPallets
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(productRows), 'TheoSanPham')
+
+  const detailRows = pickerReportDetails.value.map((r, i) => ({
+    'STT': i + 1,
+    'Thời gian cẩu': formatDate(r.confirmedAt, true),
+    'Biển số / Mã lệnh': r.bienSo,
+    'Loại phiếu': r.ticketTypeLabel,
+    'Lái xe nâng': r.pickerName || r.pickerMnv,
+    'Mã SP': r.maSanPham,
+    'Tên sản phẩm': r.tenSanPham,
+    'NSX': r.ngaySanXuat ? formatDate(r.ngaySanXuat) : '',
+    'Vị trí phiếu': r.viTriYeuCau,
+    'Khu / Vị trí đã xếp': r.viTriThucTe,
+    'Số CS': r.soCS,
+    'Số Pallet (PL)': r.soPallet,
+    'ĐVT': r.donViTinh
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), 'ChiTietCauHang')
+
+  const safeMnv = String(nhanvienInfo.value?.mnv || 'CaNhan').replace(/[^a-zA-Z0-9_-]/g, '')
+  XLSX.writeFile(wb, `BaoCao_CauHang_${safeMnv}_${pickerReportFilters.fromDate}_den_${pickerReportFilters.toDate}.xlsx`)
+}
+
+// Báo cáo chung: Báo cáo cẩu hàng (toàn bộ lái xe nâng)
+const applyBaocaoCauHangPreset = (days) => {
+  const end = new Date()
+  const start = new Date()
+  start.setDate(end.getDate() - days)
+  const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+  baocaoCauHangFilters.fromDate = fmt(start)
+  baocaoCauHangFilters.toDate = fmt(end)
+  fetchBaocaoCauHang()
+}
+
+const fetchBaocaoCauHang = async () => {
+  if (!khohangInfo.value?.id) return
+  try {
+    baocaoCauHangLoading.value = true
+    const params = {
+      khohangId: khohangInfo.value.id,
+      fromDate: baocaoCauHangFilters.fromDate,
+      toDate: baocaoCauHangFilters.toDate
+    }
+    if (baocaoCauHangFilters.ticketCategory && baocaoCauHangFilters.ticketCategory !== 'all') {
+      params.ticketCategory = baocaoCauHangFilters.ticketCategory
+    }
+    if (baocaoCauHangFilters.pickerMnv && baocaoCauHangFilters.pickerMnv !== 'All') {
+      params.pickerMnv = baocaoCauHangFilters.pickerMnv
+    }
+    if (baocaoCauHangFilters.bienSo.trim()) {
+      params.bienSo = baocaoCauHangFilters.bienSo.trim()
+    }
+    if (baocaoCauHangFilters.sanPham.trim()) {
+      params.sanPham = baocaoCauHangFilters.sanPham.trim()
+    }
+
+    const res = await $fetch(`${apiBase}/PickerList/report`, { params })
+    baocaoCauHangSummary.value = res?.summary || { totalCS: 0, totalPallets: 0, totalConfirmations: 0, totalTickets: 0, uniqueDrivers: 0 }
+    baocaoCauHangDrivers.value = res?.drivers || []
+    baocaoCauHangByDriver.value = res?.byDriver || []
+    baocaoCauHangByDate.value = res?.byDate || []
+    baocaoCauHangByVehicle.value = res?.byVehicle || []
+    baocaoCauHangByProduct.value = res?.byProduct || []
+    baocaoCauHangDetails.value = res?.details || []
+  } catch (err) {
+    console.error('Lỗi tải Báo cáo cẩu hàng:', err)
+  } finally {
+    baocaoCauHangLoading.value = false
+  }
+}
+
+const exportBaocaoCauHangExcel = () => {
+  if (!baocaoCauHangDetails.value.length) return
+  const wb = XLSX.utils.book_new()
+
+  const summaryRows = [
+    { 'Chỉ tiêu': 'Kho hàng', 'Giá trị': khohangInfo.value?.name || '' },
+    { 'Chỉ tiêu': 'Từ ngày', 'Giá trị': baocaoCauHangFilters.fromDate },
+    { 'Chỉ tiêu': 'Đến ngày', 'Giá trị': baocaoCauHangFilters.toDate },
+    { 'Chỉ tiêu': 'Tổng số CS đã thực hiện', 'Giá trị': baocaoCauHangSummary.value.totalCS || 0 },
+    { 'Chỉ tiêu': 'Tổng số Pallet đã thực hiện', 'Giá trị': baocaoCauHangSummary.value.totalPallets || 0 },
+    { 'Chỉ tiêu': 'Tổng số xe / phiếu', 'Giá trị': baocaoCauHangSummary.value.totalTickets || 0 },
+    { 'Chỉ tiêu': 'Tổng lượt xác nhận cẩu', 'Giá trị': baocaoCauHangSummary.value.totalConfirmations || 0 }
+  ]
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'TongHop')
+
+  const driverRows = baocaoCauHangByDriver.value.map((r, i) => ({
+    'STT': i + 1,
+    'Username': r.pickerMnv,
+    'Lái xe nâng': r.pickerName,
+    'Số phiếu': r.ticketCount,
+    'Số lượt cẩu': r.confirmCount,
+    'Tổng CS': r.totalCS,
+    'Tổng Pallet (PL)': r.totalPallets
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(driverRows), 'TheoLaiXeNang')
+
+  const dateRows = baocaoCauHangByDate.value.map((r, i) => ({
+    'STT': i + 1,
+    'Ngày': formatDate(r.ngay),
+    'Số xe/phiếu': r.ticketCount,
+    'Số lượt cẩu': r.confirmCount,
+    'Tổng CS': r.totalCS,
+    'Tổng Pallet (PL)': r.totalPallets
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dateRows), 'TheoNgay')
+
+  const vehicleRows = baocaoCauHangByVehicle.value.map((r, i) => ({
+    'STT': i + 1,
+    'Biển số / Mã lệnh': r.bienSo,
+    'Loại phiếu': r.ticketTypeLabel,
+    'Tổng CS': r.totalCS,
+    'Tổng Pallet (PL)': r.totalPallets
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vehicleRows), 'TheoXePhieu')
+
+  const productRows = baocaoCauHangByProduct.value.map((r, i) => ({
+    'STT': i + 1,
+    'Mã SP': r.maSanPham,
+    'Tên sản phẩm': r.tenSanPham,
+    'Định lượng': r.dinhLuong || '',
+    'Tổng CS': r.totalCS,
+    'Tổng Pallet (PL)': r.totalPallets
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(productRows), 'TheoSanPham')
+
+  const detailRows = baocaoCauHangDetails.value.map((r, i) => ({
+    'STT': i + 1,
+    'Thời gian cẩu': formatDate(r.confirmedAt, true),
+    'Biển số / Mã lệnh': r.bienSo,
+    'Loại phiếu': r.ticketTypeLabel,
+    'Lái xe nâng': r.pickerName || r.pickerMnv,
+    'Mã SP': r.maSanPham,
+    'Tên sản phẩm': r.tenSanPham,
+    'NSX': r.ngaySanXuat ? formatDate(r.ngaySanXuat) : '',
+    'Vị trí phiếu': r.viTriYeuCau,
+    'Khu / Vị trí đã xếp': r.viTriThucTe,
+    'Số CS': r.soCS,
+    'Số Pallet (PL)': r.soPallet,
+    'ĐVT': r.donViTinh
+  }))
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), 'ChiTietCauHang')
+
+  XLSX.writeFile(wb, `BaoCao_CauHang_${baocaoCauHangFilters.fromDate}_den_${baocaoCauHangFilters.toDate}.xlsx`)
+}
+
+const getPickerRemainingItems = (ticket) => {
+  return (ticket?.items || []).filter(i => Number(i.soLuongConLai ?? Math.max(0, Number(i.soLuongYeuCau || 0) - Number(i.soLuongDaCau || 0))) > 0)
+}
+
+const getPickerConfirmedLogs = (ticket) => {
+  return ticket?.confirmLogs || []
+}
+
+const getPickerProgressPercent = (ticket) => {
+  const total = Number(ticket?.totalYeuCau || 0)
+  if (total <= 0) return 0
+  const done = Number(ticket?.totalDaCau || 0)
+  return Math.min(100, Math.round((done / total) * 100))
+}
+
+// --- PICKER LOCATION AUTOCOMPLETE & CHOOSER (GIỚI HẠN THEO LAYOUT KHO) ---
+const activePickerLocationItem = ref(null)
+const activePickerSuggestItem = ref(null)
+const pickerSuggestHighlightedIndex = ref(0)
+const pickerSuggestPopoverStyle = ref({})
+let pickerSuggestBlurTimer = null
+
+const validPickerLayoutLocations = computed(() => {
+  return (layoutItems.value || [])
+    .filter(item => isLayoutLocalItem(item) && String(item.maLocal || '').trim() !== '')
+    .sort((a, b) => String(a.maLocal || '').localeCompare(String(b.maLocal || ''), undefined, { numeric: true, sensitivity: 'base' }))
+})
+
+const findCanonicalPickerLayoutLocation = (value) => {
+  const raw = String(value || '').trim().toUpperCase()
+  if (!raw) return null
+  const found = validPickerLayoutLocations.value.find(
+    l => String(l.maLocal || '').trim().toUpperCase() === raw
+  )
+  return found ? found.maLocal : null
+}
+
+const isValidPickerLayoutLocation = (value) => {
+  const raw = String(value || '').trim()
+  if (!raw) return false
+  // Nếu kho chưa thiết lập layout nào thì cho phép nhập tự do; nếu đã có layout thì bắt buộc khớp layout kho
+  if (validPickerLayoutLocations.value.length === 0) return true
+  return Boolean(findCanonicalPickerLayoutLocation(raw))
+}
+
+const getPickerViTriInputClass = (item) => {
+  const raw = String(item?.draftViTri || '').trim()
+  if (!raw) return 'border-slate-300 bg-slate-50/50'
+  return isValidPickerLayoutLocation(raw)
+    ? 'border-emerald-400 bg-white text-slate-900'
+    : 'border-red-500 bg-red-50 text-red-700'
+}
+
+const getPickerTargetProduct = (item) => {
+  if (!item?.maSanPham) return null
+  const code = String(item.maSanPham).trim().toUpperCase()
+  return productsByCodeMap.value.get(code) || { maSanPham: item.maSanPham, tenSanPham: item.tenSanPham, blockStacking: 1 }
+}
+
+const pickerViTriSuggestions = computed(() => {
+  if (!activePickerSuggestItem.value) return []
+  const q = String(activePickerSuggestItem.value.draftViTri || '').trim().toLowerCase()
+  const targetProd = getPickerTargetProduct(activePickerSuggestItem.value)
+
+  const list = validPickerLayoutLocations.value
+    .filter(loc => {
+      if (!q) return true
+      return String(loc.maLocal || '').toLowerCase().includes(q)
+        || String(loc.hang || '').toLowerCase().includes(q)
+        || String(loc.cot || '').toLowerCase().includes(q)
+    })
+    .map(loc => ({
+      item: loc,
+      stats: getLayoutLocationStats(loc, targetProd)
+    }))
+
+  list.sort((a, b) => {
+    const aStarts = q && String(a.item.maLocal || '').toLowerCase().startsWith(q) ? 1 : 0
+    const bStarts = q && String(b.item.maLocal || '').toLowerCase().startsWith(q) ? 1 : 0
+    if (aStarts !== bStarts) return bStarts - aStarts
+    if (a.stats.hasSameProduct !== b.stats.hasSameProduct) return a.stats.hasSameProduct ? -1 : 1
+    return String(a.item.maLocal || '').localeCompare(String(b.item.maLocal || ''), undefined, { numeric: true, sensitivity: 'base' })
+  })
+
+  return list.slice(0, 30)
+})
+
+const updatePickerSuggestPopoverPosition = (el) => {
+  if (!el || typeof el.getBoundingClientRect !== 'function') return
+  const rect = el.getBoundingClientRect()
+  const popoverWidth = Math.max(rect.width, 260)
+  const maxLeft = Math.max(8, window.innerWidth - popoverWidth - 12)
+  const spaceBelow = window.innerHeight - rect.bottom
+  const openAbove = spaceBelow < 240 && rect.top > 240
+  pickerSuggestPopoverStyle.value = {
+    left: `${Math.min(rect.left, maxLeft)}px`,
+    width: `${popoverWidth}px`,
+    top: openAbove ? 'auto' : `${rect.bottom + 4}px`,
+    bottom: openAbove ? `${window.innerHeight - rect.top + 4}px` : 'auto'
+  }
+}
+
+const openPickerViTriSuggestions = async (item, event) => {
+  if (pickerSuggestBlurTimer) {
+    clearTimeout(pickerSuggestBlurTimer)
+    pickerSuggestBlurTimer = null
+  }
+  activePickerSuggestItem.value = item
+  pickerSuggestHighlightedIndex.value = 0
+  updatePickerSuggestPopoverPosition(event?.target)
+  if (layoutItems.value.length === 0) {
+    await fetchLayout()
+  }
+}
+
+const onPickerViTriInput = (item, event) => {
+  activePickerSuggestItem.value = item
+  pickerSuggestHighlightedIndex.value = 0
+  updatePickerSuggestPopoverPosition(event?.target)
+}
+
+const closePickerViTriSuggestionsDelayed = () => {
+  if (pickerSuggestBlurTimer) clearTimeout(pickerSuggestBlurTimer)
+  pickerSuggestBlurTimer = setTimeout(() => {
+    activePickerSuggestItem.value = null
+  }, 160)
+}
+
+const selectPickerViTriValue = (item, maLocal) => {
+  if (!item) return
+  const canonical = findCanonicalPickerLayoutLocation(maLocal) || String(maLocal || '').trim()
+  item.draftViTri = canonical
+  activePickerSuggestItem.value = null
+}
+
+const onPickerViTriArrowDown = () => {
+  const len = pickerViTriSuggestions.value.length
+  if (len === 0) return
+  pickerSuggestHighlightedIndex.value = (pickerSuggestHighlightedIndex.value + 1) % len
+}
+
+const onPickerViTriArrowUp = () => {
+  const len = pickerViTriSuggestions.value.length
+  if (len === 0) return
+  pickerSuggestHighlightedIndex.value = (pickerSuggestHighlightedIndex.value - 1 + len) % len
+}
+
+const onPickerViTriEnter = (item) => {
+  const list = pickerViTriSuggestions.value
+  if (list.length > 0 && pickerSuggestHighlightedIndex.value >= 0 && pickerSuggestHighlightedIndex.value < list.length) {
+    selectPickerViTriValue(item, list[pickerSuggestHighlightedIndex.value].item.maLocal)
+  } else {
+    activePickerSuggestItem.value = null
+  }
+}
+
+const openPickerLocationChooser = async (item) => {
+  activePickerSuggestItem.value = null
+  activePickerLocationItem.value = item
+  await openLocationListModalFor('pickerlist')
+}
+
+const switchLocationChooserMode = async (mode) => {
+  if (mode === 'layout') {
+    showLocationListModal.value = false
+    hoveredLayoutModalItem.value = null
+    if (layoutModalTarget.value === 'pickerlist') {
+      selectedLayoutViTri.value = activePickerLocationItem.value?.draftViTri || ''
+    } else if (layoutModalTarget.value === 'nhapkho') {
+      selectedLayoutViTri.value = selectedNhapKhoViTri.value || nhapKhoViTriSearchQuery.value || ''
+    } else if (layoutModalTarget.value === 'xuatkho') {
+      selectedLayoutViTri.value = xuatKhoViTriFilter.value || ''
+    } else if (layoutModalTarget.value === 'dcnb_di') {
+      selectedLayoutViTri.value = dcnbViTriDiInput.value || ''
+    } else if (layoutModalTarget.value === 'dcnb_den') {
+      selectedLayoutViTri.value = dcnbViTriDenInput.value || ''
+    } else {
+      selectedLayoutViTri.value = ''
+    }
+    showNhapKhoLayoutModal.value = true
+    if (layoutItems.value.length === 0) await fetchLayout()
+  } else {
+    showNhapKhoLayoutModal.value = false
+    showLocationListModal.value = true
+    if (layoutItems.value.length === 0) await fetchLayout()
+  }
+}
+
+// --- UNIFIED LAYOUT AUTOCOMPLETE FOR NHẬP / XUẤT / ĐIỀU CHUYỂN ---
+const xuatKhoViTriFilter = ref('')
+const activeSharedSuggestTarget = ref(null) // 'nhapkho' | 'xuatkho' | 'dcnb_di' | 'dcnb_den'
+const sharedSuggestHighlightedIndex = ref(0)
+const sharedSuggestPopoverStyle = ref({})
+let sharedSuggestBlurTimer = null
+
+const filteredTonKhoListForXuat = computed(() => {
+  const q = String(xuatKhoViTriFilter.value || '').trim().toLowerCase()
+  if (!q) return tonKhoList.value || []
+  return (tonKhoList.value || []).filter(tk => String(tk.viTri || '').toLowerCase().includes(q))
+})
+
+const getSharedViTriInputClass = (value) => {
+  const raw = String(value || '').trim()
+  if (!raw) return 'border-slate-300 bg-white text-slate-800'
+  return isValidPickerLayoutLocation(raw)
+    ? 'border-emerald-400 bg-white text-blue-700'
+    : 'border-red-500 bg-red-50 text-red-700'
+}
+
+const getSharedTargetQuery = (target) => {
+  if (target === 'nhapkho') return nhapKhoViTriSearchQuery.value || ''
+  if (target === 'xuatkho') return xuatKhoViTriFilter.value || ''
+  if (target === 'dcnb_di') return dcnbViTriDiInput.value || ''
+  if (target === 'dcnb_den') return dcnbViTriDenInput.value || ''
+  return ''
+}
+
+const getSharedTargetProduct = (target) => {
+  if (target === 'nhapkho') return selectedProductForNhapKho.value || null
+  if (target === 'xuatkho') return selectedProductForXuatKho.value || null
+  if (target === 'dcnb_den' && dcnbDraftItems.value.length > 0) {
+    const first = dcnbDraftItems.value[0]
+    const code = String(first?.maSanPham || first?.maHang || '').trim().toUpperCase()
+    return code ? (productsByCodeMap.value.get(code) || { maSanPham: code, tenSanPham: first.tenSanPham, blockStacking: 1 }) : null
+  }
+  return null
+}
+
+const sharedViTriSuggestions = computed(() => {
+  const target = activeSharedSuggestTarget.value
+  if (!target) return []
+  const q = String(getSharedTargetQuery(target)).trim().toLowerCase()
+  const targetProd = getSharedTargetProduct(target)
+
+  const list = validPickerLayoutLocations.value
+    .filter(loc => {
+      if (!q) return true
+      return String(loc.maLocal || '').toLowerCase().includes(q)
+        || String(loc.hang || '').toLowerCase().includes(q)
+        || String(loc.cot || '').toLowerCase().includes(q)
+    })
+    .map(loc => ({
+      item: loc,
+      stats: getLayoutLocationStats(loc, targetProd)
+    }))
+
+  list.sort((a, b) => {
+    const aStarts = q && String(a.item.maLocal || '').toLowerCase().startsWith(q) ? 1 : 0
+    const bStarts = q && String(b.item.maLocal || '').toLowerCase().startsWith(q) ? 1 : 0
+    if (aStarts !== bStarts) return bStarts - aStarts
+    if (a.stats.hasSameProduct !== b.stats.hasSameProduct) return a.stats.hasSameProduct ? -1 : 1
+    return String(a.item.maLocal || '').localeCompare(String(b.item.maLocal || ''), undefined, { numeric: true, sensitivity: 'base' })
+  })
+
+  return list.slice(0, 30)
+})
+
+const updateSharedSuggestPopoverPosition = (el) => {
+  if (!el || typeof el.getBoundingClientRect !== 'function') return
+  const rect = el.getBoundingClientRect()
+  const popoverWidth = Math.max(rect.width, 280)
+  const maxLeft = Math.max(8, window.innerWidth - popoverWidth - 12)
+  const spaceBelow = window.innerHeight - rect.bottom
+  const openAbove = spaceBelow < 240 && rect.top > 240
+  sharedSuggestPopoverStyle.value = {
+    left: `${Math.min(rect.left, maxLeft)}px`,
+    width: `${popoverWidth}px`,
+    top: openAbove ? 'auto' : `${rect.bottom + 4}px`,
+    bottom: openAbove ? `${window.innerHeight - rect.top + 4}px` : 'auto'
+  }
+}
+
+const openSharedViTriSuggestions = async (target, event) => {
+  if (sharedSuggestBlurTimer) {
+    clearTimeout(sharedSuggestBlurTimer)
+    sharedSuggestBlurTimer = null
+  }
+  activeSharedSuggestTarget.value = target
+  sharedSuggestHighlightedIndex.value = 0
+  updateSharedSuggestPopoverPosition(event?.target)
+  if (layoutItems.value.length === 0) {
+    await fetchLayout()
+  }
+}
+
+const onSharedViTriInput = (target, event) => {
+  activeSharedSuggestTarget.value = target
+  sharedSuggestHighlightedIndex.value = 0
+  updateSharedSuggestPopoverPosition(event?.target)
+  if (target === 'nhapkho') {
+    const canonical = findCanonicalPickerLayoutLocation(nhapKhoViTriSearchQuery.value)
+    selectedNhapKhoViTri.value = canonical || ''
+  }
+}
+
+const closeSharedViTriSuggestionsDelayed = () => {
+  if (sharedSuggestBlurTimer) clearTimeout(sharedSuggestBlurTimer)
+  sharedSuggestBlurTimer = setTimeout(() => {
+    activeSharedSuggestTarget.value = null
+  }, 160)
+}
+
+const selectSharedViTriValue = (target, maLocal) => {
+  const canonical = findCanonicalPickerLayoutLocation(maLocal) || String(maLocal || '').trim()
+  if (target === 'nhapkho') {
+    selectedNhapKhoViTri.value = canonical
+    nhapKhoViTriSearchQuery.value = canonical
+  } else if (target === 'xuatkho') {
+    xuatKhoViTriFilter.value = canonical
+  } else if (target === 'dcnb_di') {
+    dcnbViTriDiInput.value = canonical
+    fetchDcnbTonKhoList()
+  } else if (target === 'dcnb_den') {
+    dcnbViTriDenInput.value = canonical
+  }
+  activeSharedSuggestTarget.value = null
+}
+
+const onSharedViTriArrowDown = () => {
+  const len = sharedViTriSuggestions.value.length
+  if (len === 0) return
+  sharedSuggestHighlightedIndex.value = (sharedSuggestHighlightedIndex.value + 1) % len
+}
+
+const onSharedViTriArrowUp = () => {
+  const len = sharedViTriSuggestions.value.length
+  if (len === 0) return
+  sharedSuggestHighlightedIndex.value = (sharedSuggestHighlightedIndex.value - 1 + len) % len
+}
+
+const onSharedViTriEnter = (target) => {
+  const list = sharedViTriSuggestions.value
+  if (list.length > 0 && sharedSuggestHighlightedIndex.value >= 0 && sharedSuggestHighlightedIndex.value < list.length) {
+    selectSharedViTriValue(target, list[sharedSuggestHighlightedIndex.value].item.maLocal)
+  } else {
+    const raw = getSharedTargetQuery(target)
+    if (raw && isValidPickerLayoutLocation(raw)) {
+      selectSharedViTriValue(target, raw)
+    } else {
+      activeSharedSuggestTarget.value = null
+    }
+  }
+}
+
+const openSharedLocationModalFromSuggest = async () => {
+  const target = activeSharedSuggestTarget.value
+  activeSharedSuggestTarget.value = null
+  if (target) {
+    await openLocationListModalFor(target)
+  }
+}
+
+const canConfirmPickerItemDraft = (item) => {
+  const qty = Number(item?.draftSoLuong)
+  const remaining = Number(item?.soLuongConLai || 0)
+  return qty > 0 && qty <= remaining && isValidPickerLayoutLocation(item?.draftViTri)
+}
+
+const getFilledDraftEntries = (ticket) => {
+  return getPickerRemainingItems(ticket).filter(canConfirmPickerItemDraft)
+}
+
+const fillRemainingPickerItem = (item) => {
+  item.draftSoLuong = Number(item.soLuongConLai || 0)
+  if (!String(item.draftViTri || '').trim() && item.viTriYeuCau && isValidPickerLayoutLocation(item.viTriYeuCau)) {
+    item.draftViTri = findCanonicalPickerLayoutLocation(item.viTriYeuCau) || item.viTriYeuCau
+  }
+}
+
+const isPickerTicketReadyToComplete = (ticket) => {
+  const items = ticket?.items || []
+  if (items.length === 0) return false
+  return getPickerRemainingItems(ticket).length === 0 && getPickerConfirmedLogs(ticket).length > 0
+}
+
+const pickerRealtimeOnline = ref(false)
+const pickerRealtimeNotice = ref('')
+let pickerRealtimeVersion = 0
+let pickerEventSource = null
+let pickerVersionPollTimer = null
+let pickerNoticeTimer = null
+let pickerFetchInFlight = false
+
+const showPickerRealtimeNotice = (message) => {
+  if (!message) return
+  pickerRealtimeNotice.value = message
+  if (pickerNoticeTimer) clearTimeout(pickerNoticeTimer)
+  pickerNoticeTimer = setTimeout(() => {
+    pickerRealtimeNotice.value = ''
+  }, 5000)
+}
+
+const attachPickerDraftFields = (tickets, preserveDrafts = false) => {
+  const prevDrafts = new Map()
+  if (preserveDrafts) {
+    for (const oldT of (pickerInProgress.value || [])) {
+      for (const oldItem of (oldT.items || [])) {
+        prevDrafts.set(oldItem.id, {
+          draftViTri: oldItem.draftViTri || '',
+          draftSoLuong: oldItem.draftSoLuong
+        })
+      }
+    }
+  }
+
+  return (tickets || []).map(t => ({
+    ...t,
+    items: (t.items || []).map(i => {
+      const saved = preserveDrafts ? prevDrafts.get(i.id) : null
+      const remaining = Number(i.soLuongConLai ?? Math.max(0, Number(i.soLuongYeuCau || 0) - Number(i.soLuongDaCau || 0)))
+      let nextDraftQty = null
+      if (saved && saved.draftSoLuong !== null && saved.draftSoLuong !== '' && saved.draftSoLuong !== undefined) {
+        const parsed = Number(saved.draftSoLuong)
+        if (!isNaN(parsed) && parsed > 0 && remaining > 0) {
+          nextDraftQty = Math.min(parsed, remaining)
+        }
+      }
+      return {
+        ...i,
+        draftViTri: saved ? saved.draftViTri : '',
+        draftSoLuong: nextDraftQty
+      }
+    })
+  }))
+}
+
+const fetchPickerList = async (showSpinner = true, preserveDrafts = false) => {
+  if (!khohangInfo.value?.id) return
+  if (pickerFetchInFlight && !showSpinner) return
+  if (layoutItems.value.length === 0) {
+    fetchLayout()
+  }
+  try {
+    pickerFetchInFlight = true
+    if (showSpinner) pickerLoading.value = true
+    const params = { khohangId: khohangInfo.value.id }
+    if (pickerSearchBienSo.value.trim()) {
+      params.bienSo = pickerSearchBienSo.value.trim()
+    }
+    const res = await $fetch(`${apiBase}/PickerList`, { params })
+    const nextAvailable = res?.available || []
+    const nextInProgress = attachPickerDraftFields(res?.inProgress || [], preserveDrafts)
+    const nextCompleted = res?.completed || []
+
+    pickerAvailable.value = nextAvailable
+    pickerInProgress.value = nextInProgress
+    pickerCompleted.value = nextCompleted
+
+    // Giữ modal View cập nhật trực tiếp theo thời gian thực
+    if (viewActivePickerTicket.value?.id) {
+      const targetId = viewActivePickerTicket.value.id
+      const fresh = nextInProgress.find(t => t.id === targetId) || nextCompleted.find(t => t.id === targetId)
+      if (fresh) {
+        viewActivePickerTicket.value = fresh
+      }
+    }
+
+    // Giữ tham chiếu item nếu người dùng đang mở gợi ý vị trí
+    if (activePickerSuggestItem.value?.id) {
+      const targetItemId = activePickerSuggestItem.value.id
+      let foundItem = null
+      for (const t of nextInProgress) {
+        foundItem = (t.items || []).find(it => it.id === targetItemId)
+        if (foundItem) break
+      }
+      activePickerSuggestItem.value = foundItem
+    }
+  } catch (err) {
+    console.error('Lỗi tải Picker list:', err)
+  } finally {
+    pickerFetchInFlight = false
+    if (showSpinner) pickerLoading.value = false
+  }
+}
+
+const handlePickerRealtimeEvent = async (ev) => {
+  if (!ev) return
+  const incomingVersion = Number(ev.version || 0)
+  if (incomingVersion > 0 && incomingVersion <= pickerRealtimeVersion) return
+  if (incomingVersion > pickerRealtimeVersion) {
+    pickerRealtimeVersion = incomingVersion
+  }
+
+  const myMnv = String(nhanvienInfo.value?.mnv || '').trim().toLowerCase()
+  const actorMnv = String(ev.actorMnv || '').trim().toLowerCase()
+  const isFromOtherUser = !actorMnv || actorMnv !== myMnv
+
+  if (isFromOtherUser && ev.message) {
+    showPickerRealtimeNotice(ev.message)
+  }
+
+  if (isLaiXeNang.value || activeMenu.value === 'pickerlist') {
+    await fetchPickerList(false, true)
+  }
+
+  // Đồng bộ trực tiếp trạng thái xe nâng cho màn hình Thủ kho (Xuất/Nhập/Vỏ/Trả về & Dashboard)
+  if (isThuKho.value || ['dashboard', 'xuathang', 'nhaphang', 'nhapvo', 'nhaptrave'].includes(activeMenu.value)) {
+    fetchData(false)
+  }
+}
+
+const pollPickerRealtimeVersion = async () => {
+  if (!process.client || !khohangInfo.value?.id) return
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+  try {
+    const res = await $fetch(`${apiBase}/PickerList/version`, {
+      params: { khohangId: khohangInfo.value.id }
+    })
+    pickerRealtimeOnline.value = true
+    const serverVersion = Number(res?.version || 0)
+    if (pickerRealtimeVersion === 0) {
+      pickerRealtimeVersion = serverVersion
+      return
+    }
+    if (serverVersion > pickerRealtimeVersion) {
+      await handlePickerRealtimeEvent(res?.lastEvent || { version: serverVersion })
+    }
+  } catch {
+    // Im lặng nếu tạm mất mạng, lần chu kỳ sau tự nối lại
+  }
+}
+
+const stopPickerRealtimeSync = () => {
+  if (pickerEventSource) {
+    try { pickerEventSource.close() } catch {}
+    pickerEventSource = null
+  }
+  if (pickerVersionPollTimer) {
+    clearInterval(pickerVersionPollTimer)
+    pickerVersionPollTimer = null
+  }
+  if (pickerNoticeTimer) {
+    clearTimeout(pickerNoticeTimer)
+    pickerNoticeTimer = null
+  }
+  pickerRealtimeOnline.value = false
+}
+
+const startPickerRealtimeSync = () => {
+  if (!process.client || !khohangInfo.value?.id) return
+  stopPickerRealtimeSync()
+
+  // 1. Kết nối SSE trực tiếp (<100ms)
+  if (typeof EventSource !== 'undefined') {
+    try {
+      const url = `${apiBase}/PickerList/stream?khohangId=${encodeURIComponent(khohangInfo.value.id)}`
+      pickerEventSource = new EventSource(url)
+      pickerEventSource.addEventListener('connected', (e) => {
+        pickerRealtimeOnline.value = true
+        try {
+          const data = JSON.parse(e.data || '{}')
+          if (Number(data.version || 0) > pickerRealtimeVersion) {
+            pickerRealtimeVersion = Number(data.version)
+          }
+        } catch {}
+      })
+      pickerEventSource.addEventListener('picker-update', (e) => {
+        pickerRealtimeOnline.value = true
+        try {
+          const ev = JSON.parse(e.data || '{}')
+          handlePickerRealtimeEvent(ev)
+        } catch {}
+      })
+      pickerEventSource.onerror = () => {
+        // Nếu proxy không hỗ trợ giữ SSE, cơ chế poll version mỗi 2.5s vẫn đảm bảo đồng bộ online
+      }
+    } catch {}
+  }
+
+  // 2. Cơ chế dự phòng siêu nhẹ (kiểm tra version trên RAM server mỗi 2.5 giây, không truy vấn DB)
+  pollPickerRealtimeVersion()
+  pickerVersionPollTimer = setInterval(pollPickerRealtimeVersion, 2500)
+}
+
+const openPickerListMenu = () => {
+  activeMenu.value = 'pickerlist'
+  if (layoutItems.value.length === 0) fetchLayout()
+  fetchPickerList(true)
+}
+
+const selectPickerTicket = async (ticket) => {
+  if (myInProgressPickerTicket.value) {
+    alert(`Bạn đang thực hiện phiếu ${myInProgressPickerTicket.value.ticketTypeLabel} (${myInProgressPickerTicket.value.bienSo}). Mỗi lần chỉ được thực hiện 1 phiếu — vui lòng hoàn thành phiếu hiện tại trước!`)
+    activePickerTab.value = 'inprogress'
+    return
+  }
+
+  try {
+    pickerActionLoading.value = true
+    await $fetch(`${apiBase}/PickerList/select`, {
+      method: 'POST',
+      body: {
+        danhsachxetrongkhoId: ticket.danhsachxetrongkhoId || '00000000-0000-0000-0000-000000000000',
+        lenhDieuChuyenNoiBoId: ticket.lenhDieuChuyenNoiBoId || null,
+        ticketType: ticket.ticketType,
+        pickerMnv: nhanvienInfo.value?.mnv || '',
+        pickerName: nhanvienInfo.value?.tnv || ''
+      }
+    })
+    await fetchPickerList(false)
+    activePickerTab.value = 'inprogress'
+  } catch (err) {
+    alert(err.response?._data?.message || 'Không thể chọn phiếu.')
+    await fetchPickerList(false)
+  } finally {
+    pickerActionLoading.value = false
+  }
+}
+
+const joinPickerTicket = async (ticket) => {
+  if (myInProgressPickerTicket.value && myInProgressPickerTicket.value.id !== ticket.id) {
+    alert(`Bạn đang thực hiện phiếu ${myInProgressPickerTicket.value.ticketTypeLabel} (${myInProgressPickerTicket.value.bienSo}). Vui lòng hoàn thành phiếu hiện tại trước khi tham gia thực hiện cùng phiếu khác!`)
+    activePickerTab.value = 'inprogress'
+    return
+  }
+
+  try {
+    pickerActionLoading.value = true
+    const res = await $fetch(`${apiBase}/PickerList/${ticket.id}/join`, {
+      method: 'POST',
+      body: {
+        pickerMnv: nhanvienInfo.value?.mnv || '',
+        pickerName: nhanvienInfo.value?.tnv || ''
+      }
+    })
+    await fetchPickerList(false)
+    activePickerTab.value = 'inprogress'
+    if (res?.message && !res?.alreadyJoined) {
+      alert(res.message)
+    }
+  } catch (err) {
+    alert(err.response?._data?.message || 'Không thể tham gia thực hiện cùng phiếu này.')
+    await fetchPickerList(false, true)
+  } finally {
+    pickerActionLoading.value = false
+  }
+}
+
+const confirmSinglePickerItem = async (ticket, item) => {
+  const rawViTri = String(item.draftViTri || '').trim()
+  const soLuong = Number(item.draftSoLuong)
+  const remaining = Number(item.soLuongConLai || 0)
+
+  if (!rawViTri) {
+    alert(`Vui lòng nhập vị trí đã xếp cho sản phẩm ${item.maSanPham}.`)
+    return
+  }
+  if (!isValidPickerLayoutLocation(rawViTri)) {
+    alert(`Vị trí "${rawViTri}" không có trong Layout kho! Vui lòng chọn vị trí hợp lệ từ gợi ý hoặc bấm nút >>.`)
+    return
+  }
+  const viTri = findCanonicalPickerLayoutLocation(rawViTri) || rawViTri
+  if (!soLuong || soLuong <= 0) {
+    alert(`Số lượng xác nhận cho sản phẩm ${item.maSanPham} phải lớn hơn 0.`)
+    return
+  }
+  if (soLuong > remaining) {
+    alert(`Số lượng xác nhận (${soLuong}) vượt quá số lượng còn lại (${remaining}).`)
+    return
+  }
+
+  try {
+    pickerActionLoading.value = true
+    await $fetch(`${apiBase}/PickerList/${ticket.id}/confirm-progress`, {
+      method: 'POST',
+      body: {
+        confirmedByMnv: nhanvienInfo.value?.mnv || '',
+        confirmedByName: nhanvienInfo.value?.tnv || '',
+        entries: [{
+          pickerTicketItemId: item.id,
+          viTriThucTe: viTri,
+          soLuong
+        }]
+      }
+    })
+    item.draftSoLuong = null
+    item.draftViTri = ''
+    await fetchPickerList(false, true)
+  } catch (err) {
+    alert(err.response?._data?.message || 'Lỗi khi xác nhận tiến trình.')
+    await fetchPickerList(false, true)
+  } finally {
+    pickerActionLoading.value = false
+  }
+}
+
+const confirmPickerProgress = async (ticket) => {
+  const remainingItems = getPickerRemainingItems(ticket)
+  // Kiểm tra các dòng đang nhập dở dang (nhập SL hoặc vị trí nhưng thiếu 1 trong 2, sai layout, hoặc vượt quá còn lại)
+  for (const item of remainingItems) {
+    const rawViTri = String(item.draftViTri || '').trim()
+    const hasViTri = rawViTri !== ''
+    const qty = Number(item.draftSoLuong)
+    const hasQty = item.draftSoLuong !== null && item.draftSoLuong !== '' && item.draftSoLuong !== undefined && !isNaN(qty) && qty !== 0
+    if (hasViTri && !isValidPickerLayoutLocation(rawViTri)) {
+      alert(`Sản phẩm ${item.maSanPham}: vị trí "${rawViTri}" không tồn tại trong Layout kho! Vui lòng chọn từ gợi ý hoặc bấm nút >>.`)
+      return
+    }
+    if (hasQty && qty > Number(item.soLuongConLai || 0)) {
+      alert(`Sản phẩm ${item.maSanPham}: số lượng xác nhận (${qty}) vượt quá số lượng còn lại (${item.soLuongConLai}).`)
+      return
+    }
+    if (hasQty && !hasViTri) {
+      alert(`Vui lòng nhập vị trí đã xếp cho sản phẩm ${item.maSanPham}.`)
+      return
+    }
+  }
+
+  const readyEntries = getFilledDraftEntries(ticket)
+  if (readyEntries.length === 0) {
+    alert('Vui lòng nhập vị trí hợp lệ theo layout kho và số lượng (> 0) cho ít nhất 1 dòng hàng để xác nhận tiến trình.')
+    return
+  }
+
+  try {
+    pickerActionLoading.value = true
+    const res = await $fetch(`${apiBase}/PickerList/${ticket.id}/confirm-progress`, {
+      method: 'POST',
+      body: {
+        confirmedByMnv: nhanvienInfo.value?.mnv || '',
+        confirmedByName: nhanvienInfo.value?.tnv || '',
+        entries: readyEntries.map(i => ({
+          pickerTicketItemId: i.id,
+          viTriThucTe: findCanonicalPickerLayoutLocation(i.draftViTri) || String(i.draftViTri || '').trim(),
+          soLuong: Number(i.draftSoLuong)
+        }))
+      }
+    })
+    alert(res?.message || 'Đã xác nhận tiến trình!')
+    for (const entryItem of readyEntries) {
+      entryItem.draftSoLuong = null
+      entryItem.draftViTri = ''
+    }
+    await fetchPickerList(false, true)
+  } catch (err) {
+    alert(err.response?._data?.message || 'Lỗi khi xác nhận tiến trình.')
+    await fetchPickerList(false, true)
+  } finally {
+    pickerActionLoading.value = false
+  }
+}
+
+const undoPickerConfirmLog = async (ticket, log) => {
+  if (!await confirm(`Hoàn lại ${log.soLuongDaCau} ${log.donViTinh || ''} sản phẩm ${log.maSanPham} (vị trí ${log.viTriThucTe}) về phần hàng còn lại?`)) return
+
+  try {
+    pickerActionLoading.value = true
+    await $fetch(`${apiBase}/PickerList/${ticket.id}/confirm-logs/${log.id}`, {
+      method: 'DELETE',
+      params: {
+        actorMnv: nhanvienInfo.value?.mnv || '',
+        actorName: nhanvienInfo.value?.tnv || ''
+      }
+    })
+    await fetchPickerList(false, true)
+  } catch (err) {
+    alert(err.response?._data?.message || 'Không thể hoàn lại mục đã cẩu.')
+    await fetchPickerList(false, true)
+  } finally {
+    pickerActionLoading.value = false
+  }
+}
+
+const completePickerTicket = async (ticket) => {
+  if (!isPickerTicketReadyToComplete(ticket)) {
+    alert('Chưa thể hoàn thành phiếu! Vui lòng cẩu hết và xác nhận hết toàn bộ hàng còn lại trước.')
+    return
+  }
+  if (!await confirm(`Xác nhận hoàn thành phiếu cẩu hàng xe ${ticket.bienSo}?`)) return
+
+  try {
+    pickerActionLoading.value = true
+    await $fetch(`${apiBase}/PickerList/${ticket.id}/complete`, {
+      method: 'POST',
+      body: {
+        completedByMnv: nhanvienInfo.value?.mnv || '',
+        completedByName: nhanvienInfo.value?.tnv || ''
+      }
+    })
+    alert('Đã hoàn thành phiếu cẩu hàng!')
+    await fetchPickerList(false, false)
+    activePickerTab.value = 'completed'
+  } catch (err) {
+    alert(err.response?._data?.message || 'Không thể hoàn thành phiếu.')
+    await fetchPickerList(false, true)
+  } finally {
+    pickerActionLoading.value = false
+  }
+}
 
 const showDashboardActionColumn = computed(() => {
   if (activeTab.value === 0) return isBaoVe.value
@@ -4146,6 +7174,14 @@ const showXuatKhoModal = ref(false)
 const selectedXuatKhoXe = ref(null)
 
 const showXuatKhoSTOModal = ref(false)
+const xuatKhoGhiChu = ref('')
+const nhapKhoGhiChu = ref('')
+
+const getTicketMenuChuYList = (xe, ticketType) => {
+  const map = xe?.chuYByTicketType
+  if (!map || !ticketType) return []
+  return Array.isArray(map[ticketType]) ? map[ticketType].filter(Boolean) : []
+}
 const selectedXuatKhoType = ref('STO')
 const currentLoaiNhapXuat = ref('Thành phẩm')
 const currentLoaiNhapKho = ref('Thành phẩm')
@@ -4256,7 +7292,8 @@ const mapXuatKhoTamItem = (x) => {
       : getDonViTinhForProduct(sp, currentLoaiNhapXuat.value),
     xuatChan: split.chan,
     xuatLe: split.le,
-    khohangId: x.khohangId
+    khohangId: x.khohangId,
+    ghiChu: x.ghiChu || ''
   }
 }
 
@@ -4377,6 +7414,13 @@ const openViewLoadTicketModal = async (xe, ticketType = null) => {
   }
 }
 
+const viewLoadTicketChuYList = computed(() => {
+  const notes = (viewLoadTicketData.value.items || [])
+    .map(i => String(i.ghiChu || '').trim())
+    .filter(Boolean)
+  return Array.from(new Set(notes))
+})
+
 const computedViewLoadTicketItemsGrouped = computed(() => {
   const grouped = {}
   viewLoadTicketData.value.items.forEach(item => {
@@ -4394,8 +7438,12 @@ const computedViewLoadTicketItemsGrouped = computed(() => {
         donViTinh: dvt,
         soLuong: 0,
         soLuongChan: 0,
-        soLuongLe: 0
+        soLuongLe: 0,
+        ghiChuSet: new Set()
       }
+    }
+    if (String(item.ghiChu || '').trim()) {
+      grouped[key].ghiChuSet.add(String(item.ghiChu).trim())
     }
     grouped[key].soLuong += qty
     if (grouped[key].dinhLuong > 0) {
@@ -4407,7 +7455,9 @@ const computedViewLoadTicketItemsGrouped = computed(() => {
       grouped[key].soLuongLe += (item.soLuongLe || 0)
     }
   })
-  return Object.values(grouped).sort((a, b) => a.maSanPham.localeCompare(b.maSanPham) || a.viTri.localeCompare(b.viTri))
+  return Object.values(grouped)
+    .map(g => ({ ...g, ghiChu: Array.from(g.ghiChuSet).join('; ') }))
+    .sort((a, b) => a.maSanPham.localeCompare(b.maSanPham) || a.viTri.localeCompare(b.viTri))
 })
 
 const computedViewLoadTicketSummary = computed(() => {
@@ -4458,6 +7508,10 @@ const printTicket = async () => {
           .text-center { text-align: center; }
           .font-bold { font-weight: bold; }
           .font-black { font-weight: 900; }
+          .font-extrabold { font-weight: 800; }
+          .text-red-600 { color: #dc2626 !important; }
+          .bg-yellow-50, .bg-yellow-100\\/80 { background-color: #fefce8 !important; }
+          .border-red-400 { border: 2px solid #f87171 !important; padding: 10px; border-radius: 8px; margin-top: 8px; }
           button { display: none !important; }
         </style>
       </head>
@@ -4952,14 +8006,21 @@ const openLocationListModalFor = async (target) => {
 
 const applySelectedLocation = (maLocal) => {
   if (!maLocal) return
+  const canonical = findCanonicalPickerLayoutLocation(maLocal) || maLocal
   if (layoutModalTarget.value === 'nhapkho') {
-    selectedNhapKhoViTri.value = maLocal
-    nhapKhoViTriSearchQuery.value = maLocal
+    selectedNhapKhoViTri.value = canonical
+    nhapKhoViTriSearchQuery.value = canonical
+  } else if (layoutModalTarget.value === 'xuatkho') {
+    xuatKhoViTriFilter.value = canonical
+  } else if (layoutModalTarget.value === 'pickerlist') {
+    if (activePickerLocationItem.value) {
+      activePickerLocationItem.value.draftViTri = canonical
+    }
   } else if (layoutModalTarget.value === 'dcnb_di') {
-    dcnbViTriDiInput.value = maLocal
+    dcnbViTriDiInput.value = canonical
     fetchDcnbTonKhoList()
   } else if (layoutModalTarget.value === 'dcnb_den') {
-    dcnbViTriDenInput.value = maLocal
+    dcnbViTriDenInput.value = canonical
   }
   showNhapKhoLayoutModal.value = false
   showLocationListModal.value = false
@@ -5043,13 +8104,19 @@ const addNhapKhoDraftTicketFromMain = async () => {
     alert('Chưa chọn sản phẩm')
     return
   }
-  
-  if (!selectedNhapKhoViTri.value) {
-    alert('Vui lòng chọn một mã vị trí có sẵn từ danh sách thả xuống hoặc sơ đồ kho.')
+
+  const rawViTri = String(nhapKhoViTriSearchQuery.value || selectedNhapKhoViTri.value || '').trim()
+  if (!rawViTri) {
+    alert('Vui lòng gõ hoặc chọn vị trí theo Layout kho.')
     return
   }
-  
-  const viTri = selectedNhapKhoViTri.value
+  if (!isValidPickerLayoutLocation(rawViTri)) {
+    alert(`Vị trí "${rawViTri}" không có trong Layout kho! Vui lòng chọn từ gợi ý hoặc bấm nút >>.`)
+    return
+  }
+  const viTri = findCanonicalPickerLayoutLocation(rawViTri) || rawViTri
+  selectedNhapKhoViTri.value = viTri
+  nhapKhoViTriSearchQuery.value = viTri
   const soLuong = Math.trunc(Number(nhapKhoQuantity.value) || 0)
 
   if (soLuong <= 0) {
@@ -5084,6 +8151,7 @@ const addNhapKhoDraftTicketFromMain = async () => {
     d.hanSuDung === hsd
   )
   
+  const noteText = String(nhapKhoGhiChu.value || '').trim()
   if (existingIndex > -1) {
     const updatedTotal = (docTickets[existingIndex].soLuong || 0) + soLuong
     const split = splitQuantityByDinhLuong(updatedTotal, dinhLuong)
@@ -5091,6 +8159,9 @@ const addNhapKhoDraftTicketFromMain = async () => {
     docTickets[existingIndex].donViTinh = donViTinh
     docTickets[existingIndex].nhapChan = split.chan
     docTickets[existingIndex].nhapLe = split.le
+    if (noteText) {
+      docTickets[existingIndex].ghiChu = noteText
+    }
     if (currentLoaiNhapKho.value === 'Nhập hàng trả về') {
       docTickets[existingIndex].lyDoTraVe = selectedTraVeLyDo.value
       docTickets[existingIndex].maKhachHang = selectedTraVeKhachHang.value
@@ -5110,12 +8181,14 @@ const addNhapKhoDraftTicketFromMain = async () => {
       ngaySanXuat: nsx,
       hanSuDung: hsd,
       loaiNhapXuat: currentLoaiNhapKho.value,
+      ghiChu: noteText,
       lyDoTraVe: currentLoaiNhapKho.value === 'Nhập hàng trả về' ? selectedTraVeLyDo.value : null,
       maKhachHang: currentLoaiNhapKho.value === 'Nhập hàng trả về' ? selectedTraVeKhachHang.value : null
     })
   }
   
   nhapKhoQuantity.value = 0
+  nhapKhoGhiChu.value = ''
 }
 
 
@@ -5128,7 +8201,10 @@ const initXuatKhoDocModal = async (doc, groupType) => {
   await fetchProducts()
   xuatKhoSearchQuery.value = ''
   selectedProductIdForXuatKho.value = ''
+  xuatKhoViTriFilter.value = ''
+  xuatKhoGhiChu.value = ''
   tonKhoList.value = []
+  if (layoutItems.value.length === 0) fetchLayout()
   
   try {
     const mnv = nhanvienInfo.value?.mnv
@@ -5179,6 +8255,7 @@ const filteredXuatKhoProducts = computed(() => {
 const selectXuatKhoProduct = async (sp) => {
   xuatKhoSearchQuery.value = sp.maSanPham
   selectedProductIdForXuatKho.value = sp.maSanPham
+  xuatKhoViTriFilter.value = ''
   showXuatKhoProductDropdown.value = false
   fetchTonKhoLocations()
 }
@@ -5318,11 +8395,13 @@ const addDraftTicket = async () => {
           soLuongLe: split.le,
           ngaySanXuat: tk.ngaySanXuat,
           hanSuDung: tk.hanSuDung,
-          khohangId: khohangInfo.value?.id
+          khohangId: khohangInfo.value?.id,
+          ghiChu: String(xuatKhoGhiChu.value || '').trim() || null
         }
       })
       tk.xuatSoLuong = 0
     }
+    xuatKhoGhiChu.value = ''
 
     // Refresh draft ticket list from server
     const res = await $fetch(`${apiBase}/XuatKhoTams?soChungTu=${doc}&maNhanVien=${mnv}`)
@@ -5419,7 +8498,8 @@ const submitFinalXuatKho = async () => {
         soShipment: !isXuatTrungChuyen ? doc : (isShipment ? doc : null),
         sothe: selectedXuatKhoXe.value?.sothe,
         khohangId: khohangInfo.value?.id,
-        loaiNhapXuat: resolvedLoaiXuat
+        loaiNhapXuat: resolvedLoaiXuat,
+        ghiChu: String(tk.ghiChu || '').trim() || null
       })
     })
   })
@@ -5922,7 +9002,8 @@ const submitFinalNhapKho = async () => {
         sothe: xe?.sothe,
         khohangId: khohangInfo.value?.id,
         loaiNhapXuat: loai,
-        lyDoTraVe: lyDoTraVe
+        lyDoTraVe: lyDoTraVe,
+        ghiChu: String(tk.ghiChu || '').trim() || null
       })
     })
   }
@@ -6483,6 +9564,8 @@ const openReport = async (reportType) => {
     fetchBaocaoDieuChuyen()
   } else if (reportType === 'capnhatkho') {
     fetchBaocaoCapNhatKho()
+  } else if (reportType === 'cauhang') {
+    fetchBaocaoCauHang()
   }
 }
 
@@ -6855,10 +9938,14 @@ const fetchBaocaoDemKho = async () => {
 }
 
 const duyetDemKho = async (phieuId) => {
+  if (!canDuyetDemKho.value) {
+    alert('Chỉ Sup Kho hoặc Admin mới có quyền duyệt đếm kho!')
+    return
+  }
   if (!confirm('Bạn có chắc chắn muốn Duyệt phiếu đếm kho này? Tồn kho sẽ được điều chỉnh theo số chênh lệch.')) return
   
   try {
-    await $fetch(`${apiBase}/DemKho/Duyet/${phieuId}?nguoiDuyet=${encodeURIComponent(nhanvienInfo.value?.tnv || 'Thủ kho')}`, {
+    await $fetch(`${apiBase}/DemKho/Duyet/${phieuId}?nguoiDuyet=${encodeURIComponent(nhanvienInfo.value?.tnv || 'Sup Kho')}`, {
       method: 'POST'
     })
     alert('Duyệt thành công!')
@@ -6871,10 +9958,14 @@ const duyetDemKho = async (phieuId) => {
 }
 
 const khongDuyetDemKho = async (phieuId) => {
+  if (!canDuyetDemKho.value) {
+    alert('Chỉ Sup Kho hoặc Admin mới có quyền duyệt đếm kho!')
+    return
+  }
   if (!confirm('Bạn có chắc chắn muốn KHÔNG DUYỆT phiếu này? Phiếu sẽ chuyển sang trạng thái Hủy.')) return
   
   try {
-    await $fetch(`${apiBase}/DemKho/KhongDuyet/${phieuId}?nguoiDuyet=${encodeURIComponent(nhanvienInfo.value?.tnv || 'Thủ kho')}`, {
+    await $fetch(`${apiBase}/DemKho/KhongDuyet/${phieuId}?nguoiDuyet=${encodeURIComponent(nhanvienInfo.value?.tnv || 'Sup Kho')}`, {
       method: 'POST'
     })
     alert('Đã hủy phiếu đếm kho!')
@@ -7461,38 +10552,162 @@ const formatDate = (dateStr, includeTime = false) => {
   return `${hh}:${mm} ${d}/${m}/${y}`
 }
 
+// --- TRẠNG THÁI XE NÂNG & ĐIỀU KIỆN THỦ KHO XÁC NHẬN HOÀN THÀNH ---
+const getTicketMenuPickerStatusInfo = (xe, ticketType) => {
+  const info = xe?.pickerStatuses?.[ticketType]
+  if (info) return info
+  return { status: 'Waiting', label: 'Chờ xe nâng nhận', pickers: [], completedAt: null }
+}
+
+const getTicketMenuPickerBadgeClass = (xe, ticketType) => {
+  const status = getTicketMenuPickerStatusInfo(xe, ticketType)?.status
+  if (status === 'Completed') return 'bg-emerald-50 text-emerald-700 border-emerald-200'
+  if (status === 'InProgress') return 'bg-amber-50 text-amber-800 border-amber-300'
+  return 'bg-slate-100 text-slate-600 border-slate-200'
+}
+
+const getTicketMenuPickerDotClass = (xe, ticketType) => {
+  const status = getTicketMenuPickerStatusInfo(xe, ticketType)?.status
+  if (status === 'Completed') return 'bg-emerald-500'
+  if (status === 'InProgress') return 'bg-amber-500 animate-pulse'
+  return 'bg-slate-400'
+}
+
+const getRequiredPickerTicketEntriesForXe = (xe) => {
+  if (!xe) return []
+  const entries = []
+  const hasXuat = hasChungTuType(xe, 'Xuất hàng') || hasChungTuType(xe, 'Xuất khách hàng') || hasChungTuType(xe, 'Xuất trung chuyển')
+  const hasNhap = hasChungTuType(xe, 'Nhập hàng') || hasChungTuType(xe, 'Nhập trung chuyển')
+  const hasVo = hasChungTuType(xe, 'Nhập vỏ')
+  const hasTraVe = hasChungTuType(xe, 'Nhập hàng trả về')
+
+  if (hasXuat || xe.hasPhieuXuatHang) {
+    entries.push({
+      key: 'xuat',
+      title: 'Phiếu xuất hàng',
+      issued: Boolean(xe.hasPhieuXuatHang || xe.xuatKho_Time),
+      pickerInfo: xe?.pickerStatuses?.xuat || null
+    })
+  }
+  if (hasNhap || xe.hasPhieuNhapHang) {
+    entries.push({
+      key: 'nhap',
+      title: 'Phiếu nhập hàng',
+      issued: Boolean(xe.hasPhieuNhapHang || xe.nhapKho_Time),
+      pickerInfo: xe?.pickerStatuses?.nhap || null
+    })
+  }
+  if (hasVo || xe.hasPhieuVo) {
+    entries.push({
+      key: 'vo',
+      title: 'Phiếu nhập vỏ',
+      issued: Boolean(xe.hasPhieuVo),
+      pickerInfo: xe?.pickerStatuses?.vo || null
+    })
+  }
+  if (hasTraVe || xe.hasPhieuTraVe) {
+    entries.push({
+      key: 'trave',
+      title: 'Phiếu hàng trả về',
+      issued: Boolean(xe.hasPhieuTraVe),
+      pickerInfo: xe?.pickerStatuses?.trave || null
+    })
+  }
+  return entries
+}
+
+const getXeOverallPickerStatus = (xe) => {
+  if (!xe) return null
+  const entries = getRequiredPickerTicketEntriesForXe(xe)
+  if (entries.length === 0) return null
+
+  const notIssued = entries.filter(e => !e.issued && !e.pickerInfo)
+  if (notIssued.length > 0) {
+    return {
+      status: 'NotIssued',
+      label: 'Chưa lập phiếu',
+      boxClass: 'bg-slate-50 text-slate-600 border-slate-200'
+    }
+  }
+
+  const withPicker = entries.filter(e => e.pickerInfo)
+  if (withPicker.length === 0) return null
+
+  const completedCount = withPicker.filter(e => e.pickerInfo.status === 'Completed').length
+  if (completedCount === withPicker.length) {
+    return {
+      status: 'Completed',
+      label: 'Hoàn thành',
+      boxClass: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+    }
+  }
+
+  const anyInProgress = withPicker.some(e => e.pickerInfo.status === 'InProgress')
+  if (anyInProgress || completedCount > 0) {
+    return {
+      status: 'InProgress',
+      label: withPicker.length > 1
+        ? `Đang thực hiện (${completedCount}/${withPicker.length})`
+        : 'Đang thực hiện',
+      boxClass: 'bg-amber-50 text-amber-800 border-amber-300'
+    }
+  }
+
+  return {
+    status: 'Waiting',
+    label: 'Chờ xe nâng nhận',
+    boxClass: 'bg-slate-100 text-slate-600 border-slate-200'
+  }
+}
+
+const getThuKhoCompleteBlockedHint = (xe) => {
+  if (!xe) return ''
+  const hasXuat = hasChungTuType(xe, 'Xuất hàng') || hasChungTuType(xe, 'Xuất khách hàng') || hasChungTuType(xe, 'Xuất trung chuyển')
+  const hasNhap = hasChungTuType(xe, 'Nhập hàng') || hasChungTuType(xe, 'Nhập trung chuyển')
+  const hasVo = hasChungTuType(xe, 'Nhập vỏ')
+  const hasTraVe = hasChungTuType(xe, 'Nhập hàng trả về')
+
+  if (hasXuat && !xe.xuatKho_Time && !xe.hasPhieuXuatHang) {
+    return 'Vui lòng lập Phiếu cẩu hàng xuất (ở mục Xuất hàng) trước khi xác nhận hoàn thành!'
+  }
+  if (hasNhap && !xe.nhapKho_Time && !xe.hasPhieuNhapHang) {
+    return 'Vui lòng lập Phiếu cẩu hàng nhập (ở mục Nhập hàng) trước khi xác nhận hoàn thành!'
+  }
+  if (hasVo && !xe.hasPhieuVo) {
+    return 'Vui lòng lập Phiếu cẩu vỏ (ở mục Nhập vỏ) trước khi xác nhận hoàn thành!'
+  }
+  if (hasTraVe && !xe.hasPhieuTraVe) {
+    return 'Vui lòng lập Phiếu cẩu hàng trả về (ở mục Nhập hàng trả về) trước khi xác nhận hoàn thành!'
+  }
+  if (!hasXuat && !hasNhap && !hasVo && !hasTraVe && !xe.hasPhieuXuatHang && !xe.hasPhieuNhapHang && !xe.hasPhieuVo && !xe.hasPhieuTraVe && xe.lyDoVaoKho) {
+    if (xe.lyDoVaoKho.toLowerCase().includes('xuất') && !xe.xuatKho_Time) {
+      return 'Vui lòng hoàn tất xuất hàng (ở mục Xuất hàng) trước khi xác nhận hoàn thành!'
+    }
+    if (xe.lyDoVaoKho.toLowerCase().includes('nhập') && !xe.nhapKho_Time) {
+      return 'Vui lòng hoàn tất nhập hàng (ở mục Nhập hàng) trước khi xác nhận hoàn thành!'
+    }
+  }
+
+  const entries = getRequiredPickerTicketEntriesForXe(xe)
+  const incomplete = entries.filter(e => e.pickerInfo && e.pickerInfo.status !== 'Completed')
+  if (incomplete.length > 0) {
+    const detail = incomplete.map(e => `${e.title} (${e.pickerInfo.label || 'Chưa hoàn thành'})`).join(', ')
+    return `Chỉ xác nhận hoàn thành được khi xe nâng đã hoàn thành cẩu hàng. Chưa xong: ${detail}.`
+  }
+
+  return ''
+}
+
+const canThuKhoConfirmCompleteXe = (xe) => {
+  return getThuKhoCompleteBlockedHint(xe) === ''
+}
+
 const updateStatus = async (id, newStatus, xe = null) => {
   if (newStatus === 2 && xe) {
-    const hasXuat = hasChungTuType(xe, 'Xuất hàng') || hasChungTuType(xe, 'Xuất khách hàng') || hasChungTuType(xe, 'Xuất trung chuyển')
-    const hasNhap = hasChungTuType(xe, 'Nhập hàng') || hasChungTuType(xe, 'Nhập trung chuyển')
-    const hasVo = hasChungTuType(xe, 'Nhập vỏ')
-    const hasTraVe = hasChungTuType(xe, 'Nhập hàng trả về')
-
-    if (hasXuat && !xe.xuatKho_Time && !xe.hasPhieuXuatHang) {
-      alert("Vui lòng hoàn tất xuất hàng (ở mục Xuất hàng) để xe chuyển sang danh sách Phiếu cẩu hàng xuất trước khi Hoàn tất!")
+    const blockedHint = getThuKhoCompleteBlockedHint(xe)
+    if (blockedHint) {
+      alert(blockedHint)
       return
-    }
-    if (hasNhap && !xe.nhapKho_Time && !xe.hasPhieuNhapHang) {
-      alert("Vui lòng hoàn tất nhập hàng (ở mục Nhập hàng) để xe chuyển sang danh sách Phiếu cẩu hàng nhập trước khi Hoàn tất!")
-      return
-    }
-    if (hasVo && !xe.hasPhieuVo) {
-      alert("Vui lòng hoàn tất nhập vỏ (ở mục Nhập vỏ) để lập Phiếu cẩu vỏ trước khi Hoàn tất!")
-      return
-    }
-    if (hasTraVe && !xe.hasPhieuTraVe) {
-      alert("Vui lòng hoàn tất nhập hàng trả về (ở mục Nhập hàng trả về) để lập Phiếu cẩu hàng trả về trước khi Hoàn tất!")
-      return
-    }
-    if (!hasXuat && !hasNhap && !hasVo && !hasTraVe && xe.lyDoVaoKho) {
-      if (xe.lyDoVaoKho.toLowerCase().includes('xuất') && !xe.xuatKho_Time) {
-        alert("Vui lòng hoàn tất xuất hàng (ở mục Xuất hàng) trước khi Hoàn tất!")
-        return
-      }
-      if (xe.lyDoVaoKho.toLowerCase().includes('nhập') && !xe.nhapKho_Time) {
-        alert("Vui lòng hoàn tất nhập hàng (ở mục Nhập hàng) trước khi Hoàn tất!")
-        return
-      }
     }
   }
 
@@ -7504,7 +10719,7 @@ const updateStatus = async (id, newStatus, xe = null) => {
     })
     fetchData()
   } catch (err) {
-    alert(err.response?._data?.message || 'Có lỗi xảy ra')
+    alert(err.response?._data?.message || err.data?.message || 'Có lỗi xảy ra')
   }
 }
 
@@ -7521,6 +10736,7 @@ const updateChangBuoc = async (id) => {
 }
 
 const logout = async () => {
+  stopPickerRealtimeSync()
   if (process.client) {
     localStorage.removeItem('employee_info')
     localStorage.removeItem('employee_khohang')
@@ -7537,6 +10753,9 @@ onMounted(() => {
       nhanvienInfo.value = JSON.parse(infoStr)
       khohangInfo.value = JSON.parse(khoStr)
       fetchData(true)
+      if (canDuyetDemKho.value) fetchBaocaoDemKho()
+      if (isLaiXeNang.value) fetchPickerList(false)
+      startPickerRealtimeSync()
       
       // Setup background fetch without loading blink
       const fetchInterval = setInterval(() => {
@@ -7549,6 +10768,7 @@ onMounted(() => {
       }, 1000)
       
       onUnmounted(() => {
+        stopPickerRealtimeSync()
         clearInterval(fetchInterval)
         clearInterval(clockInterval)
       })

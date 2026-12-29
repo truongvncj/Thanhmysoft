@@ -121,6 +121,10 @@ public class XuatKhoTamsController : ControllerBase
             existing.DonViTinh = donViTinh;
             existing.SoLuongChan = newChan;
             existing.SoLuongLe = newLe;
+            if (!string.IsNullOrWhiteSpace(request.GhiChu))
+            {
+                existing.GhiChu = request.GhiChu.Trim();
+            }
             _context.Entry(existing).State = EntityState.Modified;
         }
         else
@@ -129,6 +133,7 @@ public class XuatKhoTamsController : ControllerBase
             request.DonViTinh = donViTinh;
             request.SoLuongChan = newChan;
             request.SoLuongLe = newLe;
+            request.GhiChu = string.IsNullOrWhiteSpace(request.GhiChu) ? null : request.GhiChu.Trim();
             _context.XuatKhoTams.Add(request);
         }
 

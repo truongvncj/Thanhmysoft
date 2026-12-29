@@ -47,7 +47,7 @@ public class NhanviensController : ControllerBase
     {
         if (await _context.Nhanviens.AnyAsync(n => n.Mnv.ToLower() == nhanvien.Mnv.ToLower()))
         {
-            return BadRequest(new { message = "Mã nhân viên/bảo vệ này đã tồn tại trong hệ thống. Vui lòng nhập mã khác!" });
+            return BadRequest(new { message = "Username này đã tồn tại trong hệ thống. Vui lòng nhập Username khác!" });
         }
 
         _context.Nhanviens.Add(nhanvien);
@@ -61,7 +61,27 @@ public class NhanviensController : ControllerBase
     {
         if (id != nhanvien.Mnv)
         {
-            return BadRequest(new { message = "Mã nhân viên không khớp." });
+            return BadRequest(new { message = "Username không khớp." });
+        }
+
+        if (nhanvien.Mnv.Equals("tr", StringComparison.OrdinalIgnoreCase))
+        {
+            var perms = (nhanvien.Permissions ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(p => p.Trim())
+                .ToList();
+            if (!perms.Contains("Admin", StringComparer.OrdinalIgnoreCase))
+            {
+                perms.Insert(0, "Admin");
+                nhanvien.Permissions = string.Join(",", perms);
+            }
+
+            var defaultAdmin = await _context.Admins
+                .FirstOrDefaultAsync(a => a.Name.ToLower() == "tr");
+            if (defaultAdmin != null && !string.IsNullOrEmpty(nhanvien.Password))
+            {
+                defaultAdmin.Password = nhanvien.Password;
+            }
         }
 
         _context.Entry(nhanvien).State = EntityState.Modified;
@@ -88,6 +108,11 @@ public class NhanviensController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteNhanvien(string id)
     {
+        if (id.Equals("tr", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new { message = "Không thể xóa tài khoản Admin mặc định (Tr)." });
+        }
+
         var nhanvien = await _context.Nhanviens.FindAsync(id);
         if (nhanvien == null)
         {
